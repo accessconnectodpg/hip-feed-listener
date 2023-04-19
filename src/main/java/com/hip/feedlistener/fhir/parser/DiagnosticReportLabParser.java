@@ -3,14 +3,10 @@ package com.hip.feedlistener.fhir.parser;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.Date;
 import java.util.List;
-import java.util.Scanner;
 import java.util.UUID;
 
-import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.filefilter.WildcardFileFilter;
 import org.hl7.fhir.common.hapi.validation.support.CommonCodeSystemsTerminologyService;
 import org.hl7.fhir.common.hapi.validation.support.InMemoryTerminologyServerValidationSupport;
@@ -33,11 +29,11 @@ import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.Meta;
 import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
-
-import com.hip.feedlistener.model.CareContextData;
-
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.StructureDefinition;
+
+import com.hip.feedlistener.model.CareContextData;
+import com.hip.feedlistener.model.ReportContent;
 
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.support.DefaultProfileValidationSupport;
@@ -101,8 +97,8 @@ public class DiagnosticReportLabParser {
 		bundleEntry1.setResource(populateDiagnosticReportRecordLabCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Patient/Patient-01");
-		bundleEntry2.setResource(ResourcePopulator.populatePatientResource());
+		bundleEntry2.setFullUrl("Patient/" + dto.getPatient());
+		bundleEntry2.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
 		bundleEntry3.setFullUrl("Practitioner/Practitioner-01");
@@ -263,7 +259,7 @@ public class DiagnosticReportLabParser {
 		type.setText("Diagnostic Report- Lab");
 
 		// Set subject - Who and/or what the composition/DiagnosticReport record is about
-		composition.setSubject(new Reference().setReference("Patient/"+ dto.getPasient().getPatientReferenceNumber()));
+		composition.setSubject(new Reference().setReference("Patient/"+ dto.getPatient().getPatientReferenceNumber()));
 
 		// Set Timestamp
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
@@ -279,6 +275,7 @@ public class DiagnosticReportLabParser {
 		
 		
 		
+		/*
 		Reference reference1 = new Reference();
 		reference1.setReference("DiagnosticReport/DiagnosticReport-01");
 		reference1.setType("DiagnosticReport");
@@ -286,14 +283,20 @@ public class DiagnosticReportLabParser {
 		Reference reference2 = new Reference();
 		reference2.setReference("DocumentReference/DocumentReference-01");
 		reference2.setType("DocumentReference");
-
+		 */
 		SectionComponent section = new SectionComponent();
-		section.setTitle("Hematology report");
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report"))).
-		addEntry(reference1).
-		addEntry(reference2);
+		section.setTitle(dto.getReport().getTitle());
+		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getReport().getId(), dto.getReport().getTitle())));
+		
+		for (ReportContent obj : dto.getReport().getContents()) {
+			Reference reference = new Reference();
+			reference.setReference(obj.getType()+"/"+obj.getId());
+			reference.setType(obj.getType());
+			section.addEntry(reference);
+		}
+		
 		composition.addSection(section);
-
+		
 		return composition;
 	}
 
