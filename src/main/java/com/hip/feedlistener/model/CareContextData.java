@@ -1,12 +1,20 @@
 package com.hip.feedlistener.model;
 
-import java.util.List;
-
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Data
 @Builder
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@ToString
 public class CareContextData {
 
 	private String id;
@@ -14,7 +22,7 @@ public class CareContextData {
 	private String hiType;
 	private String contextId;
 	private String title;
-	private Pasient pasient;
+	private PatientData patient;
 	private Doctor doctor;
 	private Organization organization;
 	private Long createdAt;
