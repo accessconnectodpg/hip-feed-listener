@@ -78,11 +78,13 @@ import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestIntent;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestStatus;
 import org.hl7.fhir.r4.model.Specimen;
 import org.hl7.fhir.r4.model.Specimen.SpecimenCollectionComponent;
+import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.TimeType;
 import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
 import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 
+import com.hip.feedlistener.model.Doctor;
 import com.hip.feedlistener.model.PatientData;
 
 /**
@@ -109,9 +111,9 @@ public class ResourcePopulator {
 	}
 
 	// Populate Practitioner Resource
-	public static Practitioner populatePractitionerResource() {
+	public static Practitioner populatePractitionerResource(Doctor dto) {
 		Practitioner practitioner = new Practitioner();
-		practitioner.setId("Practitioner-01");
+		practitioner.setId(dto.getId());
 		practitioner.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType("2019-05-29T14:58:58.181+05:30"))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner");
 		practitioner.getText().setStatus(NarrativeStatus.GENERATED)
@@ -119,8 +121,10 @@ public class ResourcePopulator {
 		practitioner.addIdentifier()
 				.setType(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")))
-				.setSystem("https://ndhm.in/DigiDoc").setValue("7601003178999");
-		practitioner.addName().setText("Dr. DEF");
+				.setSystem("https://ndhm.in/DigiDoc").setValue(dto.getId());
+		practitioner.addName().setText(dto.getFullName());
+		practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
+		practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
 		return practitioner;
 	}
 
