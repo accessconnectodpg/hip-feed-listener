@@ -244,13 +244,15 @@ public class ResourcePopulator {
 	// Populate Diagnostic Report Imaging Media Resource
 	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(Reports report) {
 		DiagnosticReport diagnosticReportImaging = new DiagnosticReport();
-		diagnosticReportImaging.setId("DiagnosticReport-01");
-		diagnosticReportImaging.getMeta().setVersionId("1")
+		//diagnosticReportImaging.setId("DiagnosticReport-01");
+		diagnosticReportImaging.setId(report.getId());
+		/*diagnosticReportImaging.getMeta().setVersionId("1")
 				.setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
-				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportImaging");
-		diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
-		diagnosticReportImaging.setCode(
-				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));
+				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportImaging");*/
+		//diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
+		/*diagnosticReportImaging.setCode(
+				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));*/
+		diagnosticReportImaging.setCode(report.getCode())	;	
 		diagnosticReportImaging.getResultsInterpreter()
 				.add(new Reference().setReference("Organization/Organization-01").setDisplay("Dr. DEF"));
 		diagnosticReportImaging.getMedia()
