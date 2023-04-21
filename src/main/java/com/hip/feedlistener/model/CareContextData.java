@@ -24,7 +24,7 @@ public class CareContextData {
 	private String title;
 	private PatientData patient;
 	private Doctor doctor;
-	private Organization organization;
+	private OrganizationData organization;
 	private Long createdAt;
 	private Reports report;
 	 

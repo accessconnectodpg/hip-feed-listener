@@ -85,7 +85,10 @@ import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
 import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 
 import com.hip.feedlistener.model.Doctor;
+import com.hip.feedlistener.model.OrganizationData;
 import com.hip.feedlistener.model.PatientData;
+import com.hip.feedlistener.model.Reports;
+import com.hip.feedlistener.model.Telecom;
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources
@@ -239,7 +242,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Diagnostic Report Imaging Media Resource
-	public static DiagnosticReport populateDiagnosticReportImagingMediaResource() {
+	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(Reports report) {
 		DiagnosticReport diagnosticReportImaging = new DiagnosticReport();
 		diagnosticReportImaging.setId("DiagnosticReport-01");
 		diagnosticReportImaging.getMeta().setVersionId("1")
@@ -564,24 +567,32 @@ public class ResourcePopulator {
 	}
 
 	// Populate Organization Resource
-	public static Organization populateOrganizationResource() {
+	public static Organization populateOrganizationResource(OrganizationData org) {
 		Organization organization = new Organization();
-		organization.setId("Organization-01");
-		organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
+		//organization.setId("Organization-01");
+		organization.setId(org.getId());
+		/*organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
 		organization.getIdentifier()
 				.add(new Identifier()
 						.setType(new CodeableConcept(
 								new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "PRN", "Provider number")))
-						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));
-		organization.setName("XYZ Lab Pvt.Ltd");
-		List<ContactPoint> list = new ArrayList<ContactPoint>();
+						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));*/
+		//organization.setName("XYZ Lab Pvt.Ltd");
+		organization.setName(org.getName());
+		/*List<ContactPoint> list = new ArrayList<ContactPoint>();
 		ContactPoint contact1 = new ContactPoint();
 		contact1.setSystem(ContactPointSystem.PHONE).setValue("+91 243 2634 1234").setUse(ContactPointUse.WORK);
 		ContactPoint contact2 = new ContactPoint();
 		contact2.setSystem(ContactPointSystem.EMAIL).setValue("contact@labs.xyz.org").setUse(ContactPointUse.WORK);
 		list.add(contact1);
-		list.add(contact2);
-		organization.setTelecom(list);
+		list.add(contact2);*/
+		//Here we have list of type telecom wheresa FHIR has list of type ContactPoint ????
+		List<Telecom> telecomList=new ArrayList<Telecom>();
+		Telecom tel=new Telecom();
+		tel.setSystem(org.getTelecoms().get(0).getSystem());
+		tel.setValue(org.getTelecoms().get(0).getValue());
+		//list.add(tel);
+		organization.setTelecom(telecomList);
 		return organization;
 	}
 

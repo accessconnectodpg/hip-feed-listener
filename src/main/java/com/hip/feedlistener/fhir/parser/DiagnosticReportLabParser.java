@@ -86,7 +86,7 @@ public class DiagnosticReportLabParser {
 		// Set Bundle Type
 		diagnosticReportBundle.setType(BundleType.DOCUMENT);
 
-		// Set Timestamp
+		// Set Time-stamp
 		diagnosticReportBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
 
 		// Add resources entries for bundle with Full URL
@@ -105,12 +105,12 @@ public class DiagnosticReportLabParser {
 		bundleEntry3.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl("Organization/Organization-01");
-		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource());
+		bundleEntry4.setFullUrl("Organization/" + dto.getOrganization().getId());
+		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl("DiagnosticReport/DiagnosticReport-01");
-		bundleEntry5.setResource(ResourcePopulator.populateDiagnosticReportImagingMediaResource());
+		bundleEntry5.setFullUrl("DiagnosticReport/" + dto.getReport().getId());
+		bundleEntry5.setResource(ResourcePopulator.populateDiagnosticReportImagingMediaResource(dto.getReport()));
 
 		BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
 		bundleEntry6.setFullUrl("Observation/Observation-cholesterol");
@@ -330,7 +330,7 @@ public class DiagnosticReportLabParser {
 		String[] fileList = new File("<path for folder where all profiles are copied>").list(new WildcardFileFilter("*.xml"));
 		for(String file:fileList)
 		{
-			//Parse All Profiles and add to prepopulated support
+			//Parse All Profiles and add to pre populated support
 			sd = parser.parseResource(StructureDefinition.class, new FileReader("<path for folder where all profiles are copied>"+file));
 			prePopulatedSupport.addStructureDefinition(sd);
 		}

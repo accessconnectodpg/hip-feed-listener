@@ -15,7 +15,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @Builder
 @ToString
-public class Organization {
+public class OrganizationData {
 	
 	private String id;
 	private String name;
