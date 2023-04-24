@@ -6,7 +6,9 @@ import org.hl7.fhir.r4.model.Bundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
@@ -21,7 +23,16 @@ public class PatientDataFeedConsumer {
 	@Autowired
 	private DiagnosticReportLabParser diagnosticReportLabParser;
 	
+	@Autowired
+	private RabbitTemplate rabbitTemplate;
+	
 	static FhirContext ctx = FhirContext.forR4();
+	
+	@Value("${rabbitmq.exchange.name}")
+	private String exchange;
+
+	@Value("${rabbitmq.listener.fhir.data.queue.routing.key}")
+	private String fhirDataRoutingKey;
 	
 	private static final Logger logger = LoggerFactory.getLogger(PatientDataFeedConsumer.class);
 
@@ -45,7 +56,7 @@ public class PatientDataFeedConsumer {
 					.visitId(request.getVisitId())
 					.fhirBundle(bundle)
 					.build();
-			
+		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 			
 		}
 	}
