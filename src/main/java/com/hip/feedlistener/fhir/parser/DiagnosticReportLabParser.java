@@ -31,6 +31,7 @@ import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.StructureDefinition;
+import org.springframework.stereotype.Service;
 
 import com.hip.feedlistener.model.CareContextData;
 import com.hip.feedlistener.model.ReportContent;
@@ -46,6 +47,7 @@ import ca.uhn.fhir.validation.ValidationResult;
 /**
  * The DiagnosticReportLabSample class populates, validates, parse and serializes Clinical Artifact - DiagnosticReport Lab
  */
+@Service
 public class DiagnosticReportLabParser {
 
 	// The FHIR context is the central starting point for the use of the HAPI FHIR API

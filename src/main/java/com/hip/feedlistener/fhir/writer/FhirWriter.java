@@ -13,28 +13,43 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.hip.feedlistener.model.fhir.FhirDataBundle;
+
 import ca.uhn.fhir.context.FhirContext;
 
 @Component
 public class FhirWriter {
 	
 
-	@Value("${file_root_path}")
-	private String rootDirectory;
+	@Value("${fhir_root_path}")
+	private String fhirDirectory;
 	
 	static FhirContext ctx = FhirContext.forR4();
 
-	public String writeFhir(Bundle bundle) {
+	public String writeFhir(FhirDataBundle dataBundle) {
 		
 				
 		String jsonData = "";
 		String filePath = "";
 		try {
 
-			jsonData = ctx.newJsonParser().encodeResourceToString(bundle);
+			//jsonData = ctx.newJsonParser().encodeResourceToString(bundle);
+			jsonData = new Gson().toJson(dataBundle);
 			
+			Gson gson = new GsonBuilder().create();
+
+			JsonElement el = JsonParser.parseString(jsonData);
+			jsonData = gson.toJson(el);
 			
-			//filePath = writeFhirToPath(dirPath, dataFileName, jsonData);
+			String dirPath = createDirectory(dataBundle.getPatientData().getPatientId(), dataBundle.getVisitId(), dataBundle.getHiType(), dataBundle.getContextId());
+			filePath = writeFhirToPath(dirPath, dataBundle.getContextId()+".json", jsonData);
+			
+			System.out.println("=========FHIR data written at location=====");
+			System.out.println(filePath);
 			
 			
 		} catch (Exception e) {
@@ -46,16 +61,17 @@ public class FhirWriter {
 
 	}
 
-	private String createDirectory(String tenantId,String hiuId, String consentId) throws Exception {
+	private String createDirectory(String patientId,String visitId, String hiType,String carContextId) throws Exception {
 
 		List<String> directoryList = new ArrayList<>();
 		
-		directoryList.add(tenantId);
-		directoryList.add(hiuId);
-		directoryList.add(consentId);
+		directoryList.add(patientId);
+		directoryList.add(visitId);
+		directoryList.add(hiType);
+		directoryList.add(carContextId);
 		directoryList.add("");
 
-		String dirPath = rootDirectory;
+		String dirPath = fhirDirectory;
 		for (String dir : directoryList) {
 
 			Path p = Paths.get(dirPath);

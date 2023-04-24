@@ -39,11 +39,10 @@ public class PatientDataFeedConsumer {
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
 		
-		logger.info("Message received is: {}" , request.toString());
+		//logger.info("Message received is: {}" , request.toString());
 		logger.info("Message processed...");
 		
 		Bundle bundle = null;
-		String jsonBundle = null;
 		if(request.getHiType().equalsIgnoreCase("Diagnostic Report")) {
 			bundle = diagnosticReportLabParser.parse(request);
 		}
@@ -54,7 +53,8 @@ public class PatientDataFeedConsumer {
 					.contextId(request.getContextId())
 					.hiType(request.getHiType())
 					.visitId(request.getVisitId())
-					.fhirBundle(bundle)
+					.patientData(request.getPatient())
+					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 			

@@ -10,11 +10,13 @@ import com.hip.feedlistener.model.Reports;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+@Data
 @Builder
 @Getter
 @Setter
@@ -26,6 +28,7 @@ public class FhirDataBundle {
 	private String visitId;
 	private String hiType;
 	private String contextId;
-	private Bundle fhirBundle;
+	private PatientData patientData;
+	private Object fhirBundle;
 
 }
