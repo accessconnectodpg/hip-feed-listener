@@ -84,9 +84,11 @@ import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
 import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 
+import com.hip.feedlistener.model.CareContextData;
 import com.hip.feedlistener.model.Doctor;
 import com.hip.feedlistener.model.OrganizationData;
 import com.hip.feedlistener.model.PatientData;
+import com.hip.feedlistener.model.ReportContent;
 import com.hip.feedlistener.model.Reports;
 import com.hip.feedlistener.model.Telecom;
 
@@ -252,7 +254,7 @@ public class ResourcePopulator {
 		//diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
 		/*diagnosticReportImaging.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));*/
-		diagnosticReportImaging.setCode(report.getCode())	;	
+		//diagnosticReportImaging.setCode(report.getCode())	;	
 		diagnosticReportImaging.getResultsInterpreter()
 				.add(new Reference().setReference("Organization/Organization-01").setDisplay("Dr. DEF"));
 		diagnosticReportImaging.getMedia()
@@ -280,21 +282,30 @@ public class ResourcePopulator {
 	}
 
 	// Populate Document Reference Resource
-	public static DocumentReference populateDocumentReferenceResource() {
+	public static DocumentReference populateDocumentReferenceResource(ReportContent dto,PatientData patientData) {
+		
 		DocumentReference documentReference = new DocumentReference();
-		documentReference.setId("DocumentReference-01");
+		documentReference.setId(dto.getId());
 		documentReference.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference");
 		documentReference.setStatus(DocumentReferenceStatus.CURRENT);
 		documentReference.setDocStatus(ReferredDocumentStatus.FINAL);
-		documentReference.setSubject(new Reference().setReference("Patient/Patient-01"));
+		documentReference.setSubject(new Reference().setReference("Patient/"+patientData.getPatientReferenceNumber()));
+			
 		documentReference
-				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "4241000179101", "Laboratory report"))
-						.setText("Laboratory report"));
-		documentReference.getContent()
-				.add(new DocumentReferenceContentComponent(new Attachment().setContentType("application/pdf")
-						.setLanguage("en-IN").setTitle("Laboratory report")
-						.setCreationElement(new DateTimeType("2019-05-29T14:58:58.181+05:30"))
-						.setDataElement(new Base64BinaryType("IDc4NTkxPj4NCnN0YXJ0eHJlZg0KODA2MTQNCiUlRU9G"))));
+			.setType(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getId(), "Laboratory report"))
+					.setText(dto.getTitle()));
+	documentReference.getContent()
+			.add(new DocumentReferenceContentComponent(new Attachment().setContentType(dto.getType())
+					.setLanguage("en-IN").setTitle(dto.getTitle())
+					.setCreationElement(new DateTimeType(new Date()))
+					.setDataElement(new Base64BinaryType(dto.getData()))));
+			
+		
+		
+		
+		
+		
+		
 		return documentReference;
 	}
 
@@ -589,11 +600,19 @@ public class ResourcePopulator {
 		list.add(contact1);
 		list.add(contact2);*/
 		//Here we have list of type telecom wheresa FHIR has list of type ContactPoint ????
-		List<Telecom> telecomList=new ArrayList<Telecom>();
-		Telecom tel=new Telecom();
-		tel.setSystem(org.getTelecoms().get(0).getSystem());
-		tel.setValue(org.getTelecoms().get(0).getValue());
-		//list.add(tel);
+		
+		
+		List<ContactPoint> telecomList = new ArrayList<ContactPoint>();
+		
+		for (Telecom telecom : org.getTelecoms()) {
+			ContactPoint cp = new ContactPoint();
+			if(telecom.getSystem().equalsIgnoreCase("PHONE")) {
+				cp.setSystem(ContactPointSystem.PHONE);
+				cp.setValue(telecom.getValue());
+				telecomList.add(cp);
+			}
+		}
+		
 		organization.setTelecom(telecomList);
 		return organization;
 	}

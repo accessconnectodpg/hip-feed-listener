@@ -127,10 +127,7 @@ public class DiagnosticReportLabParser {
 		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
 		bundleEntry9.setFullUrl("ServiceRequest/ServiceRequest-01");
 		bundleEntry9.setResource(ResourcePopulator.populateServiceRequestResource());
-
-		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
-		bundleEntry11.setFullUrl("DocumentReference/DocumentReference-01");
-		bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource());
+		
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -141,7 +138,17 @@ public class DiagnosticReportLabParser {
 		listBundleEntries.add(bundleEntry7);
 		listBundleEntries.add(bundleEntry8);
 		listBundleEntries.add(bundleEntry9);
-		listBundleEntries.add(bundleEntry11);
+		
+		for (ReportContent obj : dto.getReport().getContents()) {
+			
+			BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
+			bundleEntry11.setFullUrl("DocumentReference/" + obj.getId());
+			bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto.getPatient()));
+			listBundleEntries.add(bundleEntry11);
+		}
+		
+		
+		//listBundleEntries.add(bundleEntry11);
 
 		return diagnosticReportBundle;
 	}
