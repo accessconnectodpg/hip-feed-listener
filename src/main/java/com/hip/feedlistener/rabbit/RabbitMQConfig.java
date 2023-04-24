@@ -20,10 +20,21 @@ public class RabbitMQConfig {
 
 	@Value("${rabbitmq.patient.data.request.routing.key}")
 	private String patientDataRequestRoutingKey;
+	
+	@Value("${rabbitmq.listener.fhir.data.queue.name}")
+	private String patientDataRequestFhirQueue;
+
+	@Value("${rabbitmq.listener.fhir.data.queue.routing.key}")
+	private String patientDataRequestFhirRoutingKey;
 
 	@Bean
 	public Queue patientDataRequestQueue() {
 		return new Queue(patientDataRequestQueue);
+	}
+	
+	@Bean
+	public Queue patientDataRequestFhirQueue() {
+		return new Queue(patientDataRequestFhirQueue);
 	}
 
 	@Bean
@@ -32,8 +43,13 @@ public class RabbitMQConfig {
 	}
 
 	@Bean
-	public Binding fhirDataRequestBinding() {
+	public Binding patientDataRequestBinding() {
 		return BindingBuilder.bind(patientDataRequestQueue()).to(exchange()).with(patientDataRequestRoutingKey);
+	}
+	
+	@Bean
+	public Binding fhirDataRequestBinding() {
+		return BindingBuilder.bind(patientDataRequestFhirQueue()).to(exchange()).with(patientDataRequestFhirRoutingKey);
 	}
 
 	@Bean
