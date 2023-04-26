@@ -84,13 +84,12 @@ import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
 import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 
-import com.hip.feedlistener.model.CareContextData;
-import com.hip.feedlistener.model.Doctor;
-import com.hip.feedlistener.model.OrganizationData;
-import com.hip.feedlistener.model.PatientData;
-import com.hip.feedlistener.model.ReportContent;
-import com.hip.feedlistener.model.Reports;
-import com.hip.feedlistener.model.Telecom;
+import com.ahi.fhir.model.integrator.Doctor;
+import com.ahi.fhir.model.integrator.OrganizationData;
+import com.ahi.fhir.model.integrator.PatientData;
+import com.ahi.fhir.model.integrator.ReportContent;
+import com.ahi.fhir.model.integrator.Reports;
+import com.ahi.fhir.model.integrator.Telecom;
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources

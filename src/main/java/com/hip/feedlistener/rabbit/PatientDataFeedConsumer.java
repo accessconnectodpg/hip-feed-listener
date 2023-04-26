@@ -11,9 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.ahi.fhir.enums.HIType;
+import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.request.FhirDataBundle;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
-import com.hip.feedlistener.model.CareContextData;
-import com.hip.feedlistener.model.fhir.FhirDataBundle;
 
 import ca.uhn.fhir.context.FhirContext;
 
@@ -43,7 +44,7 @@ public class PatientDataFeedConsumer {
 		logger.info("Message processed...");
 		
 		Bundle bundle = null;
-		if(request.getHiType().equalsIgnoreCase("Diagnostic Report")) {
+		if(request.getHiType() == HIType.DIAGNOSTIC_REPORT) {
 			bundle = diagnosticReportLabParser.parse(request);
 		}
 		
@@ -53,7 +54,7 @@ public class PatientDataFeedConsumer {
 					.contextId(request.getContextId())
 					.hiType(request.getHiType())
 					.visitId(request.getVisitId())
-					.patientData(request.getPatient())
+					.patientId(request.getPatient().getPatientId())
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);

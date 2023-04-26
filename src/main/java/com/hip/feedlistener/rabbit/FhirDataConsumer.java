@@ -6,8 +6,8 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.ahi.fhir.model.request.FhirDataBundle;
 import com.hip.feedlistener.fhir.writer.FhirWriter;
-import com.hip.feedlistener.model.fhir.FhirDataBundle;
 
 @Component
 public class FhirDataConsumer {

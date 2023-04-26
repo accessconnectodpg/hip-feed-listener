@@ -6,18 +6,15 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
-import org.hl7.fhir.r4.model.Bundle;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.ahi.fhir.model.request.FhirDataBundle;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import com.hip.feedlistener.model.fhir.FhirDataBundle;
 
 import ca.uhn.fhir.context.FhirContext;
 
@@ -45,8 +42,8 @@ public class FhirWriter {
 			JsonElement el = JsonParser.parseString(jsonData);
 			jsonData = gson.toJson(el);
 			
-			String dirPath = createDirectory(dataBundle.getPatientData().getPatientId(), dataBundle.getVisitId(), dataBundle.getHiType(), dataBundle.getContextId());
-			filePath = writeFhirToPath(dirPath, dataBundle.getContextId()+".json", jsonData);
+			String dirPath = createDirectory(dataBundle.getPatientId(), dataBundle.getVisitId(), dataBundle.getHiType().name(), dataBundle.getContextId());
+			filePath = writeFhirToPath(dirPath, dataBundle.getVisitId()+".json", jsonData);
 			
 			System.out.println("=========FHIR data written at location=====");
 			System.out.println(filePath);
@@ -68,7 +65,7 @@ public class FhirWriter {
 		directoryList.add(patientId);
 		directoryList.add(visitId);
 		directoryList.add(hiType);
-		directoryList.add(carContextId);
+		//directoryList.add(carContextId);
 		directoryList.add("");
 
 		String dirPath = fhirDirectory;

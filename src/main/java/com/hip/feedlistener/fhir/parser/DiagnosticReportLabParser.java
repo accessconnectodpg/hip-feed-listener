@@ -33,8 +33,8 @@ import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.StructureDefinition;
 import org.springframework.stereotype.Service;
 
-import com.hip.feedlistener.model.CareContextData;
-import com.hip.feedlistener.model.ReportContent;
+import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.ReportContent;
 
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.support.DefaultProfileValidationSupport;
