@@ -49,7 +49,7 @@ public class FhirService {
 					FhirDataBundle bundle = gson.fromJson(content, FhirDataBundle.class);
 					// JsonElement el = JsonParser.parseString(content);
 					// content = gson.toJson(el);
-					publishDataToHip(request.getTransactionId(), bundle.getFhirBundle());
+					publishDataToHip(request.getTransactionId(),careContextId ,bundle.getFhirBundle());
 				} catch (IOException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -61,8 +61,8 @@ public class FhirService {
 
 	}
 	
-	private void publishDataToHip(String transactionId, String fhirData) {
-		String url = hipRootUrl + "/" + transactionId;
+	private void publishDataToHip(String transactionId, String  careContextId,String fhirData) {
+		String url = hipRootUrl + "/" + transactionId +"/" + careContextId;
 		///fhir/data/{transactionId}
 		
 		ResponseEntity<String> response = this.restTemplate.postForEntity(url, fhirData, String.class);
