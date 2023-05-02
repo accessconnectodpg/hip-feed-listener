@@ -32,7 +32,7 @@ public class CoreController {
 		return "success";
 	}
 
-	@PostMapping("/hiu123/write/data")
+	@PostMapping("/${HIU_ID}/write/data")
 	public String writeData(@RequestBody HiuDataWriter data) {
 		
 		System.out.println(data);
