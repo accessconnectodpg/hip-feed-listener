@@ -35,6 +35,9 @@ public class PatientDataFeedConsumer {
 	@Value("${rabbitmq.listener.fhir.data.queue.routing.key}")
 	private String fhirDataRoutingKey;
 	
+	@Autowired
+	private PatientDataReadFlagPublisher patientDataReadFlagPublisher;
+	
 	private static final Logger logger = LoggerFactory.getLogger(PatientDataFeedConsumer.class);
 
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
@@ -58,6 +61,8 @@ public class PatientDataFeedConsumer {
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
+		
+		patientDataReadFlagPublisher.broadcastReadFlagUpdate(request);
 			
 		}
 	}

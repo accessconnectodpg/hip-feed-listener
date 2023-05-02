@@ -14,15 +14,15 @@ import lombok.ToString;
 @Builder
 @ToString
 public class HiuDataWriter {
-	
-private String hiuId;
-	
+
+	private String hiuId;
+
 	private String consentId;
-	
+
 	private String hiType;
-    
+
 	private String FileName;
-	
+
 	private String decryptedData;
 
 }

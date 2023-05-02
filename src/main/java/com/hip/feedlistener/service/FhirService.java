@@ -25,6 +25,7 @@ import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
+import com.hip.feedlistener.rabbit.PatientDataReadFlagPublisher;
 
 import java.util.ArrayList;
 import java.util.List;
