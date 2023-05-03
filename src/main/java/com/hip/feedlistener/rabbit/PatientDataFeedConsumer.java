@@ -67,9 +67,9 @@ public class PatientDataFeedConsumer {
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 		
-		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
-			
 		}
+		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
+		
 	}
 
 }
