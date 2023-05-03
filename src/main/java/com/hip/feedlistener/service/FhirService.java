@@ -36,8 +36,8 @@ public class FhirService {
 	@Value("${fhir_root_path}")
 	private String rootPath;
 
-	@Value("${file_root_path_hiu}")
-	private String rootPathHiu;
+	/*@Value("${file_root_path_hiu}")
+	private String rootPathHiu;*/
 
 	@Value("${hip_fhir_root_url}")
 	private String hipRootUrl;
@@ -57,8 +57,6 @@ public class FhirService {
 						+ careContextId + ".json";
 				
 				System.out.println(pathString);
-				// Path filePath =
-				// Paths.get("src/main/resources/jsonfiles/MAXNCC1543DischargeSummaryDoc20190419.json");
 				Path filePath = Paths.get(pathString);
 				System.out.println(Files.exists(filePath));
 				if (Files.exists(filePath)) {

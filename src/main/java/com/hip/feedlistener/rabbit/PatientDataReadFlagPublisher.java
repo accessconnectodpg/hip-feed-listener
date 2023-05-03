@@ -14,22 +14,21 @@ import reactor.core.publisher.Mono;
 
 @Service
 public class PatientDataReadFlagPublisher {
-	
-	 private static final Logger logger = LoggerFactory.getLogger(PatientDataReadFlagPublisher.class);
-	    
-	    @Autowired
-	    private RabbitTemplate rabbitTemplate;
-	    
-	    @Value("${rabbitmq.exchange.name}")
-		private String exchange;
 
-		@Value("${rabbitmq.read.flag.update.routing.key}")
-		private String readFlagRoutingKey;
-	   
+	private static final Logger logger = LoggerFactory.getLogger(PatientDataReadFlagPublisher.class);
 
-	    public void broadcastReadFlagUpdate(FlagUpdater data) {
+	@Autowired
+	private RabbitTemplate rabbitTemplate;
 
-	    	logger.info("Publish data to update the read flag");
-	    	rabbitTemplate.convertAndSend(exchange, readFlagRoutingKey, data);
-	    }
+	@Value("${rabbitmq.exchange.name}")
+	private String exchange;
+
+	@Value("${rabbitmq.read.flag.update.routing.key}")
+	private String readFlagRoutingKey;
+
+	public void broadcastReadFlagUpdate(FlagUpdater data) {
+
+		logger.info("Notify Reader to update the read flag for visit id" + data.getVisitId());
+		rabbitTemplate.convertAndSend(exchange, readFlagRoutingKey, data);
+	}
 }
