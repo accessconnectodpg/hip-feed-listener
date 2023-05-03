@@ -5,9 +5,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import com.ahi.fhir.model.integrator.CareContextData;
 
+@Service
 public class PatientDataReadFlagPublisher {
 	
 	 private static final Logger logger = LoggerFactory.getLogger(PatientDataReadFlagPublisher.class);
