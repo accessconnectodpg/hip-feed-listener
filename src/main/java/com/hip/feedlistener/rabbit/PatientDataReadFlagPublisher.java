@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.request.FlagUpdater;
 
 @Service
 public class PatientDataReadFlagPublisher {
@@ -23,7 +24,7 @@ public class PatientDataReadFlagPublisher {
 		@Value("${rabbitmq.read.flag.update.routing.key}")
 		private String readFlagRoutingKey;
 	   
-	    public void broadcastReadFlagUpdate(CareContextData data) {
+	    public void broadcastReadFlagUpdate(FlagUpdater data) {
 	    	logger.info("Publish data to update the read flag");
 	    	rabbitTemplate.convertAndSend(exchange, readFlagRoutingKey, data);
 	    }

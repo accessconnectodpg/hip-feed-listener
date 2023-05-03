@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.enums.HIType;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
+import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -44,7 +45,11 @@ public class PatientDataFeedConsumer {
 	public void receiveMessage(CareContextData request) {
 		
 		//logger.info("Message received is: {}" , request.toString());
-		logger.info("Message processed...");
+		logger.info("Message processed..." + request.getId());
+		System.out.println("=========================");
+		System.out.println(request.getId());
+		System.out.println(request);
+		System.out.println("=========================");
 		
 		Bundle bundle = null;
 		if(request.getHiType() == HIType.DIAGNOSTIC_REPORT) {
@@ -62,7 +67,7 @@ public class PatientDataFeedConsumer {
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 		
-		patientDataReadFlagPublisher.broadcastReadFlagUpdate(request);
+		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
 			
 		}
 	}
