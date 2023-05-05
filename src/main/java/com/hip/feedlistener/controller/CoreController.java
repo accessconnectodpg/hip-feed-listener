@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,12 +33,20 @@ public class CoreController {
 		return "success";
 	}
 
-	@PostMapping("/${HIU_ID}/write/data")
-	public String writeData(@RequestBody HiuDataWriter data) {
+	@PostMapping("/{hiuId}/write/data")
+	public String writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
 		
 		System.out.println(data);
 		
 		this.fhirService.pushDataToHiu(data);
 		return "success";
+	}
+	
+	@GetMapping("/{hiuId}/consent/{consetnId}/hiType/{hiType}/{fileName}")
+	public String readConsent(@PathVariable String hiuId,@PathVariable String consetnId, 
+			@PathVariable String hiType, @PathVariable String fileName) {
+		
+		return this.fhirService.readConsentData(hiuId, consetnId,hiType,fileName);
+		
 	}
 }
