@@ -36,14 +36,17 @@ public class FhirService {
 	@Value("${fhir_root_path}")
 	private String rootPath;
 
-	/*@Value("${file_root_path_hiu}")
-	private String rootPathHiu;*/
+	@Value("${file_root_path_hiu}")
+	private String rootPathHiu;
 
 	@Value("${hip_fhir_root_url}")
 	private String hipRootUrl;
 
 	@Value("${hiu_fhir_root_path}")
 	private String hiuRootUrl;
+	
+	@Value("${HIU_READ_DIRECTORY}")
+	private String HIU_READ_DIRECTORY;
 
 	@Autowired
 	private RestTemplate restTemplate;
@@ -57,6 +60,7 @@ public class FhirService {
 						+ careContextId + ".json";
 				
 				System.out.println(pathString);
+
 				Path filePath = Paths.get(pathString);
 				System.out.println(Files.exists(filePath));
 				if (Files.exists(filePath)) {
@@ -88,9 +92,7 @@ public class FhirService {
 
 	private void publishDataToHip(String transactionId, String careContextId, String fhirData) {
 		String url = hipRootUrl + "/" + transactionId + "/" + careContextId;
-		/// fhir/data/{transactionId}
 		try {
-			
 			
 			System.out.println(">>>>>" + fhirData.length());
 			
@@ -108,7 +110,7 @@ public class FhirService {
 			System.out.println(response.getBody());
 		} catch (Exception e) {
 			// TODO: handle exception
-			//e.printStackTrace();
+			e.printStackTrace();
 
 		}
 
@@ -116,11 +118,8 @@ public class FhirService {
 
 	public void pushDataToHiu(HiuDataWriter data) {
 		try {
-			String dirPath = createDirectory(data.getHiuId(), data.getConsentId(), data.getHiType());
-			String writePath = hiuRootUrl + "/" + data.getHiuId() + "/" + data.getConsentId() + "/" + data.getHiType()
-					+ "/" + data.getFileName() + ".json";
-
-			System.out.println("Inside try block");
+			String dirPath = createDirectory(hiuRootUrl ,HIU_READ_DIRECTORY,data.getHiuId(), data.getConsentId(), data.getHiType(),"");
+			String writePath = dirPath + "/" + data.getFileName() + ".json";
 			FileWriter file = new FileWriter(writePath);
 			file.write(data.getDecryptedData());
 			file.close();
@@ -129,27 +128,42 @@ public class FhirService {
 		}
 
 	}
+	
 
-	private String createDirectory(String hiuId, String consentId, String hiType) throws IOException {
-		List<String> directoryList = new ArrayList<>();
-
-		directoryList.add(hiuId);
-		directoryList.add(consentId);
-		directoryList.add(hiType);
-		directoryList.add("");
-		System.out.println("Directory List: " + directoryList);
-
-		String dirPath = hiuRootUrl;
-		for (String dir : directoryList) {
-
+	private String createDirectory(String rootPath, String... paths) throws IOException {
+		
+		String dirPath = rootPath;		
+		for (String dir : paths) {
 			Path p = Paths.get(dirPath);
-
 			dirPath = dirPath + "/" + dir;
 			if (!Files.exists(p)) {
 				Files.createDirectories(p);
 			}
 		}
 		return dirPath;
+	}
+	
+	public String readConsentData(String hiuId, String consentId, String hiType, 
+			String fileName) {
+		
+		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" +  hiType + "/"+ fileName + ".json";
+		
+		Path filePath = Paths.get(pathString);
+		String content = "";
+		System.out.println(Files.exists(filePath));
+		if (Files.exists(filePath)) {
+
+			Stream<String> lines;
+			try {
+				lines = Files.lines(filePath);
+				content = lines.collect(Collectors.joining());
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+		
+		return content;
 	}
 
 }
