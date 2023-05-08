@@ -29,7 +29,6 @@ import com.ahi.fhir.model.request.HipDataReader;
 import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.hip.feedlistener.controller.DataPathUrls;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.rabbit.PatientDataReadFlagPublisher;
 
@@ -172,7 +171,7 @@ public class FhirService {
 		return content;
 	}
 
-	public Resource loadFileResource(String hiuId, String consentId, String hiType, String fileName) throws Exception {
+	/*public Resource loadFileResource(String hiuId, String consentId, String hiType, String fileName) throws Exception {
 		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
 		Resource resourceObj = null;
 		try {
@@ -193,5 +192,5 @@ public class FhirService {
 			throw new FileNotFoundException("File not found ");
 		}
 
-	}
+	}*/
 }

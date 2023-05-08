@@ -51,15 +51,15 @@ public class CoreController {
 		return "success";
 	}
 
-	@GetMapping("/{hiuId}/consent/{consetnId}/hiType/{hiType}/{fileName}")
-	public String readConsent(@PathVariable String hiuId, @PathVariable String consetnId, @PathVariable String hiType,
+	@GetMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
+	public String readConsent(@PathVariable String hiuId, @PathVariable String consentId, @PathVariable String hiType,
 			@PathVariable String fileName) {
 
-		return this.fhirService.readConsentData(hiuId, consetnId, hiType, fileName);
+		return this.fhirService.readConsentData(hiuId, consentId, hiType, fileName);
 
 	}
 
-	@PostMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
+	/*@PostMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
 	public ResponseEntity<?> readPatientDataHiu(@PathVariable String hiuId, @PathVariable String consentId,
 			@PathVariable String hiType, @PathVariable String fileName, @RequestBody DataPathUrls urlData,
 			HttpServletRequest request) {
@@ -97,5 +97,5 @@ public class CoreController {
 
 		return ResponseEntity
 				.ok("Consent has been expired for passed Consent ID. Please initiate the Consent Request.");
-	}
+	}*/
 }
