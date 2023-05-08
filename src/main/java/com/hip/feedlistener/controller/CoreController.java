@@ -1,7 +1,5 @@
 package com.hip.feedlistener.controller;
 
-import java.io.IOException;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,18 +7,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ahi.fhir.enums.AccessMode;
-import com.ahi.fhir.model.DataPathUrls;
 import com.ahi.fhir.model.request.HipDataReader;
-import org.springframework.core.io.Resource;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.MediaType;
-import com.google.common.net.HttpHeaders;
-
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.service.FhirService;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class CoreController {
