@@ -16,6 +16,7 @@ import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
+import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
 
@@ -24,6 +25,9 @@ public class PatientDataFeedConsumer {
 	
 	@Autowired
 	private DiagnosticReportLabParser diagnosticReportLabParser;
+	
+	@Autowired
+	private CareContextService careContextService; 
 	
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -68,6 +72,10 @@ public class PatientDataFeedConsumer {
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 		
 		}
+		
+		// Data indexing on HIP wrapper module
+		System.out.println("================Data indexing on HIP wrapper module=================");
+		careContextService.indexCareContext(request);
 		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
 		
 	}
