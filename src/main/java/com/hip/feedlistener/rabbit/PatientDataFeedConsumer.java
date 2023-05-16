@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.enums.HIType;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
+import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
+import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
 
@@ -23,6 +25,9 @@ public class PatientDataFeedConsumer {
 	
 	@Autowired
 	private DiagnosticReportLabParser diagnosticReportLabParser;
+	
+	@Autowired
+	private CareContextService careContextService; 
 	
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -35,13 +40,20 @@ public class PatientDataFeedConsumer {
 	@Value("${rabbitmq.listener.fhir.data.queue.routing.key}")
 	private String fhirDataRoutingKey;
 	
+	@Autowired
+	private PatientDataReadFlagPublisher patientDataReadFlagPublisher;
+	
 	private static final Logger logger = LoggerFactory.getLogger(PatientDataFeedConsumer.class);
 
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
 		
 		//logger.info("Message received is: {}" , request.toString());
-		logger.info("Message processed...");
+		logger.info("Message processed..." + request.getId());
+		System.out.println("=========================");
+		System.out.println(request.getId());
+		System.out.println(request);
+		System.out.println("=========================");
 		
 		Bundle bundle = null;
 		if(request.getHiType() == HIType.DIAGNOSTIC_REPORT) {
@@ -58,8 +70,14 @@ public class PatientDataFeedConsumer {
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
-			
+		
 		}
+		
+		// Data indexing on HIP wrapper module
+		System.out.println("================Data indexing on HIP wrapper module=================");
+		careContextService.indexCareContext(request);
+		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
+		
 	}
 
 }

@@ -19,8 +19,7 @@ public class FhirDataConsumer {
 	
 	@RabbitListener(queues = { "${rabbitmq.listener.fhir.data.queue.name}" })
 	public void receiveMessage(FhirDataBundle data) {
-		logger.info("Message received is: {}" , data.toString());
-		logger.info("Message processed...");
+		logger.info("Data received is: {}" , data.toString());
 		
 		fhirWriter.writeFhir(data);
 	}

@@ -1,7 +1,10 @@
 package com.hip.feedlistener.service;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.io.FileWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +15,8 @@ import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +30,7 @@ import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
+import com.hip.feedlistener.rabbit.PatientDataReadFlagPublisher;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +50,9 @@ public class FhirService {
 	@Value("${hiu_fhir_root_path}")
 	private String hiuRootUrl;
 
+	@Value("${HIU_READ_DIRECTORY}")
+	private String HIU_READ_DIRECTORY;
+
 	@Autowired
 	private RestTemplate restTemplate;
 
@@ -52,12 +61,11 @@ public class FhirService {
 		for (String careContextId : request.getCareContexts()) {
 			for (String hiType : request.getHiTypes()) {
 
-				String pathString = rootPath + "/" + request.getPatientId() + "/" + careContextId + "/" +  HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/"
-						+ careContextId + ".json";
-				
+				String pathString = rootPath + "/" + request.getPatientId() + "/" + careContextId + "/"
+						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
+
 				System.out.println(pathString);
-				// Path filePath =
-				// Paths.get("src/main/resources/jsonfiles/MAXNCC1543DischargeSummaryDoc20190419.json");
+
 				Path filePath = Paths.get(pathString);
 				System.out.println(Files.exists(filePath));
 				if (Files.exists(filePath)) {
@@ -89,27 +97,26 @@ public class FhirService {
 
 	private void publishDataToHip(String transactionId, String careContextId, String fhirData) {
 		String url = hipRootUrl + "/" + transactionId + "/" + careContextId;
-		/// fhir/data/{transactionId}
 		try {
-			
-			
+
 			System.out.println(">>>>>" + fhirData.length());
-			
+
 			HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirData);
-			
+
 			System.out.println(data);
 			HttpHeaders headers = new HttpHeaders();
 			headers.add("X-HIP-ID", "1234");
 			headers.add("Content-Type", "application/json");
 			HttpEntity<HospitalToHipFhir> entity = new HttpEntity<>(data, headers);
 
-			ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity, HospitalToHipFhir.class);
+			ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,
+					HospitalToHipFhir.class);
 
 			System.out.println("====Web hook called====");
 			System.out.println(response.getBody());
 		} catch (Exception e) {
 			// TODO: handle exception
-			//e.printStackTrace();
+			e.printStackTrace();
 
 		}
 
@@ -117,11 +124,9 @@ public class FhirService {
 
 	public void pushDataToHiu(HiuDataWriter data) {
 		try {
-			String dirPath = createDirectory(data.getHiuId(), data.getConsentId(), data.getHiType());
-			String writePath = hiuRootUrl + "/" + data.getHiuId() + "/" + data.getConsentId() + "/" + data.getHiType()
-					+ "/" + data.getFileName() + ".json";
-
-			System.out.println("Inside try block");
+			String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
+					data.getHiType(), "");
+			String writePath = dirPath + "/" + data.getFileName() + ".json";
 			FileWriter file = new FileWriter(writePath);
 			file.write(data.getDecryptedData());
 			file.close();
@@ -131,20 +136,11 @@ public class FhirService {
 
 	}
 
-	private String createDirectory(String hiuId, String consentId, String hiType) throws IOException {
-		List<String> directoryList = new ArrayList<>();
+	private String createDirectory(String rootPath, String... paths) throws IOException {
 
-		directoryList.add(hiuId);
-		directoryList.add(consentId);
-		directoryList.add(hiType);
-		directoryList.add("");
-		System.out.println("Directory List: " + directoryList);
-
-		String dirPath = hiuRootUrl;
-		for (String dir : directoryList) {
-
+		String dirPath = rootPath;
+		for (String dir : paths) {
 			Path p = Paths.get(dirPath);
-
 			dirPath = dirPath + "/" + dir;
 			if (!Files.exists(p)) {
 				Files.createDirectories(p);
@@ -153,4 +149,48 @@ public class FhirService {
 		return dirPath;
 	}
 
+	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
+
+		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+
+		Path filePath = Paths.get(pathString);
+		String content = "";
+		System.out.println(Files.exists(filePath));
+		if (Files.exists(filePath)) {
+
+			Stream<String> lines;
+			try {
+				lines = Files.lines(filePath);
+				content = lines.collect(Collectors.joining());
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+
+		return content;
+	}
+
+	/*public Resource loadFileResource(String hiuId, String consentId, String hiType, String fileName) throws Exception {
+		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		Resource resourceObj = null;
+		try {
+			File fObj = new File(pathString);
+			if (fObj.exists()) {
+				Path path = Paths.get(pathString);
+				// logger.info("Download Path " + path);
+				resourceObj = new UrlResource(path.toUri());
+				if (resourceObj.exists()) {
+					return resourceObj;
+				} else {
+					throw new FileNotFoundException("File not found at path" + path);
+				}
+			} else {
+				return resourceObj;
+			}
+		} catch (MalformedURLException ex) {
+			throw new FileNotFoundException("File not found ");
+		}
+
+	}*/
 }

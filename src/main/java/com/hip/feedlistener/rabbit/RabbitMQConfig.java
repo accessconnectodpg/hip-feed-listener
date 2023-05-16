@@ -26,6 +26,12 @@ public class RabbitMQConfig {
 
 	@Value("${rabbitmq.listener.fhir.data.queue.routing.key}")
 	private String patientDataRequestFhirRoutingKey;
+	
+	@Value("${rabbitmq.read.flag.update.queue.name}")
+	private String readFlagUpdateQueue;
+
+	@Value("${rabbitmq.read.flag.update.routing.key}")
+	private String readFlagUpdateRoutingKey;
 
 	@Bean
 	public Queue patientDataRequestQueue() {
@@ -35,6 +41,11 @@ public class RabbitMQConfig {
 	@Bean
 	public Queue patientDataRequestFhirQueue() {
 		return new Queue(patientDataRequestFhirQueue);
+	}
+	
+	@Bean
+	public Queue readFlagUpdateQueue() {
+		return new Queue(readFlagUpdateQueue);
 	}
 
 	@Bean
@@ -50,6 +61,11 @@ public class RabbitMQConfig {
 	@Bean
 	public Binding fhirDataRequestBinding() {
 		return BindingBuilder.bind(patientDataRequestFhirQueue()).to(exchange()).with(patientDataRequestFhirRoutingKey);
+	}
+	
+	@Bean
+	public Binding readFlagUpdateBinding() {
+		return BindingBuilder.bind(readFlagUpdateQueue()).to(exchange()).with(readFlagUpdateRoutingKey);
 	}
 
 	@Bean
