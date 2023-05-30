@@ -1,22 +1,15 @@
 package com.hip.feedlistener.service;
 
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.io.FileWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.Paths;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -30,10 +23,6 @@ import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
-import com.hip.feedlistener.rabbit.PatientDataReadFlagPublisher;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class FhirService {
@@ -80,7 +69,7 @@ public class FhirService {
 						FhirDataBundle bundle = gson.fromJson(content, FhirDataBundle.class);
 						// JsonElement el = JsonParser.parseString(content);
 						// content = gson.toJson(el);
-						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle());
+						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(),hiType);
 					} catch (IOException e) {
 						// TODO Auto-generated catch block
 						e.printStackTrace();
@@ -95,13 +84,13 @@ public class FhirService {
 
 	}
 
-	private void publishDataToHip(String transactionId, String careContextId, String fhirData) {
+	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
 		String url = hipRootUrl + "/" + transactionId + "/" + careContextId;
 		try {
 
 			System.out.println(">>>>>" + fhirData.length());
 
-			HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirData);
+			HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirData,hiType);
 
 			System.out.println(data);
 			HttpHeaders headers = new HttpHeaders();
