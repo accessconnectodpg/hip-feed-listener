@@ -75,7 +75,7 @@ public class FhirService {
 						e.printStackTrace();
 					}
 				} else {
-					publishDataToHip(request.getTransactionId(), careContextId, "");
+					publishDataToHip(request.getTransactionId(), careContextId, "",hiType);
 				}
 
 			}
