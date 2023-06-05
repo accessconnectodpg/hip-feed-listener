@@ -90,6 +90,7 @@ import com.ahi.fhir.model.integrator.PatientData;
 import com.ahi.fhir.model.integrator.ReportContent;
 import com.ahi.fhir.model.integrator.Reports;
 import com.ahi.fhir.model.integrator.Telecom;
+import com.ahi.fhir.utils.DateUtils;
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources
@@ -110,7 +111,9 @@ public class ResourcePopulator {
 				.setSystem("https://ndhm.in/SwasthID").setValue("1234");
 		patient.addName().setText(dto.getFullName());
 		patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber()).setUse(ContactPointUse.HOME);
-		patient.setGender(AdministrativeGender.MALE).setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
+		patient.setGender(AdministrativeGender.MALE)
+		.setBirthDateElement(new DateType(DateUtils.parseLocalDate(dto.getBirthDate())));
+		//(new DateType(java.sql.Date.valueOf(dto.getBirthDate())));
 		return patient;
 	}
 
