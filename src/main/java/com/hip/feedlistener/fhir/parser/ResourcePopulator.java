@@ -111,8 +111,7 @@ public class ResourcePopulator {
 				.setSystem("https://ndhm.in/SwasthID").setValue("1234");
 		patient.addName().setText(dto.getFullName());
 		patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber()).setUse(ContactPointUse.HOME);
-		patient.setGender(AdministrativeGender.MALE)
-		.setBirthDateElement(new DateType(DateUtils.parseLocalDate(dto.getBirthDate())));
+		patient.setGender(AdministrativeGender.MALE).setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
 		//(new DateType(java.sql.Date.valueOf(dto.getBirthDate())));
 		return patient;
 	}
