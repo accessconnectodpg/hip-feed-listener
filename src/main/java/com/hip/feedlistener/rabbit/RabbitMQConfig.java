@@ -33,11 +33,11 @@ public class RabbitMQConfig {
 	@Value("${rabbitmq.read.flag.update.routing.key}")
 	private String readFlagUpdateRoutingKey;
 	
-	/*@Value("${rabbitmq.link.records.queue.name}")
-	private String linkCareContextsQueue;
+	@Value("${rabbitmq.link.status.update.queue.name}")
+	private String linkStatusUpdateQueue;
 
-	@Value("${rabbitmq.link.records.routing.key}")
-	private String linkCareContextsRoutingKey;*/
+	@Value("${rabbitmq.link.status.update.routing.key}")
+	private String linkStatusUpdateRoutingKey;
 
 	@Bean
 	public Queue patientDataRequestQueue() {
@@ -54,6 +54,11 @@ public class RabbitMQConfig {
 		return new Queue(readFlagUpdateQueue);
 	}
 	
+	@Bean
+	public Queue linkStatusUpdateQueue() {
+		return new Queue(linkStatusUpdateQueue);
+	}
+	
 
 	@Bean
 	public TopicExchange exchange() {
@@ -68,6 +73,11 @@ public class RabbitMQConfig {
 	@Bean
 	public Binding fhirDataRequestBinding() {
 		return BindingBuilder.bind(patientDataRequestFhirQueue()).to(exchange()).with(patientDataRequestFhirRoutingKey);
+	}
+	
+	@Bean
+	public Binding linkStatusUpdateBinding() {
+		return BindingBuilder.bind(linkStatusUpdateQueue()).to(exchange()).with(linkStatusUpdateRoutingKey);
 	}
 	
 	@Bean
