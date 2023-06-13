@@ -52,7 +52,7 @@ public class PatientDataFeedConsumer {
 		logger.info("Message processed..." + request.getId());
 		System.out.println("=========================");
 		System.out.println(request.getId());
-		System.out.println(request);
+		//System.out.println(request);
 		System.out.println("=========================");
 		
 		Bundle bundle = null;
