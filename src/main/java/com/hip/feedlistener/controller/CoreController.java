@@ -1,6 +1,9 @@
 package com.hip.feedlistener.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -8,14 +11,21 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ahi.fhir.model.request.HipDataReader;
+import com.ahi.fhir.model.request.link.NotifyLinkedCareContext;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.service.FhirService;
+import com.hip.feedlistener.service.LinkStatusService;
 
 @RestController
 public class CoreController {
 
 	@Autowired
 	private FhirService fhirService;
+	
+	@Autowired
+	LinkStatusService linkService;
+	
+	private static final Logger logger = LoggerFactory.getLogger(CoreController.class);
 
 	@GetMapping({ "", "/" })
 	private String home() {
@@ -46,6 +56,13 @@ public class CoreController {
 
 		return this.fhirService.readConsentData(hiuId, consentId, hiType, fileName);
 
+	}
+	
+	@PostMapping("/notifyLinkedCareContexts")
+	public void updateLinkStatus(@RequestBody NotifyLinkedCareContext request) {
+		logger.info("========Update Linking Status" + request.toString());
+		//return ResponseEntity.ok(this.linkService.updateLinkStatus(request));
+		this.linkService.updateLinkStatus(request);
 	}
 
 	/*@PostMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
