@@ -10,6 +10,8 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -25,6 +27,7 @@ import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.ahi.fhir.utils.StringUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.hip.feedlistener.controller.CoreController;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 
 @Service
@@ -47,6 +50,8 @@ public class FhirService {
 
 	@Autowired
 	private RestTemplate restTemplate;
+	
+	private static final Logger logger = LoggerFactory.getLogger(FhirService.class);
 
 	public void pushDataToHip(HipDataReader request) {
 
@@ -98,7 +103,8 @@ public class FhirService {
 			
 			for(int i=0;i<fhirCheckSums.size();i++) {
 
-				HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirCheckSums.get(i),hiType,i,totalPage);
+				HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, 
+						fhirCheckSums.get(i),hiType,i,totalPage);
 	
 				//System.out.println(data);
 				HttpHeaders headers = new HttpHeaders();
@@ -154,11 +160,12 @@ public class FhirService {
 
 	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
 
-		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		String pathString = rootPathHiu + "/" + HIU_READ_DIRECTORY + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		logger.info("Path string is" + pathString);
 
 		Path filePath = Paths.get(pathString);
 		String content = "";
-		System.out.println(Files.exists(filePath));
+		logger.info("File exists: " + Files.exists(filePath));
 		if (Files.exists(filePath)) {
 
 			Stream<String> lines;

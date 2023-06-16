@@ -53,7 +53,7 @@ public class CoreController {
 	@GetMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
 	public String readConsent(@PathVariable String hiuId, @PathVariable String consentId, @PathVariable String hiType,
 			@PathVariable String fileName) {
-
+    logger.info("Reading Consent Data from hospital location");
 		return this.fhirService.readConsentData(hiuId, consentId, hiType, fileName);
 
 	}
