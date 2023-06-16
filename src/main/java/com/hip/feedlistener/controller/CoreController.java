@@ -43,9 +43,9 @@ public class CoreController {
 
 	@PostMapping("/{hiuId}/write/data")
 	public String writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
-
-		System.out.println(data);
-
+		
+		logger.info(hiuId +" >> "+ data.getHiuId() + " >>" + data.getConsentId() + " >>" + data.getHiType() );
+		
 		this.fhirService.pushDataToHiu(data);
 		return "success";
 	}

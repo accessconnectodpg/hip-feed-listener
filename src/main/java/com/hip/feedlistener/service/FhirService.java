@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -20,6 +22,7 @@ import com.ahi.fhir.enums.HIType;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.HipDataReader;
 import com.ahi.fhir.model.request.HospitalToHipFhir;
+import com.ahi.fhir.utils.StringUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
@@ -85,24 +88,30 @@ public class FhirService {
 	}
 
 	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
-		String url = hipRootUrl + "/" + transactionId + "/" + careContextId;
+		//String url = hipRootUrl + "/" + transactionId + "/" + careContextId;
 		try {
 
-			System.out.println(">>>>>" + fhirData.length());
+			//System.out.println(">>>>>" + fhirData.length());
+			
+			List<String> fhirCheckSums =  StringUtils.split(fhirData, 500000);
+			int totalPage = fhirCheckSums.size();
+			
+			for(int i=0;i<fhirCheckSums.size();i++) {
 
-			HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirData,hiType);
-
-			System.out.println(data);
-			HttpHeaders headers = new HttpHeaders();
-			headers.add("X-HIP-ID", "1234");
-			headers.add("Content-Type", "application/json");
-			HttpEntity<HospitalToHipFhir> entity = new HttpEntity<>(data, headers);
-
-			ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,
-					HospitalToHipFhir.class);
-
-			System.out.println("====Web hook called====");
-			System.out.println(response.getBody());
+				HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirCheckSums.get(i),hiType,i,totalPage);
+	
+				//System.out.println(data);
+				HttpHeaders headers = new HttpHeaders();
+				headers.add("X-HIP-ID", "1234");
+				headers.add("Content-Type", "application/json");
+				HttpEntity<HospitalToHipFhir> entity = new HttpEntity<>(data, headers);
+	
+				ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,
+						HospitalToHipFhir.class);
+	
+				System.out.println(careContextId + "====Web hook called==== page::" + i +"total Page :: " + totalPage );
+			}
+			//System.out.println(response.getBody());
 		} catch (Exception e) {
 			// TODO: handle exception
 			e.printStackTrace();
@@ -113,12 +122,14 @@ public class FhirService {
 
 	public void pushDataToHiu(HiuDataWriter data) {
 		try {
-			String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
-					data.getHiType(), "");
-			String writePath = dirPath + "/" + data.getFileName() + ".json";
-			FileWriter file = new FileWriter(writePath);
-			file.write(data.getDecryptedData());
-			file.close();
+			if(Objects.nonNull(data.getDecryptedData())) {
+				String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
+						data.getHiType(), "");
+				String writePath = dirPath + "/" + data.getFileName() + ".json";
+				FileWriter file = new FileWriter(writePath);
+				file.write(data.getDecryptedData());
+				file.close();
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -127,6 +138,9 @@ public class FhirService {
 
 	private String createDirectory(String rootPath, String... paths) throws IOException {
 
+		System.out.println(rootPath);
+		System.out.println(paths);
+		
 		String dirPath = rootPath;
 		for (String dir : paths) {
 			Path p = Paths.get(dirPath);
