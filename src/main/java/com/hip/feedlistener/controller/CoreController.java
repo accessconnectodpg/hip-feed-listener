@@ -43,9 +43,9 @@ public class CoreController {
 
 	@PostMapping("/{hiuId}/write/data")
 	public String writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
-
-		System.out.println(data);
-
+		
+		logger.info(hiuId +" >> "+ data.getHiuId() + " >>" + data.getConsentId() + " >>" + data.getHiType() );
+		
 		this.fhirService.pushDataToHiu(data);
 		return "success";
 	}
@@ -53,7 +53,7 @@ public class CoreController {
 	@GetMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
 	public String readConsent(@PathVariable String hiuId, @PathVariable String consentId, @PathVariable String hiType,
 			@PathVariable String fileName) {
-
+    logger.info("Reading Consent Data from hospital location");
 		return this.fhirService.readConsentData(hiuId, consentId, hiType, fileName);
 
 	}

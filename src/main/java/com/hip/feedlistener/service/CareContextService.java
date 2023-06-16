@@ -68,6 +68,7 @@ public class CareContextService {
 		
 	}
 
+	/*
 	private Mono<HttpStatusCode> indexCareContextRestWebflux(CareContextIndex request) {
 		Mono<CareContextIndex> userMono = Mono.just(request);
 		return client.post().uri("/wrapper/hip/index/careContext").contentType(MediaType.APPLICATION_JSON)
@@ -78,5 +79,6 @@ public class CareContextService {
 				.log("Care Context Date indexed with : " + request.getCareContextReferenceNumber());
 
 	}
+	*/
 
 }
