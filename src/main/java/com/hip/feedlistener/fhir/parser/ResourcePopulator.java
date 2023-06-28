@@ -84,6 +84,7 @@ import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
 import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 
+import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.Doctor;
 import com.ahi.fhir.model.integrator.OrganizationData;
 import com.ahi.fhir.model.integrator.PatientData;
@@ -245,19 +246,22 @@ public class ResourcePopulator {
 	}
 
 	// Populate Diagnostic Report Imaging Media Resource
-	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(Reports report) {
+	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(CareContextData report) {
 		DiagnosticReport diagnosticReportImaging = new DiagnosticReport();
 		//diagnosticReportImaging.setId("DiagnosticReport-01");
-		diagnosticReportImaging.setId(report.getId());
+		diagnosticReportImaging.setId(report.getReport().getId());
 		/*diagnosticReportImaging.getMeta().setVersionId("1")
 				.setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportImaging");*/
-		//diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
-		/*diagnosticReportImaging.setCode(
-				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));*/
-		//diagnosticReportImaging.setCode(report.getCode())	;	
+		diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
+		diagnosticReportImaging.setCode(
+				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));
+		diagnosticReportImaging.setSubject(new Reference("Patient/" + report.getPatient().getPatientReferenceNumber()));
 		diagnosticReportImaging.getResultsInterpreter()
-				.add(new Reference().setReference("Organization/Organization-01").setDisplay("Dr. DEF"));
+				.add(new Reference().setReference("Practitioner/" + report.getDoctor().getId())
+						.setDisplay(report.getDoctor().getFullName()));
+		diagnosticReportImaging.getPerformer().add(new Reference().setReference("Organization/" + report.getOrganization().getId()));
+		diagnosticReportImaging.getResult().add(new Reference("Observation/Observation-triglyceride"));
 		diagnosticReportImaging.getMedia()
 				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));
 		diagnosticReportImaging.setConclusion("CT brains: large tumor sphenoid/clivus.");
@@ -565,18 +569,25 @@ public class ResourcePopulator {
 	public static Observation populateTriglycerideObservationResource() {
 		Observation observation = new Observation();
 		observation.setId("Observation-triglyceride");
-		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
+		//observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
 		observation.setStatus(ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(
+		
+		CodeableConcept codeableConcept=new CodeableConcept();
+		codeableConcept.setText("Triglycerides, serum by Enzymatic method");
+		
+		/*observation.setCode(new CodeableConcept(
 				new Coding("http://loinc.org", "35217-9", "Triglyceride [Moles/​volume] in Serum or Plasma"))
-						.setText("Triglycerides, serum by Enzymatic method"));
+						.setText("Triglycerides, serum by Enzymatic method"));*/
+		observation.setCode(codeableConcept);
+		//observation.setV
+		
 		observation.setValue(new Quantity().setValueElement(new DecimalType("1.3")).setCode("258813002")
 				.setUnit("mmol/L").setSystem("http://snomed.info/sct"));
-		observation.getReferenceRange().add(
+		/*observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("2.0"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
-		observation.setSubject(new Reference().setReference("Patient/Patient-01"));
-		observation.addPerformer().setReference("Organization/Organization-02");
+		//observation.setSubject(new Reference().setReference("Patient/Patient-01"));
+		//observation.addPerformer().setReference("Organization/Organization-02");*/
 		return observation;
 	}
 

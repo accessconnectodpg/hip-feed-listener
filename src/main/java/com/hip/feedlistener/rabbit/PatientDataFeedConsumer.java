@@ -62,6 +62,8 @@ public class PatientDataFeedConsumer {
 		
 		if(Objects.nonNull(bundle)) {
 			
+			logger.info("====Bundle=======" + ctx.newJsonParser().encodeResourceToString(bundle));
+			
 			FhirDataBundle data = FhirDataBundle.builder()
 					.contextId(request.getContextId())
 					.hiType(request.getHiType())
