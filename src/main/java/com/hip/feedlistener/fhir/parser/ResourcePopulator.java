@@ -300,17 +300,12 @@ public class ResourcePopulator {
 			.setType(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getId(), "Laboratory report"))
 					.setText(dto.getTitle()));
 	documentReference.getContent()
-			.add(new DocumentReferenceContentComponent(new Attachment().setContentType(dto.getType())
+			.add(new DocumentReferenceContentComponent(new Attachment().setContentType(dto.getContentType())
 					.setLanguage("en-IN").setTitle(dto.getTitle())
 					.setCreationElement(new DateTimeType(new Date()))
 					.setDataElement(new Base64BinaryType(dto.getData()))));
 			
-		
-		
-		
-		
-		
-		
+
 		return documentReference;
 	}
 

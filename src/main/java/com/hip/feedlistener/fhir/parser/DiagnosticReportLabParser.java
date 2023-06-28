@@ -67,8 +67,9 @@ public class DiagnosticReportLabParser {
 	}
 	
 	
-	private Bundle populateDiagnosticReportLabBundle(final CareContextData dto)
-	{
+	private Bundle populateDiagnosticReportLabBundle(final CareContextData dto) {
+	dto.getOrganization().setId("AHI101");
+	
 		Bundle diagnosticReportBundle = new Bundle();
 
 		// Set logical id of this artifact
