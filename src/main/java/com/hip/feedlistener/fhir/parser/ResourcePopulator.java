@@ -310,22 +310,22 @@ public class ResourcePopulator {
 	}
 
 	// Populate Encounter Resource
-	public static Encounter populateEncounterResource() {
+	public static Encounter populateEncounterResource(CareContextData dto) {
 		Encounter encounter = new Encounter();
-		encounter.setId("Encounter-01");
+		encounter.setId(dto.getVisitId());
 		encounter.setStatus(EncounterStatus.FINISHED);
-		encounter.getMeta().setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
+		/*encounter.getMeta().setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
-		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
+		//encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));*/
 		encounter.setClass_(
 				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter"));
-		encounter.setSubject(new Reference().setReference("Patient/Patient-01"));
+		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType("2020-04-20T15:32:26.605+05:30"))
 				.setEndElement(new DateTimeType("2020-05-01T15:32:26.605+05:30")));
-		encounter
+		/*encounter
 				.setHospitalization(new EncounterHospitalizationComponent().setDischargeDisposition(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home", "Home"))
-								.setText("Discharged to Home Care")));
+								.setText("Discharged to Home Care")));*/
 		return encounter;
 	}
 
@@ -568,15 +568,15 @@ public class ResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		
 		CodeableConcept codeableConcept=new CodeableConcept();
-		codeableConcept.setText("Triglycerides, serum by Enzymatic method");
+		codeableConcept.setText("Triglycerides");//, serum by Enzymatic method");
 		
 		/*observation.setCode(new CodeableConcept(
 				new Coding("http://loinc.org", "35217-9", "Triglyceride [Moles/​volume] in Serum or Plasma"))
 						.setText("Triglycerides, serum by Enzymatic method"));*/
 		observation.setCode(codeableConcept);
-		//observation.setV
+		observation.setValue(new StringType().setValue("1.3 mmol/L"));
 		
-		observation.setValue(new Quantity().setValueElement(new DecimalType("1.3")).setCode("258813002")
+		/*observation.setValue(new Quantity().setValueElement(new DecimalType("1.3")).setCode("258813002")
 				.setUnit("mmol/L").setSystem("http://snomed.info/sct"));
 		/*observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("2.0"))

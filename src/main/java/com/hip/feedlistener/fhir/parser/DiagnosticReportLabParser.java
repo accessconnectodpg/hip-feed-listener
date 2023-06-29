@@ -6,6 +6,7 @@ import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.apache.commons.io.filefilter.WildcardFileFilter;
@@ -77,12 +78,12 @@ public class DiagnosticReportLabParser {
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = diagnosticReportBundle.getMeta();
-		meta.setVersionId("1");
+		//meta.setVersionId("1");
 		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
-		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
+		//meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
-		meta.addSecurity(new Coding("http://terminology.hl7.org/CodeSystem/v3-Confidentiality", "V", "very restricted"));
+		//meta.addSecurity(new Coding("http://terminology.hl7.org/CodeSystem/v3-Confidentiality", "V", "very restricted"));
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = diagnosticReportBundle.getIdentifier();
@@ -99,7 +100,7 @@ public class DiagnosticReportLabParser {
 		List<BundleEntryComponent> listBundleEntries = diagnosticReportBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl("Composition/Composition-01");
+		bundleEntry1.setFullUrl("Composition/645bb0c3-ff7e-4123-bef5-3852a4784813");
 		bundleEntry1.setResource(populateDiagnosticReportRecordLabCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
@@ -115,7 +116,7 @@ public class DiagnosticReportLabParser {
 		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl("DiagnosticReport/" + dto.getReport().getId());
+		bundleEntry5.setFullUrl("DiagnosticReport/f2ed78d5-f011-43c1-8427-daa705e57afc");// + dto.getReport().getId());
 		bundleEntry5.setResource(ResourcePopulator.populateDiagnosticReportImagingMediaResource(dto));
 
 		/*BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
@@ -134,6 +135,10 @@ public class DiagnosticReportLabParser {
 		bundleEntry9.setFullUrl("ServiceRequest/ServiceRequest-01");
 		bundleEntry9.setResource(ResourcePopulator.populateServiceRequestResource());*/
 		
+		BundleEntryComponent bundleEntry10= new BundleEntryComponent();
+		bundleEntry10.setFullUrl("Encounter/" + dto.getVisitId());
+		bundleEntry10.setResource(ResourcePopulator.populateEncounterResource(dto));
+		
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -144,15 +149,16 @@ public class DiagnosticReportLabParser {
 		listBundleEntries.add(bundleEntry7);
 		//listBundleEntries.add(bundleEntry8);
 		//listBundleEntries.add(bundleEntry9);
+		listBundleEntries.add(bundleEntry10);
 		
-		for (ReportContent obj : dto.getReport().getContents()) {
+		/*for (ReportContent obj : dto.getReport().getContents()) {
 			
 			BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 			bundleEntry11.setFullUrl("DocumentReference/" + obj.getId());
 			bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto.getPatient()));
 			listBundleEntries.add(bundleEntry11);
 		}
-		
+		*/
 		
 		//listBundleEntries.add(bundleEntry11);
 
@@ -242,7 +248,8 @@ public class DiagnosticReportLabParser {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId(dto.getContextId());
+		//composition.setId(dto.getContextId());
+		composition.setId("645bb0c3-ff7e-4123-bef5-3852a4784813");
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		/*Meta meta = composition.getMeta();
@@ -273,6 +280,9 @@ public class DiagnosticReportLabParser {
 
 		// Set subject - Who and/or what the composition/DiagnosticReport record is about
 		composition.setSubject(new Reference().setReference("Patient/"+ dto.getPatient().getPatientReferenceNumber()));
+		
+		composition.setEncounter(new Reference().setReference("Encounter/"+ dto.getVisitId()));
+		
 
 		// Set Timestamp
 				composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
@@ -297,7 +307,7 @@ public class DiagnosticReportLabParser {
 		reference2.setReference("DocumentReference/DocumentReference-01");
 		reference2.setType("DocumentReference");
 		 */
-		SectionComponent section = new SectionComponent();
+		/*SectionComponent section = new SectionComponent();
 		section.setTitle(dto.getReport().getTitle());
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getReport().getId(), dto.getReport().getTitle())));
 		for (ReportContent obj : dto.getReport().getContents()) {
@@ -307,6 +317,17 @@ public class DiagnosticReportLabParser {
 			System.out.println("======"+ reference);
 			section.addEntry(reference);
 		}
+		if(dto.getReport().getContents().size()>0) {
+			composition.addSection(section);
+		}*/
+		
+		
+		SectionComponent section = new SectionComponent();
+		section.setTitle("# Diagnostic Report");
+		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getReport().getId(), "Diagnostic Report")));
+		Reference reference = new Reference();
+		reference.setReference("DiagnosticReport/f2ed78d5-f011-43c1-8427-daa705e57afc");
+		section.addEntry(reference);
 		
 		composition.addSection(section);
 		
