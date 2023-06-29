@@ -70,6 +70,7 @@ public class DiagnosticReportLabParser {
 	
 	private Bundle populateDiagnosticReportLabBundle(final CareContextData dto) {
 	dto.getOrganization().setId("AHI101");
+	dto.getReport().setId("Report123");
 	
 		Bundle diagnosticReportBundle = new Bundle();
 
@@ -116,7 +117,7 @@ public class DiagnosticReportLabParser {
 		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl("DiagnosticReport/f2ed78d5-f011-43c1-8427-daa705e57afc");// + dto.getReport().getId());
+		bundleEntry5.setFullUrl("DiagnosticReport/" + dto.getReport().getId());
 		bundleEntry5.setResource(ResourcePopulator.populateDiagnosticReportImagingMediaResource(dto));
 
 		/*BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
@@ -157,10 +158,8 @@ public class DiagnosticReportLabParser {
 			bundleEntry11.setFullUrl("DocumentReference/" + obj.getId());
 			bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto.getPatient()));
 			listBundleEntries.add(bundleEntry11);
-		}
-		*/
+		}*/
 		
-		//listBundleEntries.add(bundleEntry11);
 
 		return diagnosticReportBundle;
 	}
@@ -307,6 +306,7 @@ public class DiagnosticReportLabParser {
 		reference2.setReference("DocumentReference/DocumentReference-01");
 		reference2.setType("DocumentReference");
 		 */
+		
 		/*SectionComponent section = new SectionComponent();
 		section.setTitle(dto.getReport().getTitle());
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getReport().getId(), dto.getReport().getTitle())));
@@ -317,16 +317,15 @@ public class DiagnosticReportLabParser {
 			System.out.println("======"+ reference);
 			section.addEntry(reference);
 		}
-		if(dto.getReport().getContents().size()>0) {
-			composition.addSection(section);
-		}*/
+		
+			composition.addSection(section);*/
 		
 		
 		SectionComponent section = new SectionComponent();
 		section.setTitle("# Diagnostic Report");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getReport().getId(), "Diagnostic Report")));
 		Reference reference = new Reference();
-		reference.setReference("DiagnosticReport/f2ed78d5-f011-43c1-8427-daa705e57afc");
+		reference.setReference("DiagnosticReport/"+ dto.getReport().getId());
 		section.addEntry(reference);
 		
 		composition.addSection(section);
