@@ -16,6 +16,7 @@ import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
+import com.hip.feedlistener.fhir.parser.DiagnosticReportLabSample;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -57,7 +58,8 @@ public class PatientDataFeedConsumer {
 		
 		Bundle bundle = null;
 		if(request.getHiType() == HIType.DIAGNOSTIC_REPORT) {
-			bundle = diagnosticReportLabParser.parse(request);
+			//bundle = diagnosticReportLabParser.parse(request);
+			bundle = DiagnosticReportLabSample.populateDiagnosticReportLabBundle(request);
 		}
 		
 		if(Objects.nonNull(bundle)) {
