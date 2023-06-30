@@ -15,7 +15,14 @@ import com.ahi.fhir.enums.HIType;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
+import com.ahi.fhir.services.conversion.DischargeSummarySample;
+import com.ahi.fhir.services.conversion.HealthDocumentRecordSample;
+import com.ahi.fhir.services.conversion.ImmunizationRecordSample;
+import com.ahi.fhir.services.conversion.OPConsultNoteSample;
+import com.ahi.fhir.services.conversion.PrescriptionSample;
+import com.ahi.fhir.services.conversion.WellnessRecordSample;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
+import com.hip.feedlistener.fhir.parser.DischargeSummaryParser;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -56,9 +63,37 @@ public class PatientDataFeedConsumer {
 		System.out.println("=========================");
 		
 		Bundle bundle = null;
-		if(request.getHiType() == HIType.DIAGNOSTIC_REPORT) {
-			bundle = diagnosticReportLabParser.parse(request);
+		
+		switch (request.getHiType()) {
+			case DIAGNOSTIC_REPORT:
+				bundle = diagnosticReportLabParser.parse(request);
+				break;
+			case DISCHARGE_SUMMARY:
+				bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
+				break;
+			case OP_CONSULTATION:
+				OPConsultNoteSample.populateOPConsultNoteBundle();
+				break;
+			case PRESCRIPTION:
+				PrescriptionSample.populatePrescriptionBundle();
+				break;
+			case DOCUMENT_REFERENCE:
+				
+				break;
+			case HEALTH_DOCUMENT_RECORD:
+				HealthDocumentRecordSample.populateHealthDocumentRecordBundle();
+				break;
+			case IMMUNIZATION_RECORD:
+				ImmunizationRecordSample.populateImmunizationRecordBundle();
+				break;
+			case WELLNESS_RECORD:
+				WellnessRecordSample.populateWellnessRecordBundle();
+				break;
+					
+			default:
+				break;
 		}
+		
 		
 		if(Objects.nonNull(bundle)) {
 			

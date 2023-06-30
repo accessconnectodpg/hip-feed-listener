@@ -199,15 +199,15 @@ public class ResourcePopulator {
 	}
 
 	// Populate Appointment Resource
-	public static Appointment populateAppointmentResource() {
+	public static Appointment populateAppointmentResource(CareContextData dto) {
 		Appointment appointment = new Appointment();
-		appointment.setId("Appointment-01");
+		appointment.setId(dto.getVisitId());
 		appointment.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Appointment");
 		appointment.setStatus(AppointmentStatus.BOOKED);
 		appointment.getParticipant()
 				.add(new AppointmentParticipantComponent().setActor(new Reference().setReference("Patient/Patient-01"))
 						.setStatus(ParticipationStatus.ACCEPTED)
-						.setActor(new Reference().setReference("Practitioner/Practitioner-01"))
+						.setActor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()))
 						.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType("2020-07-12T09:00:00Z"));
 		appointment.setEndElement(new InstantType("2020-07-12T09:30:00Z"));
