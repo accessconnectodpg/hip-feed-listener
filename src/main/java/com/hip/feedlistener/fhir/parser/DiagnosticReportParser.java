@@ -292,7 +292,7 @@ public class DiagnosticReportParser {
 			for (ReportContent obj : dto.getReport().getContents()) {
 				BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 				bundleEntry11.setFullUrl("DocumentReference/" + obj.getId());
-				bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto));
+				bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto.getPatient()));
 				listBundleEntries.add(bundleEntry11);
 			}	
 		}

@@ -77,8 +77,8 @@ import org.hl7.fhir.r4.model.ServiceRequest;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestIntent;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestStatus;
 import org.hl7.fhir.r4.model.Specimen;
-import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Specimen.SpecimenCollectionComponent;
+import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.TimeType;
 import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
@@ -89,7 +89,9 @@ import com.ahi.fhir.model.integrator.Doctor;
 import com.ahi.fhir.model.integrator.OrganizationData;
 import com.ahi.fhir.model.integrator.PatientData;
 import com.ahi.fhir.model.integrator.ReportContent;
+import com.ahi.fhir.model.integrator.Reports;
 import com.ahi.fhir.model.integrator.Telecom;
+import com.ahi.fhir.utils.DateUtils;
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources
@@ -111,6 +113,7 @@ public class ResourcePopulator {
 		patient.addName().setText(dto.getFullName());
 		patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber()).setUse(ContactPointUse.HOME);
 		patient.setGender(AdministrativeGender.MALE).setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
+		//(new DateType(java.sql.Date.valueOf(dto.getBirthDate())));
 		return patient;
 	}
 
@@ -125,7 +128,7 @@ public class ResourcePopulator {
 		practitioner.addIdentifier()
 				.setType(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")))
-				.setSystem("https://ndhm.in/DigiDoc").setValue("7601003178999");
+				.setSystem("https://ndhm.in/DigiDoc").setValue(dto.getId());
 		practitioner.addName().setText(dto.getFullName());
 		practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
 		practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
@@ -133,26 +136,26 @@ public class ResourcePopulator {
 	}
 
 	// Populate Condition Resource
-	public static Condition populateConditionResource() {
+	public static Condition populateConditionResource(CareContextData dto)  {
 		Condition condition = new Condition();
 		condition.setId("Condition-01");
 		condition.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition");
 		condition.getText().setStatus(NarrativeStatus.GENERATED)
 				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
-		condition.setSubject(new Reference().setReference("Patient/Patient-01"));
+		condition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		condition.getCode().addCoding(new Coding("http://snomed.info/sct", "21522001", "Abdominal pain"))
 				.setText("Abdominal pain");
 		return condition;
 	}
 
 	// Populate Condition Resource
-	public static Condition populateSecondConditionResource() {
+	public static Condition populateSecondConditionResource(CareContextData dto) {
 		Condition condition = new Condition();
 		condition.setId("Condition-02");
 		condition.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition");
 		condition.getText().setStatus(NarrativeStatus.GENERATED)
 				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
-		condition.setSubject(new Reference().setReference("Patient/Patient-01"));
+		condition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		condition.getCode().addCoding(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction"))
 				.setText(
 						"pain in the chest, neck, back or arms, as well as fatigue, lightheadedness, abnormal heartbeat and anxiety");
@@ -184,27 +187,27 @@ public class ResourcePopulator {
 	}
 
 	// Populate Allergy Intolerance Resource
-	public static AllergyIntolerance populateAllergyIntoleranceResource() {
+	public static AllergyIntolerance populateAllergyIntoleranceResource(CareContextData dto) {
 		AllergyIntolerance allergyIntolerance = new AllergyIntolerance();
 		allergyIntolerance.setId("AllergyIntolerance-01");
 		allergyIntolerance.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/AllergyIntolerance");
 		allergyIntolerance.getCode().addCoding(new Coding("http://snomed.info/sct", "227493005", "Cashew nuts"));
-		allergyIntolerance.setPatient(new Reference().setReference("Patient/Patient-01"));
+		allergyIntolerance.setPatient(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		allergyIntolerance.setClinicalStatus(new CodeableConcept(
 				new Coding("http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", "active", "Active")));
 		return allergyIntolerance;
 	}
 
 	// Populate Appointment Resource
-	public static Appointment populateAppointmentResource() {
+	public static Appointment populateAppointmentResource(CareContextData dto) {
 		Appointment appointment = new Appointment();
-		appointment.setId("Appointment-01");
+		appointment.setId(dto.getVisitId());
 		appointment.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Appointment");
 		appointment.setStatus(AppointmentStatus.BOOKED);
 		appointment.getParticipant()
-				.add(new AppointmentParticipantComponent().setActor(new Reference().setReference("Patient/Patient-01"))
+				.add(new AppointmentParticipantComponent().setActor(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()))
 						.setStatus(ParticipationStatus.ACCEPTED)
-						.setActor(new Reference().setReference("Practitioner/Practitioner-01"))
+						.setActor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()))
 						.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType("2020-07-12T09:00:00Z"));
 		appointment.setEndElement(new InstantType("2020-07-12T09:30:00Z"));
@@ -214,13 +217,13 @@ public class ResourcePopulator {
 	}
 
 	// Populate Care Plan Resource
-	public static CarePlan populateCarePlanResource() {
+	public static CarePlan populateCarePlanResource( CareContextData dto) {
 		CarePlan carePlan = new CarePlan();
 		carePlan.setId("CarePlan-01");
 		carePlan.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/CarePlan");
 		carePlan.setStatus(CarePlanStatus.ACTIVE);
 		carePlan.setIntent(CarePlanIntent.PLAN);
-		carePlan.setSubject(new Reference().setReference("Patient/Patient-01").setDisplay("ABC"));
+		carePlan.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()).setDisplay("ABC"));
 		return carePlan;
 	}
 
@@ -252,8 +255,12 @@ public class ResourcePopulator {
 		diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
 		diagnosticReportImaging.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));
+		diagnosticReportImaging.setSubject(new Reference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		diagnosticReportImaging.getResultsInterpreter()
-				.add(new Reference().setReference("Organization/" + dto.getOrganization().getId()).setDisplay(dto.getDoctor().getFullName()));
+				.add(new Reference().setReference("Practitioner/" + dto.getDoctor().getId())
+						.setDisplay(dto.getDoctor().getFullName()));
+		diagnosticReportImaging.getPerformer().add(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
+		diagnosticReportImaging.getResult().add(new Reference("Observation/Observation-triglyceride"));
 		diagnosticReportImaging.getMedia()
 				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));
 		diagnosticReportImaging.setConclusion("CT brains: large tumor sphenoid/clivus.");
@@ -261,7 +268,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Diagnostic Report Lab Resource
-	public static DiagnosticReport populateDiagonosticReportLabResource() {
+	public static DiagnosticReport populateDiagonosticReportLabResource(CareContextData dto) {
 		DiagnosticReport diagnosticReportLab = new DiagnosticReport();
 		diagnosticReportLab.setId("DiagnosticReport-01");
 		diagnosticReportLab.getMeta().setVersionId("1")
@@ -271,7 +278,7 @@ public class ResourcePopulator {
 		diagnosticReportLab.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "24331-1", "Lipid 1996 panel - Serum or Plasma")));
 		diagnosticReportLab.getResultsInterpreter()
-				.add(new Reference().setReference("Practitioner/Practitioner-01").setDisplay("Dr. DEF"));
+				.add(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay("Dr. DEF"));
 		diagnosticReportLab.setConclusion("Elevated cholesterol/high density lipoprotein ratio");
 		diagnosticReportLab.addResult(new Reference().setReference("Observation/Observation-cholesterol"))
 				.addResult(new Reference().setReference("Observation/Observation-triglyceride"));
@@ -279,46 +286,50 @@ public class ResourcePopulator {
 	}
 
 	// Populate Document Reference Resource
-	public static DocumentReference populateDocumentReferenceResource(ReportContent report, CareContextData dto) {
+	public static DocumentReference populateDocumentReferenceResource(ReportContent dto,PatientData patientData) {
+		
 		DocumentReference documentReference = new DocumentReference();
-		documentReference.setId(report.getId());
+		documentReference.setId(dto.getId());
 		documentReference.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference");
 		documentReference.setStatus(DocumentReferenceStatus.CURRENT);
 		documentReference.setDocStatus(ReferredDocumentStatus.FINAL);
-		documentReference.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		documentReference.setSubject(new Reference().setReference("Patient/"+patientData.getPatientReferenceNumber()));
+			
 		documentReference
-				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "4241000179101", "Laboratory report"))
-						.setText(report.getTitle()));
-		documentReference.getContent()
-				.add(new DocumentReferenceContentComponent(new Attachment().setContentType("application/pdf")
-						.setLanguage("en-IN").setTitle(report.getTitle())
-						.setCreationElement(new DateTimeType(new Date()))
-						.setDataElement(new Base64BinaryType(report.getData()))));
+			.setType(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getId(), "Laboratory report"))
+					.setText(dto.getTitle()));
+	documentReference.getContent()
+			.add(new DocumentReferenceContentComponent(new Attachment().setContentType(dto.getContentType())
+					.setLanguage("en-IN").setTitle(dto.getTitle())
+					.setCreationElement(new DateTimeType(new Date()))
+					.setDataElement(new Base64BinaryType(dto.getData()))));
+			
+
 		return documentReference;
 	}
 
 	// Populate Encounter Resource
-	public static Encounter populateEncounterResource() {
+	public static Encounter populateEncounterResource(CareContextData dto) {
 		Encounter encounter = new Encounter();
-		encounter.setId("Encounter-01");
+		encounter.setId(dto.getVisitId());
 		encounter.setStatus(EncounterStatus.FINISHED);
-		encounter.getMeta().setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
+		/*encounter.getMeta().setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
-		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
+		//encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));*/
 		encounter.setClass_(
 				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter"));
-		encounter.setSubject(new Reference().setReference("Patient/Patient-01"));
+		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType("2020-04-20T15:32:26.605+05:30"))
 				.setEndElement(new DateTimeType("2020-05-01T15:32:26.605+05:30")));
-		encounter
+		/*encounter
 				.setHospitalization(new EncounterHospitalizationComponent().setDischargeDisposition(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home", "Home"))
-								.setText("Discharged to Home Care")));
+								.setText("Discharged to Home Care")));*/
 		return encounter;
 	}
 
 	// Populate Encounter Resource
-	public static Encounter populateSecondEncounterResource() {
+	public static Encounter populateSecondEncounterResource(CareContextData dto) {
 		Encounter encounter = new Encounter();
 		encounter.setId("Encounter-02");
 		encounter.setStatus(EncounterStatus.FINISHED);
@@ -327,7 +338,7 @@ public class ResourcePopulator {
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 		encounter.setClass_(
 				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter"));
-		encounter.setSubject(new Reference().setReference("Patient/Patient-01"));
+		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType("2020-04-20T15:32:26.605+05:30"))
 				.setEndElement(new DateTimeType("2020-05-01T15:32:26.605+05:30")));
 		encounter
@@ -356,13 +367,13 @@ public class ResourcePopulator {
 	}
 
 	// Populate Imaging Study Resource
-	public static ImagingStudy populateImagingStudyResource() {
+	public static ImagingStudy populateImagingStudyResource(CareContextData dto) {
 		ImagingStudy imagingStudy = new ImagingStudy();
 		imagingStudy.setId("ImagingStudy-01");
 		imagingStudy.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ImagingStudy");
 		imagingStudy.setStatus(ImagingStudyStatus.AVAILABLE);
-		imagingStudy.setSubject(new Reference().setReference("Patient/Patient-01"));
-		imagingStudy.getInterpreter().add(new Reference("Practitioner/Practitioner-01"));
+		imagingStudy.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber() ));
+		imagingStudy.getInterpreter().add(new Reference("Practitioner/" + dto.getDoctor().getId()));
 		imagingStudy.setNumberOfSeries(1);
 		imagingStudy.setNumberOfInstances(1);
 		ImagingStudySeriesComponent img = new ImagingStudySeriesComponent();
@@ -380,7 +391,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Immunization Resource
-	public static Immunization populateImmunizationResource() {
+	public static Immunization populateImmunizationResource(CareContextData dto) {
 		Immunization immunization = new Immunization();
 		immunization.setId("1");
 		immunization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Immunization");
@@ -392,7 +403,7 @@ public class ResourcePopulator {
 		immunization.setStatus(ImmunizationStatus.COMPLETED);
 		immunization.setVaccineCode(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "1119305005", "COVID-19 antigen vaccine")));
-		immunization.setPatient(new Reference().setReference("Patient/Patient-01"));
+		immunization.setPatient(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		immunization.setOccurrence(new DateTimeType("2021-02-21"));
 		immunization.setLotNumber("BSCD12344SS");
 		immunization.setPrimarySource(true);
@@ -401,11 +412,11 @@ public class ResourcePopulator {
 
 	// Populate Immunization Recommendation Resource
 
-	public static ImmunizationRecommendation populateImmunizationRecommendation() {
+	public static ImmunizationRecommendation populateImmunizationRecommendation(CareContextData dto) {
 		ImmunizationRecommendation immunizationRecommendation = new ImmunizationRecommendation();
 
 		immunizationRecommendation.setId("1");
-		immunizationRecommendation.setPatient(new Reference().setReference("Patient/Patient-01"));
+		immunizationRecommendation.setPatient(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		immunizationRecommendation.setAuthority(new Reference().setReference("Organization/Organization-01"));
 		immunizationRecommendation.setDateElement(new DateTimeType("2021-01-10T11:04:15.817-05:00"));
 		immunizationRecommendation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -433,7 +444,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Media Resource
-	public static Media populateMediaResource() {
+	public static Media populateMediaResource(CareContextData dto) {
 		Media media = new Media();
 		media.setId("Media-01");
 		media.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Media");
@@ -446,13 +457,13 @@ public class ResourcePopulator {
 				new CodeableConcept(new Coding("http://snomed.info/sct", "429858000", "CT of head and neck")));
 		media.setBodySite(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "774007", "Structure of head and/or neck")));
-		media.setSubject(new Reference().setReference("Patient/Patient-01"));
+		media.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		media.setCreated(new DateTimeType("2020-07-10"));
 		return media;
 	}
 
 	// Populate Medication Request Resource
-	public static MedicationRequest populateMedicationRequestResource() {
+	public static MedicationRequest populateMedicationRequestResource(CareContextData dto) {
 		MedicationRequest medicationRequest = new MedicationRequest();
 		medicationRequest.setId("MedicationRequest-01");
 		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest");
@@ -460,10 +471,10 @@ public class ResourcePopulator {
 		medicationRequest.setIntent(MedicationRequestIntent.ORDER);
 		medicationRequest.setMedication(new CodeableConcept(new Coding("http://snomed.info/sct", "324252006",
 				"Azithromycin (as azithromycin dihydrate) 250 mg oral capsule")));
-		medicationRequest.setSubject(new Reference().setReference("Patient/Patient-01").setDisplay("ABC"));
+		medicationRequest.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()).setDisplay("ABC"));
 		medicationRequest.setAuthoredOnElement(new DateTimeType("2020-07-09"));
 		medicationRequest
-				.setRequester(new Reference().setReference("Practitioner/Practitioner-01").setDisplay("Dr DEF"));
+				.setRequester(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
 		medicationRequest.getReasonCode().add(new CodeableConcept(
 				new Coding("http://snomed.info/sct", "11840006", "Traveller's Diarrhea (disorder)")));
 		medicationRequest.getReasonReference().add(new Reference().setReference("Condition/Condition-01"));
@@ -478,17 +489,17 @@ public class ResourcePopulator {
 	}
 
 	// Populate Medication Request Resource
-	public static MedicationRequest populateSecondMedicationRequestResource() {
+	public static MedicationRequest populateSecondMedicationRequestResource(CareContextData dto) {
 		MedicationRequest medicationRequest = new MedicationRequest();
 		medicationRequest.setId("MedicationRequest-02");
 		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest");
 		medicationRequest.setStatus(MedicationRequestStatus.ACTIVE);
 		medicationRequest.setIntent(MedicationRequestIntent.ORDER);
 		medicationRequest.setMedication(new CodeableConcept().setText("Paracetemol 500mg Oral Tab"));
-		medicationRequest.setSubject(new Reference().setReference("Patient/Patient-01").setDisplay("ABC"));
+		medicationRequest.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()).setDisplay(dto.getPatient().getFullName()));
 		medicationRequest.setAuthoredOnElement(new DateTimeType("2020-07-09"));
 		medicationRequest
-				.setRequester(new Reference().setReference("Practitioner/Practitioner-01").setDisplay("Dr DEF"));
+				.setRequester(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
 		medicationRequest.getReasonCode()
 				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "602001", "Ross river fever")));
 		medicationRequest.getReasonReference().add(new Reference().setReference("Condition/Condition-01"));
@@ -498,7 +509,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Medication Statement Resource
-	public static MedicationStatement populateMedicationStatementResource() {
+	public static MedicationStatement populateMedicationStatementResource(CareContextData dto) {
 		MedicationStatement medicationStatement = new MedicationStatement();
 		medicationStatement.setId("MedicationStatement-01");
 		medicationStatement.getMeta()
@@ -506,13 +517,13 @@ public class ResourcePopulator {
 		medicationStatement.setStatus(MedicationStatementStatus.COMPLETED);
 		medicationStatement.setMedication(new CodeableConcept(
 				new Coding("http://snomed.info/sct", "134463001", "Telmisartan 20 mg oral tablet")));
-		medicationStatement.setSubject(new Reference().setReference("Patient/Patient-01"));
+		medicationStatement.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		medicationStatement.setDateAssertedElement(new DateTimeType("2020-02-02T14:58:58.181+05:30"));
 		return medicationStatement;
 	}
 
 	// Populate Observation Resource
-	public static Observation populateObservationResource() {
+	public static Observation populateObservationResource(CareContextData dto) {
 		Observation observation = new Observation();
 		observation.setId("Observation-01");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
@@ -525,12 +536,12 @@ public class ResourcePopulator {
 		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("6.3"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
-		observation.setSubject(new Reference().setReference("Patient/Patient-01"));
+		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		return observation;
 	}
 
 	// Populate Observation/Cholesterol Resource
-	public static Observation populateCholesterolObservationResource() {
+	public static Observation populateCholesterolObservationResource(CareContextData dto) {
 		Observation observation = new Observation();
 		observation.setId("Observation-cholesterol");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
@@ -543,8 +554,8 @@ public class ResourcePopulator {
 		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("4.5"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
-		observation.setSubject(new Reference().setReference("Patient/Patient-01"));
-		observation.addPerformer().setReference("Organization/Organization-02");
+		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		observation.addPerformer().setReference("Organization/" + dto.getOrganization().getId());
 		return observation;
 	}
 
@@ -552,36 +563,55 @@ public class ResourcePopulator {
 	public static Observation populateTriglycerideObservationResource(CareContextData dto) {
 		Observation observation = new Observation();
 		observation.setId("Observation-triglyceride");
-		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
+		//observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
 		observation.setStatus(ObservationStatus.FINAL);
 		
 		CodeableConcept codeableConcept=new CodeableConcept();
-		codeableConcept.setText("Triglyceride");
+		codeableConcept.setText("Triglycerides");//, serum by Enzymatic method");
+		
+		observation.setCode(new CodeableConcept(
+				new Coding("http://loinc.org", "35217-9", "Triglyceride [Moles/​volume] in Serum or Plasma"))
+						.setText("Triglycerides, serum by Enzymatic method"));
 		observation.setCode(codeableConcept);
 		observation.setValue(new StringType().setValue("1.3 mmol/L"));
+		
+		observation.setValue(new Quantity().setValueElement(new DecimalType("1.3")).setCode("258813002")
+				.setUnit("mmol/L").setSystem("http://snomed.info/sct"));
 		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("2.0"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
+		 
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		observation.addPerformer().setReference("Organization/" + dto.getOrganization().getId());
 		return observation;
 	}
 
 	// Populate Organization Resource
-	public static Organization populateOrganizationResource(OrganizationData dto) {
+	public static Organization populateOrganizationResource(OrganizationData org) {
 		Organization organization = new Organization();
-		organization.setId(dto.getId());
-		organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
+		//organization.setId("Organization-01");
+		organization.setId(org.getId());
+		/*organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
 		organization.getIdentifier()
 				.add(new Identifier()
 						.setType(new CodeableConcept(
 								new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "PRN", "Provider number")))
-						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));
-		organization.setName(dto.getName());
+						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));*/
+		//organization.setName("XYZ Lab Pvt.Ltd");
+		organization.setName(org.getName());
+		/*List<ContactPoint> list = new ArrayList<ContactPoint>();
+		ContactPoint contact1 = new ContactPoint();
+		contact1.setSystem(ContactPointSystem.PHONE).setValue("+91 243 2634 1234").setUse(ContactPointUse.WORK);
+		ContactPoint contact2 = new ContactPoint();
+		contact2.setSystem(ContactPointSystem.EMAIL).setValue("contact@labs.xyz.org").setUse(ContactPointUse.WORK);
+		list.add(contact1);
+		list.add(contact2);*/
+		//Here we have list of type telecom wheresa FHIR has list of type ContactPoint ????
 		
-        List<ContactPoint> telecomList = new ArrayList<ContactPoint>();
 		
-		for (Telecom telecom : dto.getTelecoms()) {
+		List<ContactPoint> telecomList = new ArrayList<ContactPoint>();
+		
+		for (Telecom telecom : org.getTelecoms()) {
 			ContactPoint cp = new ContactPoint();
 			if(telecom.getSystem().equalsIgnoreCase("PHONE")) {
 				cp.setSystem(ContactPointSystem.PHONE);
@@ -617,7 +647,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Practitioner Role Resource
-	public static PractitionerRole populatePractitionerRoleResource() {
+	public static PractitionerRole populatePractitionerRoleResource(CareContextData dto) {
 		PractitionerRole practitionerRole = new PractitionerRole();
 		practitionerRole.setId("PractitionerRole-01");
 		practitionerRole.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/PractitionerRole");
@@ -630,7 +660,7 @@ public class ResourcePopulator {
 		practitionerRole.setPeriod(new Period().setStartElement(new DateTimeType("2012-01-01"))
 				.setEndElement(new DateTimeType("2012-03-31")));
 		practitionerRole
-				.setPractitioner(new Reference().setReference("Practitioner/Practitioner-01").setDisplay("Dr DEF"));
+				.setPractitioner(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
 		practitionerRole.setOrganization(new Reference().setReference("Organization/Organization-01"));
 		practitionerRole.getCode()
 				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "85733003", "General pathologist")));
@@ -643,7 +673,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Procedure Resource
-	public static Procedure populateProcedureResource() {
+	public static Procedure populateProcedureResource(CareContextData dto) {
 		Procedure procedure = new Procedure();
 		procedure.setId("Procedure-01");
 		procedure.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Procedure");
@@ -651,15 +681,17 @@ public class ResourcePopulator {
 		procedure.setCode(new CodeableConcept(
 				new Coding("http://snomed.info/sct", "36969009", "Placement of stent in coronary artery"))
 						.setText("Placement of stent in coronary artery"));
-		procedure.setSubject(new Reference().setReference("Patient/Patient-01"));
-		procedure.setPerformed(new DateTimeType("2019-05-12"));
+		procedure.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		
+		procedure.setPerformed(new DateTimeType("2019-05-12"))
+		.addPerformer().getActor().setReference("Practitioner/" + dto.getDoctor().getId());
 		procedure.getComplication()
 				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));
 		return procedure;
 	}
 
 	// Populate Procedure Resource
-	public static Procedure populateSecondProcedureResource() {
+	public static Procedure populateSecondProcedureResource(CareContextData dto) {
 		Procedure procedure = new Procedure();
 		procedure.setId("Procedure-02");
 		procedure.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Procedure");
@@ -667,32 +699,32 @@ public class ResourcePopulator {
 		procedure.setCode(new CodeableConcept(
 				new Coding("http://snomed.info/sct", "232717009", "Coronary artery bypass grafting"))
 						.setText("Coronary artery bypass grafting"));
-		procedure.setSubject(new Reference().setReference("Patient/Patient-01"));
+		procedure.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		procedure.setPerformed(new DateTimeType("2019-05-12"));
 		return procedure;
 	}
 
 	// Populate Service Request Resource
-	public static ServiceRequest populateServiceRequestResource() {
+	public static ServiceRequest populateServiceRequestResource(CareContextData dto) {
 		ServiceRequest serviceRequest = new ServiceRequest();
 		serviceRequest.setId("ServiceRequest-01");
 		serviceRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ServiceRequest");
 		serviceRequest.setStatus(ServiceRequestStatus.ACTIVE);
 		serviceRequest.setIntent(ServiceRequestIntent.ORIGINALORDER);
 		serviceRequest.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "16254007", "Lipid Panel")));
-		serviceRequest.setSubject(new Reference().setReference("Patient/Patient-01"));
+		serviceRequest.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		serviceRequest.setOccurrence(new DateTimeType("2020-07-08T09:33:27+07:00"));
 		serviceRequest.setRequester(new Reference().setReference("Practitioner/2").setDisplay("Dr PQR"));
 		return serviceRequest;
 	}
 
 	// Populate Specimen Resource
-	public static Specimen populateSpecimenResource() {
+	public static Specimen populateSpecimenResource(CareContextData dto) {
 		Specimen specimen = new Specimen();
 		specimen.setId("Specimen-01");
 		specimen.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Specimen");
 		specimen.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "119364003", "Serum specimen")));
-		specimen.setSubject(new Reference().setReference("Patient/Patient-01"));
+		specimen.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		specimen.setReceivedTimeElement(new DateTimeType("2015-07-08T06:40:17Z"));
 		specimen.setCollection(
 				new SpecimenCollectionComponent().setCollected(new DateTimeType("2020-07-08T06:40:17Z")));
