@@ -223,7 +223,7 @@ public class ResourcePopulator {
 		carePlan.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/CarePlan");
 		carePlan.setStatus(CarePlanStatus.ACTIVE);
 		carePlan.setIntent(CarePlanIntent.PLAN);
-		carePlan.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()).setDisplay("ABC"));
+		carePlan.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()).setDisplay(dto.getPatient().getFullName()));
 		return carePlan;
 	}
 
@@ -278,7 +278,7 @@ public class ResourcePopulator {
 		diagnosticReportLab.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "24331-1", "Lipid 1996 panel - Serum or Plasma")));
 		diagnosticReportLab.getResultsInterpreter()
-				.add(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay("Dr. DEF"));
+				.add(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
 		diagnosticReportLab.setConclusion("Elevated cholesterol/high density lipoprotein ratio");
 		diagnosticReportLab.addResult(new Reference().setReference("Observation/Observation-cholesterol"))
 				.addResult(new Reference().setReference("Observation/Observation-triglyceride"));
@@ -321,10 +321,10 @@ public class ResourcePopulator {
 		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType("2020-04-20T15:32:26.605+05:30"))
 				.setEndElement(new DateTimeType("2020-05-01T15:32:26.605+05:30")));
-		/*encounter
+		encounter
 				.setHospitalization(new EncounterHospitalizationComponent().setDischargeDisposition(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home", "Home"))
-								.setText("Discharged to Home Care")));*/
+								.setText("Discharged to Home Care")));
 		return encounter;
 	}
 
@@ -471,7 +471,7 @@ public class ResourcePopulator {
 		medicationRequest.setIntent(MedicationRequestIntent.ORDER);
 		medicationRequest.setMedication(new CodeableConcept(new Coding("http://snomed.info/sct", "324252006",
 				"Azithromycin (as azithromycin dihydrate) 250 mg oral capsule")));
-		medicationRequest.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()).setDisplay("ABC"));
+		medicationRequest.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()).setDisplay(dto.getPatient().getFullName()));
 		medicationRequest.setAuthoredOnElement(new DateTimeType("2020-07-09"));
 		medicationRequest
 				.setRequester(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
@@ -700,7 +700,8 @@ public class ResourcePopulator {
 				new Coding("http://snomed.info/sct", "232717009", "Coronary artery bypass grafting"))
 						.setText("Coronary artery bypass grafting"));
 		procedure.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		procedure.setPerformed(new DateTimeType("2019-05-12"));
+		procedure.setPerformed(new DateTimeType("2019-05-12"))
+		.addPerformer().getActor().setReference("Practitioner/" + dto.getDoctor().getId());
 		return procedure;
 	}
 
