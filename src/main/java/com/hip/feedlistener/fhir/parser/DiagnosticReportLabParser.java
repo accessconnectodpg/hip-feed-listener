@@ -126,7 +126,7 @@ public class DiagnosticReportLabParser {
 
 		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
 		bundleEntry7.setFullUrl("Observation/Observation-triglyceride");
-		bundleEntry7.setResource(ResourcePopulator.populateTriglycerideObservationResource());
+		bundleEntry7.setResource(ResourcePopulator.populateTriglycerideObservationResource(dto));
 
 		/*BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
 		bundleEntry8.setFullUrl("Specimen/Specimen-01");

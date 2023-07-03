@@ -296,39 +296,39 @@ public class DischargeSummaryParser {
 
 		BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
 		bundleEntry8.setFullUrl("Condition/Condition-01");
-		bundleEntry8.setResource(ResourcePopulator.populateConditionResource());
+		bundleEntry8.setResource(ResourcePopulator.populateConditionResource(dto));
 
 		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
 		bundleEntry9.setFullUrl("Condition/Condition-02");
-		bundleEntry9.setResource(ResourcePopulator.populateSecondConditionResource());
+		bundleEntry9.setResource(ResourcePopulator.populateSecondConditionResource(dto));
 
 		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
 		bundleEntry10.setFullUrl("DiagnosticReport/DiagnosticReport-01");
-		bundleEntry10.setResource(ResourcePopulator.populateDiagonosticReportLabResource());
+		bundleEntry10.setResource(ResourcePopulator.populateDiagonosticReportLabResource(dto));
 
 		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 		bundleEntry11.setFullUrl("Observation/Observation-cholesterol");
-		bundleEntry11.setResource(ResourcePopulator.populateCholesterolObservationResource());
+		bundleEntry11.setResource(ResourcePopulator.populateCholesterolObservationResource(dto));
 
 		BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
 		bundleEntry12.setFullUrl("Observation/Observation-triglyceride");
-		bundleEntry12.setResource(ResourcePopulator.populateTriglycerideObservationResource());
+		bundleEntry12.setResource(ResourcePopulator.populateTriglycerideObservationResource(dto));
 
 		BundleEntryComponent bundleEntry13 = new BundleEntryComponent();
 		bundleEntry13.setFullUrl("Procedure/Procedure-01");
-		bundleEntry13.setResource(ResourcePopulator.populateProcedureResource());
+		bundleEntry13.setResource(ResourcePopulator.populateProcedureResource(dto));
 
 		BundleEntryComponent bundleEntry14 = new BundleEntryComponent();
 		bundleEntry14.setFullUrl("Procedure/Procedure-02");
-		bundleEntry14.setResource(ResourcePopulator.populateSecondProcedureResource());
+		bundleEntry14.setResource(ResourcePopulator.populateSecondProcedureResource(dto));
 
 		BundleEntryComponent bundleEntry15 = new BundleEntryComponent();
 		bundleEntry15.setFullUrl("MedicationRequest/MedicationRequest-01");
-		bundleEntry15.setResource(ResourcePopulator.populateMedicationRequestResource());
+		bundleEntry15.setResource(ResourcePopulator.populateMedicationRequestResource(dto));
 
 		BundleEntryComponent bundleEntry16 = new BundleEntryComponent();
 		bundleEntry16.setFullUrl("CarePlan/CarePlan-01");
-		bundleEntry16.setResource(ResourcePopulator.populateCarePlanResource());
+		bundleEntry16.setResource(ResourcePopulator.populateCarePlanResource(dto));
 
 		BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
 		bundleEntry17.setFullUrl("DocumentReference/DocumentReference-01");
