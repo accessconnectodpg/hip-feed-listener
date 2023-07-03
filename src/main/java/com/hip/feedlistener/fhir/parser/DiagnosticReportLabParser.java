@@ -106,19 +106,19 @@ public class DiagnosticReportLabParser {
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
-		bundleEntry2.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
+		bundleEntry2.setResource(ResourcePopulatorSample.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
 		bundleEntry3.setFullUrl("Practitioner/" + dto.getDoctor().getId());
-		bundleEntry3.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
+		bundleEntry3.setResource(ResourcePopulatorSample.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl("Organization/" + dto.getOrganization().getId());
-		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+		bundleEntry4.setResource(ResourcePopulatorSample.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
 		bundleEntry5.setFullUrl("DiagnosticReport/" + dto.getReport().getId());
-		bundleEntry5.setResource(ResourcePopulator.populateDiagnosticReportImagingMediaResource(dto));
+		bundleEntry5.setResource(ResourcePopulatorSample.populateDiagnosticReportImagingMediaResource(dto));
 
 		/*BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
 		bundleEntry6.setFullUrl("Observation/Observation-cholesterol");
@@ -126,7 +126,7 @@ public class DiagnosticReportLabParser {
 
 		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
 		bundleEntry7.setFullUrl("Observation/Observation-triglyceride");
-		bundleEntry7.setResource(ResourcePopulator.populateTriglycerideObservationResource());
+		bundleEntry7.setResource(ResourcePopulatorSample.populateTriglycerideObservationResource());
 
 		/*BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
 		bundleEntry8.setFullUrl("Specimen/Specimen-01");
@@ -138,7 +138,7 @@ public class DiagnosticReportLabParser {
 		
 		BundleEntryComponent bundleEntry10= new BundleEntryComponent();
 		bundleEntry10.setFullUrl("Encounter/" + dto.getVisitId());
-		bundleEntry10.setResource(ResourcePopulator.populateEncounterResource(dto));
+		bundleEntry10.setResource(ResourcePopulatorSample.populateEncounterResource(dto));
 		
 
 		listBundleEntries.add(bundleEntry1);
@@ -156,7 +156,7 @@ public class DiagnosticReportLabParser {
 			
 			BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 			bundleEntry11.setFullUrl("DocumentReference/" + obj.getId());
-			bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto.getPatient()));
+			bundleEntry11.setResource(ResourcePopulatorSample.populateDocumentReferenceResource(obj,dto.getPatient()));
 			listBundleEntries.add(bundleEntry11);
 		}*/
 		

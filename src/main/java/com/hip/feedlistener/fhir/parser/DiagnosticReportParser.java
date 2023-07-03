@@ -57,7 +57,7 @@ import ca.uhn.fhir.validation.ValidationResult;
  * The DiagnosticReportLabSample class populates, validates, parse and serializes Clinical Artifact - DiagnosticReport Lab
  */
 @Service
-public class DiagnosticReportLabSample {
+public class DiagnosticReportParser {
 
 	// The FHIR context is the central starting point for the use of the HAPI FHIR API
 	// It should be created once, and then used as a factory for various other types of objects (parsers, clients, etc.)
@@ -247,19 +247,19 @@ public class DiagnosticReportLabSample {
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
-		bundleEntry2.setResource(ResourcePopulator2.populatePatientResource(dto.getPatient()));
+		bundleEntry2.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
 		bundleEntry3.setFullUrl("Practitioner/" + dto.getDoctor().getId());
-		bundleEntry3.setResource(ResourcePopulator2.populatePractitionerResource(dto.getDoctor()));
+		bundleEntry3.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl("Organization/" + dto.getOrganization().getId());
-		bundleEntry4.setResource(ResourcePopulator2.populateOrganizationResource(dto.getOrganization()));
+		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
 		bundleEntry5.setFullUrl("DiagnosticReport/"+ dto.getReport().getId());;
-		bundleEntry5.setResource(ResourcePopulator2.populateDiagnosticReportImagingMediaResource(dto));
+		bundleEntry5.setResource(ResourcePopulator.populateDiagnosticReportImagingMediaResource(dto));
 
 		/*BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
 		bundleEntry6.setFullUrl("Observation/Observation-cholesterol");
@@ -267,7 +267,7 @@ public class DiagnosticReportLabSample {
 
 		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
 		bundleEntry7.setFullUrl("Observation/Observation-triglyceride");
-		bundleEntry7.setResource(ResourcePopulator2.populateTriglycerideObservationResource(dto));
+		bundleEntry7.setResource(ResourcePopulator.populateTriglycerideObservationResource(dto));
 
 		/*BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
 		bundleEntry8.setFullUrl("Specimen/Specimen-01");
@@ -292,7 +292,7 @@ public class DiagnosticReportLabSample {
 			for (ReportContent obj : dto.getReport().getContents()) {
 				BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 				bundleEntry11.setFullUrl("DocumentReference/" + obj.getId());
-				bundleEntry11.setResource(ResourcePopulator2.populateDocumentReferenceResource(obj,dto));
+				bundleEntry11.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto));
 				listBundleEntries.add(bundleEntry11);
 			}	
 		}

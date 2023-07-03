@@ -77,8 +77,8 @@ import org.hl7.fhir.r4.model.ServiceRequest;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestIntent;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestStatus;
 import org.hl7.fhir.r4.model.Specimen;
-import org.hl7.fhir.r4.model.Specimen.SpecimenCollectionComponent;
 import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.Specimen.SpecimenCollectionComponent;
 import org.hl7.fhir.r4.model.TimeType;
 import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
@@ -89,9 +89,7 @@ import com.ahi.fhir.model.integrator.Doctor;
 import com.ahi.fhir.model.integrator.OrganizationData;
 import com.ahi.fhir.model.integrator.PatientData;
 import com.ahi.fhir.model.integrator.ReportContent;
-import com.ahi.fhir.model.integrator.Reports;
 import com.ahi.fhir.model.integrator.Telecom;
-import com.ahi.fhir.utils.DateUtils;
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources
@@ -113,7 +111,6 @@ public class ResourcePopulator {
 		patient.addName().setText(dto.getFullName());
 		patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber()).setUse(ContactPointUse.HOME);
 		patient.setGender(AdministrativeGender.MALE).setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
-		//(new DateType(java.sql.Date.valueOf(dto.getBirthDate())));
 		return patient;
 	}
 
@@ -128,7 +125,7 @@ public class ResourcePopulator {
 		practitioner.addIdentifier()
 				.setType(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")))
-				.setSystem("https://ndhm.in/DigiDoc").setValue(dto.getId());
+				.setSystem("https://ndhm.in/DigiDoc").setValue("7601003178999");
 		practitioner.addName().setText(dto.getFullName());
 		practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
 		practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
@@ -246,22 +243,17 @@ public class ResourcePopulator {
 	}
 
 	// Populate Diagnostic Report Imaging Media Resource
-	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(CareContextData report) {
+	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(CareContextData dto) {
 		DiagnosticReport diagnosticReportImaging = new DiagnosticReport();
-		//diagnosticReportImaging.setId("DiagnosticReport-01");
-		diagnosticReportImaging.setId(report.getReport().getId());
-		/*diagnosticReportImaging.getMeta().setVersionId("1")
-				.setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
-				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportImaging");*/
+		diagnosticReportImaging.setId(dto.getReport().getId());
+		diagnosticReportImaging.getMeta().setVersionId("1")
+				.setLastUpdatedElement(new InstantType(new Date()))
+				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportImaging");
 		diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
 		diagnosticReportImaging.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));
-		diagnosticReportImaging.setSubject(new Reference("Patient/" + report.getPatient().getPatientReferenceNumber()));
 		diagnosticReportImaging.getResultsInterpreter()
-				.add(new Reference().setReference("Practitioner/" + report.getDoctor().getId())
-						.setDisplay(report.getDoctor().getFullName()));
-		diagnosticReportImaging.getPerformer().add(new Reference().setReference("Organization/" + report.getOrganization().getId()));
-		diagnosticReportImaging.getResult().add(new Reference("Observation/Observation-triglyceride"));
+				.add(new Reference().setReference("Organization/" + dto.getOrganization().getId()).setDisplay(dto.getDoctor().getFullName()));
 		diagnosticReportImaging.getMedia()
 				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));
 		diagnosticReportImaging.setConclusion("CT brains: large tumor sphenoid/clivus.");
@@ -287,45 +279,41 @@ public class ResourcePopulator {
 	}
 
 	// Populate Document Reference Resource
-	public static DocumentReference populateDocumentReferenceResource(ReportContent dto,PatientData patientData) {
-		
+	public static DocumentReference populateDocumentReferenceResource(ReportContent report, CareContextData dto) {
 		DocumentReference documentReference = new DocumentReference();
-		documentReference.setId(dto.getId());
+		documentReference.setId(report.getId());
 		documentReference.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference");
 		documentReference.setStatus(DocumentReferenceStatus.CURRENT);
 		documentReference.setDocStatus(ReferredDocumentStatus.FINAL);
-		documentReference.setSubject(new Reference().setReference("Patient/"+patientData.getPatientReferenceNumber()));
-			
+		documentReference.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		documentReference
-			.setType(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getId(), "Laboratory report"))
-					.setText(dto.getTitle()));
-	documentReference.getContent()
-			.add(new DocumentReferenceContentComponent(new Attachment().setContentType(dto.getContentType())
-					.setLanguage("en-IN").setTitle(dto.getTitle())
-					.setCreationElement(new DateTimeType(new Date()))
-					.setDataElement(new Base64BinaryType(dto.getData()))));
-			
-
+				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "4241000179101", "Laboratory report"))
+						.setText(report.getTitle()));
+		documentReference.getContent()
+				.add(new DocumentReferenceContentComponent(new Attachment().setContentType("application/pdf")
+						.setLanguage("en-IN").setTitle(report.getTitle())
+						.setCreationElement(new DateTimeType(new Date()))
+						.setDataElement(new Base64BinaryType(report.getData()))));
 		return documentReference;
 	}
 
 	// Populate Encounter Resource
-	public static Encounter populateEncounterResource(CareContextData dto) {
+	public static Encounter populateEncounterResource() {
 		Encounter encounter = new Encounter();
-		encounter.setId(dto.getVisitId());
+		encounter.setId("Encounter-01");
 		encounter.setStatus(EncounterStatus.FINISHED);
-		/*encounter.getMeta().setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
+		encounter.getMeta().setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
-		//encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));*/
+		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 		encounter.setClass_(
 				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter"));
-		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		encounter.setSubject(new Reference().setReference("Patient/Patient-01"));
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType("2020-04-20T15:32:26.605+05:30"))
 				.setEndElement(new DateTimeType("2020-05-01T15:32:26.605+05:30")));
-		/*encounter
+		encounter
 				.setHospitalization(new EncounterHospitalizationComponent().setDischargeDisposition(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home", "Home"))
-								.setText("Discharged to Home Care")));*/
+								.setText("Discharged to Home Care")));
 		return encounter;
 	}
 
@@ -561,57 +549,39 @@ public class ResourcePopulator {
 	}
 
 	// Populate Observation/Triglyceride Resource
-	public static Observation populateTriglycerideObservationResource() {
+	public static Observation populateTriglycerideObservationResource(CareContextData dto) {
 		Observation observation = new Observation();
 		observation.setId("Observation-triglyceride");
-		//observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
+		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
 		observation.setStatus(ObservationStatus.FINAL);
 		
 		CodeableConcept codeableConcept=new CodeableConcept();
-		codeableConcept.setText("Triglycerides");//, serum by Enzymatic method");
-		
-		/*observation.setCode(new CodeableConcept(
-				new Coding("http://loinc.org", "35217-9", "Triglyceride [Moles/​volume] in Serum or Plasma"))
-						.setText("Triglycerides, serum by Enzymatic method"));*/
+		codeableConcept.setText("Triglyceride");
 		observation.setCode(codeableConcept);
 		observation.setValue(new StringType().setValue("1.3 mmol/L"));
-		
-		/*observation.setValue(new Quantity().setValueElement(new DecimalType("1.3")).setCode("258813002")
-				.setUnit("mmol/L").setSystem("http://snomed.info/sct"));
-		/*observation.getReferenceRange().add(
+		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("2.0"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
-		//observation.setSubject(new Reference().setReference("Patient/Patient-01"));
-		//observation.addPerformer().setReference("Organization/Organization-02");*/
+		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		observation.addPerformer().setReference("Organization/" + dto.getOrganization().getId());
 		return observation;
 	}
 
 	// Populate Organization Resource
-	public static Organization populateOrganizationResource(OrganizationData org) {
+	public static Organization populateOrganizationResource(OrganizationData dto) {
 		Organization organization = new Organization();
-		//organization.setId("Organization-01");
-		organization.setId(org.getId());
-		/*organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
+		organization.setId(dto.getId());
+		organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
 		organization.getIdentifier()
 				.add(new Identifier()
 						.setType(new CodeableConcept(
 								new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "PRN", "Provider number")))
-						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));*/
-		//organization.setName("XYZ Lab Pvt.Ltd");
-		organization.setName(org.getName());
-		/*List<ContactPoint> list = new ArrayList<ContactPoint>();
-		ContactPoint contact1 = new ContactPoint();
-		contact1.setSystem(ContactPointSystem.PHONE).setValue("+91 243 2634 1234").setUse(ContactPointUse.WORK);
-		ContactPoint contact2 = new ContactPoint();
-		contact2.setSystem(ContactPointSystem.EMAIL).setValue("contact@labs.xyz.org").setUse(ContactPointUse.WORK);
-		list.add(contact1);
-		list.add(contact2);*/
-		//Here we have list of type telecom wheresa FHIR has list of type ContactPoint ????
+						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));
+		organization.setName(dto.getName());
 		
+        List<ContactPoint> telecomList = new ArrayList<ContactPoint>();
 		
-		List<ContactPoint> telecomList = new ArrayList<ContactPoint>();
-		
-		for (Telecom telecom : org.getTelecoms()) {
+		for (Telecom telecom : dto.getTelecoms()) {
 			ContactPoint cp = new ContactPoint();
 			if(telecom.getSystem().equalsIgnoreCase("PHONE")) {
 				cp.setSystem(ContactPointSystem.PHONE);
