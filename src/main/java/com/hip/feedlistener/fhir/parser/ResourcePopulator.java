@@ -246,21 +246,20 @@ public class ResourcePopulator {
 	}
 
 	// Populate Diagnostic Report Imaging Media Resource
-	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(CareContextData report) {
+	public static DiagnosticReport populateDiagnosticReportImagingMediaResource(CareContextData dto) {
 		DiagnosticReport diagnosticReportImaging = new DiagnosticReport();
-		//diagnosticReportImaging.setId("DiagnosticReport-01");
-		diagnosticReportImaging.setId(report.getReport().getId());
-		/*diagnosticReportImaging.getMeta().setVersionId("1")
-				.setLastUpdatedElement(new InstantType("2020-07-09T14:58:58.181+05:30"))
-				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportImaging");*/
+		diagnosticReportImaging.setId(dto.getReport().getId());
+		diagnosticReportImaging.getMeta().setVersionId("1")
+				.setLastUpdatedElement(new InstantType(new Date()))
+				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportImaging");
 		diagnosticReportImaging.setStatus(DiagnosticReportStatus.FINAL);
 		diagnosticReportImaging.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "82692-5", "CT Head and Neck WO contrast")));
-		diagnosticReportImaging.setSubject(new Reference("Patient/" + report.getPatient().getPatientReferenceNumber()));
+		diagnosticReportImaging.setSubject(new Reference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		diagnosticReportImaging.getResultsInterpreter()
-				.add(new Reference().setReference("Practitioner/" + report.getDoctor().getId())
-						.setDisplay(report.getDoctor().getFullName()));
-		diagnosticReportImaging.getPerformer().add(new Reference().setReference("Organization/" + report.getOrganization().getId()));
+				.add(new Reference().setReference("Practitioner/" + dto.getDoctor().getId())
+						.setDisplay(dto.getDoctor().getFullName()));
+		diagnosticReportImaging.getPerformer().add(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
 		diagnosticReportImaging.getResult().add(new Reference("Observation/Observation-triglyceride"));
 		diagnosticReportImaging.getMedia()
 				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));
@@ -556,7 +555,7 @@ public class ResourcePopulator {
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("4.5"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		observation.addPerformer().setReference("Organization/Organization-02");
+		observation.addPerformer().setReference("Organization/" + dto.getOrganization().getId());
 		return observation;
 	}
 
@@ -583,7 +582,7 @@ public class ResourcePopulator {
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
 		 
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		//observation.addPerformer().setReference("Organization/Organization-02");
+		observation.addPerformer().setReference("Organization/" + dto.getOrganization().getId());
 		return observation;
 	}
 

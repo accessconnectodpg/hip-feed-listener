@@ -11,17 +11,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.ahi.fhir.enums.HIType;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
-import com.ahi.fhir.services.conversion.DischargeSummarySample;
 import com.ahi.fhir.services.conversion.HealthDocumentRecordSample;
 import com.ahi.fhir.services.conversion.ImmunizationRecordSample;
 import com.ahi.fhir.services.conversion.OPConsultNoteSample;
 import com.ahi.fhir.services.conversion.PrescriptionSample;
 import com.ahi.fhir.services.conversion.WellnessRecordSample;
-import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
+import com.hip.feedlistener.fhir.parser.DiagnosticReportParser;
 import com.hip.feedlistener.fhir.parser.DischargeSummaryParser;
 import com.hip.feedlistener.service.CareContextService;
 
@@ -29,9 +27,6 @@ import ca.uhn.fhir.context.FhirContext;
 
 @Service
 public class PatientDataFeedConsumer {
-	
-	@Autowired
-	private DiagnosticReportLabParser diagnosticReportLabParser;
 	
 	@Autowired
 	private CareContextService careContextService; 
@@ -63,10 +58,11 @@ public class PatientDataFeedConsumer {
 		System.out.println("=========================");
 		
 		Bundle bundle = null;
+
 		
 		switch (request.getHiType()) {
 			case DIAGNOSTIC_REPORT:
-				bundle = diagnosticReportLabParser.parse(request);
+				bundle = DiagnosticReportParser.populateDiagnosticReportLabBundle(request);
 				break;
 			case DISCHARGE_SUMMARY:
 				bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
@@ -92,6 +88,7 @@ public class PatientDataFeedConsumer {
 					
 			default:
 				break;
+
 		}
 		
 		
