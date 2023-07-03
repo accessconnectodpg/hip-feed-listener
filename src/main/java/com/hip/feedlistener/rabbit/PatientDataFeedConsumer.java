@@ -15,16 +15,13 @@ import com.ahi.fhir.enums.HIType;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
-import com.hip.feedlistener.fhir.parser.DiagnosticReportLabParser;
+import com.hip.feedlistener.fhir.parser.DiagnosticReportParser;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
 
 @Service
 public class PatientDataFeedConsumer {
-	
-	@Autowired
-	private DiagnosticReportLabParser diagnosticReportLabParser;
 	
 	@Autowired
 	private CareContextService careContextService; 
@@ -57,10 +54,13 @@ public class PatientDataFeedConsumer {
 		
 		Bundle bundle = null;
 		if(request.getHiType() == HIType.DIAGNOSTIC_REPORT) {
-			bundle = diagnosticReportLabParser.parse(request);
+			//bundle = diagnosticReportLabParser.parse(request);
+			bundle = DiagnosticReportParser.populateDiagnosticReportLabBundle(request);
 		}
 		
 		if(Objects.nonNull(bundle)) {
+			
+			logger.info("====Bundle=======" + ctx.newJsonParser().encodeResourceToString(bundle));
 			
 			FhirDataBundle data = FhirDataBundle.builder()
 					.contextId(request.getContextId())
