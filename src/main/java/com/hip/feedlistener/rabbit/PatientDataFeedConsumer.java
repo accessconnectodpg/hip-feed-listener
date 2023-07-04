@@ -50,12 +50,7 @@ public class PatientDataFeedConsumer {
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
 		
-		//logger.info("Message received is: {}" , request.toString());
 		logger.info("Message processed..." + request.getId());
-		System.out.println("=========================");
-		System.out.println(request.getId());
-		//System.out.println(request);
-		System.out.println("=========================");
 		
 		Bundle bundle = null;
 
@@ -68,22 +63,22 @@ public class PatientDataFeedConsumer {
 				bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
 				break;
 			case OP_CONSULTATION:
-				//OPConsultNoteSample.populateOPConsultNoteBundle();
+				OPConsultNoteSample.populateOPConsultNoteBundle();
 				break;
 			case PRESCRIPTION:
-				//PrescriptionSample.populatePrescriptionBundle();
+				PrescriptionSample.populatePrescriptionBundle();
 				break;
 			case DOCUMENT_REFERENCE:
 				
 				break;
 			case HEALTH_DOCUMENT_RECORD:
-				//HealthDocumentRecordSample.populateHealthDocumentRecordBundle();
+				HealthDocumentRecordSample.populateHealthDocumentRecordBundle();
 				break;
 			case IMMUNIZATION_RECORD:
-				//ImmunizationRecordSample.populateImmunizationRecordBundle();
+				ImmunizationRecordSample.populateImmunizationRecordBundle();
 				break;
 			case WELLNESS_RECORD:
-				//WellnessRecordSample.populateWellnessRecordBundle();
+				WellnessRecordSample.populateWellnessRecordBundle();
 				break;
 					
 			default:
