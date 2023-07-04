@@ -263,6 +263,8 @@ public class ResourcePopulator {
 		diagnosticReportImaging.getResult().add(new Reference("Observation/Observation-triglyceride"));
 		diagnosticReportImaging.getMedia()
 				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));
+		diagnosticReportImaging.setEffective(new DateTimeType(new Date()));
+		diagnosticReportImaging.setIssued(new Date());
 		diagnosticReportImaging.setConclusion("CT brains: large tumor sphenoid/clivus.");
 		return diagnosticReportImaging;
 	}
@@ -319,8 +321,8 @@ public class ResourcePopulator {
 		encounter.setClass_(
 				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter"));
 		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		encounter.setPeriod(new Period().setStartElement(new DateTimeType("2020-04-20T15:32:26.605+05:30"))
-				.setEndElement(new DateTimeType("2020-05-01T15:32:26.605+05:30")));
+		encounter.setPeriod(new Period().setStartElement(new DateTimeType(new Date()))
+				.setEndElement(new DateTimeType(new Date())));
 		encounter
 				.setHospitalization(new EncounterHospitalizationComponent().setDischargeDisposition(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home", "Home"))
@@ -567,9 +569,11 @@ public class ResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		
 		CodeableConcept codeableConcept=new CodeableConcept();
-		codeableConcept.setText("Triglycerides");//, serum by Enzymatic method");
+		codeableConcept.setText("Triglycerides");
+		observation.setCode(codeableConcept);
+		observation.setValue(new StringType().setValue("1.3 mmol/L"));
 		
-		observation.setCode(new CodeableConcept(
+		/*observation.setCode(new CodeableConcept(
 				new Coding("http://loinc.org", "35217-9", "Triglyceride [Moles/​volume] in Serum or Plasma"))
 						.setText("Triglycerides, serum by Enzymatic method"));
 		observation.setCode(codeableConcept);
@@ -579,7 +583,7 @@ public class ResourcePopulator {
 				.setUnit("mmol/L").setSystem("http://snomed.info/sct"));
 		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("2.0"))
-						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
+						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));*/
 		 
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		observation.addPerformer().setReference("Organization/" + dto.getOrganization().getId());
@@ -591,13 +595,12 @@ public class ResourcePopulator {
 		Organization organization = new Organization();
 		//organization.setId("Organization-01");
 		organization.setId(org.getId());
-		/*organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
+		//organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
 		organization.getIdentifier()
 				.add(new Identifier()
 						.setType(new CodeableConcept(
 								new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "PRN", "Provider number")))
-						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));*/
-		//organization.setName("XYZ Lab Pvt.Ltd");
+						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));
 		organization.setName(org.getName());
 		/*List<ContactPoint> list = new ArrayList<ContactPoint>();
 		ContactPoint contact1 = new ContactPoint();
