@@ -163,7 +163,7 @@ public class DiagnosticReportParser {
 		composition.setSubject(new Reference().setReference("Patient/"+ dto.getPatient().getPatientReferenceNumber()));
 		
 		//Set Encounter
-		//composition.setEncounter(new Reference().setReference("Encounter/"+ dto.getVisitId()));
+		composition.setEncounter(new Reference().setReference("Encounter/"+ dto.getVisitId()));
 
 		// Set Timestamp
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
@@ -199,7 +199,7 @@ public class DiagnosticReportParser {
 		List<CompositionAttesterComponent> attesterList=new ArrayList<>();
 		CompositionAttesterComponent c1=new CompositionAttesterComponent();
 		c1.setMode(CompositionAttestationMode.OFFICIAL);
-		c1.setTimeElement(DateTimeType.today());
+		c1.setTimeElement(new DateTimeType(new Date()));
 		Reference ref=new Reference();
 		ref.setReference("Organization/" + dto.getOrganization().getId());
 		ref.setDisplay(dto.getOrganization().getName());
@@ -277,7 +277,9 @@ public class DiagnosticReportParser {
 		bundleEntry9.setFullUrl("ServiceRequest/ServiceRequest-01");
 		bundleEntry9.setResource(ResourcePopulator.populateServiceRequestResource());*/
 		
-		
+		BundleEntryComponent bundleEntry10= new BundleEntryComponent();
+		bundleEntry10.setFullUrl("Encounter/" + dto.getVisitId());
+		bundleEntry10.setResource(ResourcePopulator.populateEncounterResource(dto));
 		
 
 		listBundleEntries.add(bundleEntry1);
@@ -286,6 +288,7 @@ public class DiagnosticReportParser {
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry7);
+		listBundleEntries.add(bundleEntry10);
 		
         if(dto.getReport().getContents().size()>0) {
 			

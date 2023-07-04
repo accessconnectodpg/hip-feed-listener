@@ -68,22 +68,22 @@ public class PatientDataFeedConsumer {
 				bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
 				break;
 			case OP_CONSULTATION:
-				OPConsultNoteSample.populateOPConsultNoteBundle();
+				//OPConsultNoteSample.populateOPConsultNoteBundle();
 				break;
 			case PRESCRIPTION:
-				PrescriptionSample.populatePrescriptionBundle();
+				//PrescriptionSample.populatePrescriptionBundle();
 				break;
 			case DOCUMENT_REFERENCE:
 				
 				break;
 			case HEALTH_DOCUMENT_RECORD:
-				HealthDocumentRecordSample.populateHealthDocumentRecordBundle();
+				//HealthDocumentRecordSample.populateHealthDocumentRecordBundle();
 				break;
 			case IMMUNIZATION_RECORD:
-				ImmunizationRecordSample.populateImmunizationRecordBundle();
+				//ImmunizationRecordSample.populateImmunizationRecordBundle();
 				break;
 			case WELLNESS_RECORD:
-				WellnessRecordSample.populateWellnessRecordBundle();
+				//WellnessRecordSample.populateWellnessRecordBundle();
 				break;
 					
 			default:
