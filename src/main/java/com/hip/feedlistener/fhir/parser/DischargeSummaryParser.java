@@ -36,6 +36,7 @@ import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.ReportContent;
 
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.StructureDefinition;
@@ -215,12 +216,22 @@ public class DischargeSummaryParser {
 		section5.setTitle("Care Plan");
 		section5.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "734163000", "Care plan"))).
 		addEntry(new Reference().setReference("CarePlan/CarePlan-01"));
+		
+		Reference reference1 = new Reference();
+		if(dto.getReport().getContents().size()>0) {
+			for (ReportContent obj : dto.getReport().getContents()) {
+				reference1.setReference("DocumentReference/" + obj.getId());
+				reference1.setType("DocumentReference");
+				
+			}
+		}
 
 		SectionComponent section6 = new SectionComponent();
 		section6.setTitle("Document Reference");
 		section6.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"))).
-		addEntry(new Reference().setReference("DocumentReference/DocumentReference-01"));
-
+		//addEntry(new Reference().setReference("DocumentReference/DocumentReference-01"));
+        addEntry(reference1);
+		
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 		sectionList.add(section1);
 		sectionList.add(section2);
@@ -330,10 +341,6 @@ public class DischargeSummaryParser {
 		bundleEntry16.setFullUrl("CarePlan/CarePlan-01");
 		bundleEntry16.setResource(ResourcePopulator.populateCarePlanResource(dto));
 
-		BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
-		bundleEntry17.setFullUrl("DocumentReference/DocumentReference-01");
-		bundleEntry17.setResource(com.ahi.fhir.services.conversion.ResourcePopulator.populateDocumentReferenceResource());
-
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
@@ -350,7 +357,16 @@ public class DischargeSummaryParser {
 		listBundleEntries.add(bundleEntry14);
 		listBundleEntries.add(bundleEntry15);
 		listBundleEntries.add(bundleEntry16);
-		listBundleEntries.add(bundleEntry17);
+		
+		 if(dto.getReport().getContents().size()>0) {
+			 for (ReportContent obj : dto.getReport().getContents()) {
+				 BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
+				 bundleEntry17.setFullUrl("DocumentReference/" +  obj.getId());
+			     bundleEntry17.setResource(ResourcePopulator.populateDocumentReferenceResource(obj,dto.getPatient()));
+			     listBundleEntries.add(bundleEntry17);
+			 }
+			 }
+		
 
 		return dischargeSummaryBundle;
 	}
