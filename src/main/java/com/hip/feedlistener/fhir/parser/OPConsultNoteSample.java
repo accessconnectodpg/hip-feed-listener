@@ -134,17 +134,17 @@ public class OPConsultNoteSample {
 	}*/
 
 	// Populate Composition for OPConsultNote
-	static Composition populateOPConsultNoteCompositionResource()
+	static Composition populateOPConsultNoteCompositionResource(CareContextData dto, String compostionId)
 	{
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId("Composition-01");
+		composition.setId(compostionId);
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/OPConsultRecord");
 
 		// Set language of the resource content
@@ -153,12 +153,12 @@ public class OPConsultNoteSample {
 		// Plain text representation of the concept
 		Narrative text= composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a OP Consult Note for Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 1981-01-12</p></div>");
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
 		identifier.setSystem("https://ndhm.in/phr");
-		identifier.setValue("645bb0c3-ff7e-4123-bef5-3852a4784813");
+		identifier.setValue(compostionId);
 
 		// Status can be preliminary | final | amended | entered-in-error
 		composition.setStatus(CompositionStatus.FINAL);
@@ -172,20 +172,20 @@ public class OPConsultNoteSample {
 
 		// Set subject - Who and/or what the composition/OPConsultNote record is about
 		Reference reference = new Reference();
-		reference.setReference("Patient/Patient-01");
-		reference.setDisplay("ABC");
+		reference.setReference("Patient/" + dto.getPatient().getPatientReferenceNumber());
+		reference.setDisplay(dto.getPatient().getFullName());
 		composition.setSubject(reference);
 
 		// Set Context of the Composition
-		composition.setEncounter(new Reference().setReference("Encounter/Encounter-01"));
+		composition.setEncounter(new Reference().setReference("Encounter/" +  dto.getVisitId()));
 
 		// Set Timestamp
-		composition.setDateElement(new DateTimeType("2017-05-27T11:46:09+05:30"));
+		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
 		// Set author - Who and/or what authored the composition/OPConsultNote record
 		Reference referenceAuthor = new Reference();
-		referenceAuthor.setReference("Practitioner/Practitioner-01");
-		referenceAuthor.setDisplay("Dr DEF");
+		referenceAuthor.setReference("Practitioner/" + dto.getDoctor().getId());
+		referenceAuthor.setDisplay(dto.getDoctor().getFullName());
 		composition.addAuthor(referenceAuthor);
 
 		// Set a Human Readable name/title
@@ -193,8 +193,8 @@ public class OPConsultNoteSample {
 
 		// Set Custodian - Organization which maintains the composition
 		Reference referenceCustodian = new Reference();
-		referenceCustodian.setReference("Organization/Organization-01");
-		referenceCustodian.setDisplay("UVW Hospital");
+		referenceCustodian.setReference("Organization/" + dto.getOrganization().getId());
+		referenceCustodian.setDisplay(dto.getOrganization().getName());
 		composition.setCustodian(referenceCustodian);
 
 		// Composition is broken into sections / OPConsultNote record contains single section to define the relevant medication requests
@@ -235,11 +235,6 @@ public class OPConsultNoteSample {
 		section7.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "736271009", "Outpatient care plan"))).
 		addEntry(new Reference().setReference("Appointment/Appointment-01"));
 
-		SectionComponent section8 = new SectionComponent();
-		section8.setTitle("Document Reference");
-		section8.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
-		addEntry(new Reference().setReference("DocumentReference/DocumentReference-01"));
-
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 		sectionList.add(section1);
 		sectionList.add(section2);
@@ -248,7 +243,18 @@ public class OPConsultNoteSample {
 		sectionList.add(section5);
 		sectionList.add(section6);
 		sectionList.add(section7);
-		sectionList.add(section8);
+		
+		if(dto.getReport().getContents().size()>0) {
+			for (ReportContent obj : dto.getReport().getContents()) {
+				SectionComponent section8 = new SectionComponent();
+				section8.setTitle("Document Reference");
+				section8.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
+				addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+				sectionList.add(section8);
+				
+			}
+		}
+		
 		composition.setSection(sectionList);
 
 		return composition;
@@ -262,7 +268,7 @@ public class OPConsultNoteSample {
 		Bundle opCounsultNoteBundle = new Bundle();
 
 		// Set logical id of this artifact
-		opCounsultNoteBundle.setId("OPConsultNote-example-01");
+		opCounsultNoteBundle.setId(dto.getId());
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = opCounsultNoteBundle.getMeta();
@@ -275,7 +281,7 @@ public class OPConsultNoteSample {
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = opCounsultNoteBundle.getIdentifier();
-		identifier.setValue("305fecc2-4ba2-46cc-9ccd-efa755aff51d");
+		identifier.setValue(dto.getId());
 		identifier.setSystem("http://hip.in");
 
 		// Set Bundle Type
@@ -289,7 +295,7 @@ public class OPConsultNoteSample {
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		bundleEntry1.setFullUrl("Composition/" + compositionId);
-		bundleEntry1.setResource(populateOPConsultNoteCompositionResource());
+		bundleEntry1.setResource(populateOPConsultNoteCompositionResource(dto,compositionId));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl("Practitioner/" + dto.getDoctor().getId());
@@ -323,9 +329,9 @@ public class OPConsultNoteSample {
 		bundleEntry9.setFullUrl("Condition/Condition-02");
 		bundleEntry9.setResource(ResourcePopulator.populateSecondConditionResource(dto));
 
-		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
+		/*BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
 		bundleEntry10.setFullUrl("Condition/Condition-03");
-		bundleEntry10.setResource(ResourcePopulator.populateThirdConditionResource());
+		bundleEntry10.setResource(ResourcePopulator.populateThirdConditionResource());*/
 
 		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 		bundleEntry11.setFullUrl("Procedure/Procedure-01");
@@ -352,7 +358,7 @@ public class OPConsultNoteSample {
 		listBundleEntries.add(bundleEntry7);
 		listBundleEntries.add(bundleEntry8);
 		listBundleEntries.add(bundleEntry9);
-		listBundleEntries.add(bundleEntry10);
+		//listBundleEntries.add(bundleEntry10);
 		listBundleEntries.add(bundleEntry11);
 		listBundleEntries.add(bundleEntry12);
 		listBundleEntries.add(bundleEntry13);

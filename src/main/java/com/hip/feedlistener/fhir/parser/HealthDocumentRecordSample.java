@@ -117,16 +117,16 @@ public class HealthDocumentRecordSample {
 		}
 	}*/
 
-	static Composition populateHealthDocumentRecordCompositionResource() {
+	static Composition populateHealthDocumentRecordCompositionResource(CareContextData dto, String compositionId) {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId("Composition-01");
+		composition.setId(compositionId);
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/HealthDocumentRecord");
 
 		// Set language of the resource content
@@ -135,12 +135,12 @@ public class HealthDocumentRecordSample {
 		// Plain text representation of the concept
 		Narrative text = composition.getText();
 		text.setStatus(NarrativeStatus.GENERATED);
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Health Document of Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 1981-01-12</p></div>");
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
 		identifier.setSystem("https://ndhm.in/phr");
-		identifier.setValue("645bb0c3-ff7e-4123-bef5-3852a4784813");
+		identifier.setValue(compositionId);
 
 		// Status can be preliminary | final | amended | entered-in-error
 		composition.setStatus(CompositionStatus.FINAL);
@@ -151,24 +151,31 @@ public class HealthDocumentRecordSample {
 		type.setText("Record artifact");
 
 		// Set subject - Who and/or what the composition/HealthDocument record is about
-		composition.setSubject(new Reference().setReference("Patient/Patient-01").setDisplay("ABC"));
+		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber())
+				.setDisplay(dto.getPatient().getPatientReferenceNumber()));
 
 		// Set Timestamp
-		composition.setDateElement(new DateTimeType("2020-07-09T15:32:26.605+05:30"));
+		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
 		// Set author - Who and/or what authored the composition/HealthDocument record
-		composition.addAuthor(new Reference().setReference("Practitioner/Practitioner-01").setDisplay("Dr DEF"));
+		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId())
+				.setDisplay(dto.getDoctor().getFullName()));
 
 		// Set a Human Readable name/title
 		composition.setTitle("Health Document");
-
-
 		Reference reference3 = new Reference();
-		reference3.setReference("DocumentReference/DocumentReference-01");
+		if(dto.getReport().getContents().size()>0) {
+			for (ReportContent obj : dto.getReport().getContents()) {
+				
+				reference3.setReference("DocumentReference/" + obj.getId());
+				reference3.setType("DocumentReference");
+				
+			}
+		}
 		
 		SectionComponent section = new SectionComponent();
 		section.setTitle("HeathDocument record");
-		section.addEntry(new Reference().setReference("DocumentReference/DocumentReference-01"));
+		section.addEntry(reference3);
 		composition.addSection(section);
 
 		return composition;
@@ -186,7 +193,7 @@ public class HealthDocumentRecordSample {
 		Bundle HealthDocumentRecordBundle = new Bundle();
 
 		// Set logical id of this artifact
-		HealthDocumentRecordBundle.setId("HealthDocumentRecord-example-01");
+		HealthDocumentRecordBundle.setId(dto.getId());
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = HealthDocumentRecordBundle.getMeta();
@@ -200,7 +207,7 @@ public class HealthDocumentRecordSample {
 		// Set version-independent identifier for the Composition
 		Identifier identifier = HealthDocumentRecordBundle.getIdentifier();
 		identifier.setSystem("http://hip.in");
-		identifier.setValue("305fecc2-4ba2-46cc-9ccd-efa755aff51d");
+		identifier.setValue(dto.getId());
 
 		// Set Bundle Type
 		HealthDocumentRecordBundle.setType(BundleType.DOCUMENT);
@@ -214,7 +221,7 @@ public class HealthDocumentRecordSample {
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		bundleEntry1.setFullUrl("Composition/" + compositionId);
-		bundleEntry1.setResource(populateHealthDocumentRecordCompositionResource());
+		bundleEntry1.setResource(populateHealthDocumentRecordCompositionResource(dto,compositionId));
 		
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl("Practitioner/Practitioner-01");

@@ -877,7 +877,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Observation/bmi Resource
-	public static Observation populateBMIResource() {
+	public static Observation populateBMIResource(CareContextData dto) {
 		Observation observation = new Observation();
 		observation.setId("bmi");
 		observation.getMeta()
@@ -890,10 +890,10 @@ public class ResourcePopulator {
 				new Coding("http://terminology.hl7.org/CodeSystem/observation-category", "vital-signs", "Vital Signs"))
 						.setText("vital Signs"));
 		observation
-				.setCode(new CodeableConcept(new Coding("http://loinc.org", "29463-7", "Body mass index (BMI) [Ratio]"))
+				.setCode(new CodeableConcept(new Coding("http://loinc.org", "29463-7", "Body weight"))
 						.setText("BMI"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
+		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber() ));
+		observation.setEffective(new DateTimeType(new Date(dto.getCreatedAt())));
 		observation.setValue(
 				new Quantity().setValue(16.2).setUnit("kg/m2").setSystem("http://unitsofmeasure.org").setCode("kg/m2"));
 

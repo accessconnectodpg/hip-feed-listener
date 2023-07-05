@@ -117,7 +117,7 @@ public class ImmunizationRecordSample {
 		}
 	}*/
 
-	static Composition populateImmunizationRecordCompositionResource() {
+	static Composition populateImmunizationRecordCompositionResource(CareContextData dto, String compositionId) {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
@@ -136,7 +136,7 @@ public class ImmunizationRecordSample {
 		Narrative text = composition.getText();
 		text.setStatus(NarrativeStatus.GENERATED);
 		text.setDivAsString(
-				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Immunization record for Patient ABC. <b>Generated Narrative with Details</b></p><p><b>Patient Summary: </b><p>Id: 1; Patient Identifier = 22-7225-4829-5255 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 12-01-1981</p></p><p> <b>Immunization summary:</b><p><b>Id</b>: ImmunizationRecord-example-07</p><p><b>Identifier</b>: 645bb0c3-ff7e-4123-bef5-3852a4784813</p><p>Immunization 1:</p><p><p><b>VaccineCode</b>: COVID-19 antigen vaccine <span>(Details : (http://snomed.info/sct code '1119305005' = 'COVID-19 antigen vaccine')</span></p><p><b>Occurrence</b>: 21-02-2021</p><p><b>Primary Source</b>: true</p><p><b>Lot Number</b>: BSCD12344SS</p></p><p><b>Immunization Recommendation:</b> This is Immunization Recommendation for COVID-19 antigen vaccine to be taken on 22-03-2021. <p><b>Description:</b> Second sequence in protocol</p><p><b>Series:</b>Vaccination series 2</p><p><b>Dose number positive int:</b> 1</p><p><b>Date Criterion:</b>Date vaccine due <span>(Details : (http://loinc.org code '30980-7' = 'Date vaccine due') <b>Value:</b> 22-03-2021</span></p><p><b>Recommended Vaccine:</b> COVID-19 antigen vaccine <span>(Details : (http://snomed.info/sct code '1119305005' = 'COVID-19 antigen vaccine')</span></p><p><b>Forcast Status:</b> Due <span>(Details : (http://terminology.hl7.org/CodeSystem/immunization-recommendation-status code 'due' = 'Due')</span></p><p><b>Supporting Immunization:</b> Immunization/1</p></p></p></div>");
+				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
@@ -152,19 +152,20 @@ public class ImmunizationRecordSample {
 		type.setText("Immunization record");
 
 		// Set subject - Who and/or what the composition/Immunization record is about
-		composition.setSubject(new Reference().setReference("Patient/Patient-01").setDisplay("ABC"));
+		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber())
+				.setDisplay(dto.getPatient().getFullName()));
 
 		// Set Timestamp
-		composition.setDateElement(new DateTimeType("2020-07-09T15:32:26.605+05:30"));
+		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
 		// Set author - Who and/or what authored the composition/Immunization record
-		composition.addAuthor(new Reference().setReference("Practitioner/Practitioner-01").setDisplay("Dr DEF"));
+		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
 
 		// Set a Human Readable name/title
 		composition.setTitle("Immunization record");
 
 		// Set Custodian - Organization which maintains the composition
-		composition.setCustodian(new Reference().setReference("Organization/Organization-01").setDisplay("UVW Hospital"));
+		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()).setDisplay(dto.getOrganization().getName()));
 
 		Reference reference1 = new Reference();
 		reference1.setReference("Immunization/Immunization-01");
@@ -175,8 +176,15 @@ public class ImmunizationRecordSample {
 		reference2.setType("ImmunizationRecommendation");
 
 		Reference reference3 = new Reference();
-		reference3.setReference("DocumentReference/DocumentReference-01");
-		reference3.setType("DocumentReference");
+		
+		 if(dto.getReport().getContents().size()>0) {
+				
+				for (ReportContent obj : dto.getReport().getContents()) {
+					reference3.setReference("DocumentReference/" + obj.getId());
+					reference3.setType("DocumentReference");
+					
+				}	
+			}
 
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Immunization record");
@@ -197,12 +205,12 @@ public class ImmunizationRecordSample {
 		Bundle ImmunizationRecordBundle = new Bundle();
 
 		// Set logical id of this artifact
-		ImmunizationRecordBundle.setId("ImmunizationRecord-example-07");
+		ImmunizationRecordBundle.setId(dto.getId());
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = ImmunizationRecordBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -225,7 +233,7 @@ public class ImmunizationRecordSample {
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		bundleEntry1.setFullUrl("Composition/" + compositionId);
-		bundleEntry1.setResource(populateImmunizationRecordCompositionResource());
+		bundleEntry1.setResource(populateImmunizationRecordCompositionResource(dto,compositionId));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl("Practitioner/" + dto.getDoctor().getId());

@@ -20,6 +20,7 @@ import org.hl7.fhir.common.hapi.validation.support.ValidationSupportChain;
 import org.hl7.fhir.common.hapi.validation.validator.FhirInstanceValidator;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.Bundle.BundleType;
 import org.hl7.fhir.r4.model.Coding;
@@ -117,16 +118,16 @@ public class WellnessRecordSample {
 	}*/
 	
 
-	static Composition populateWellnessRecordCompositionResource() {
+	static Composition populateWellnessRecordCompositionResource(CareContextData dto, String compositionId) {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId("Composition/1");
+		composition.setId(compositionId);
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/WellnessRecord");
 
 		// Set language of the resource content
@@ -135,12 +136,12 @@ public class WellnessRecordSample {
 		// Plain text representation of the concept
 		Narrative text = composition.getText();
 		text.setStatus(NarrativeStatus.GENERATED);
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Wellness Record of Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: female; birthDate: 1981-01-12</p><p><b>Observation Details:</b><table><tr><td><b>Observation</b></td><td><b>Value</b></td></tr><tr><td>Respiratory rate</td><td>26 breaths/minute</td></tr><tr><td>Heart rate</td><td>44 beats/minute</td></tr><tr><td>Oxygen saturation in Arterial blood</td><td>99 %</td></tr><tr><td>Body surface temperature</td><td>36.5 Cel</td></tr><tr><td>Body height</td><td>66.899999999999991 in</td></tr><tr><td>Body Weight</td><td>185 lbs</td></tr><tr><td>Body mass index (BMI) [Ratio]</td><td>16.2 kg/m2</td></tr><tr><td>Blood pressure panel with all children optional</td><td><ul><li>Systolic blood pressure : 107 mmHg</li><li>Diastolic blood pressure : 60 mmHg</li></ul></td></tr><tr><td>Number of steps in unspecified time Pedometer</td><td>10000 steps</td></tr><tr><td>Calories burned</td><td>800 kcal</td></tr><tr><td>Sleep duration</td><td>8 h</td></tr><tr><td>Body fat [Mass] Calculated</td><td>11 kg</td></tr><tr><td>Glucose [Mass/volume] in Blood</td><td>142 mg/dL</td></tr><tr><td>Fluid intake oral Estimated</td><td>3 Litres</td></tr><tr><td>Calorie intake total</td><td>1750 kcal</td></tr><tr><td>Age at menarche</td><td>14 age</td></tr><tr><td>Last menstrual period start date</td><td>110120 MMDDYY</td></tr><tr><td>Diet [Type]</td><td>Vegan</td></tr><tr><td>Finding of tobacco smoking behavior</td><td>Never smoked tobacco</td></tr></table></p></div>");
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
 		identifier.setSystem("https://ndhm.in/phr");
-		identifier.setValue("645bb0c3-ff7e-4123-bef5-3852a4784813");
+		identifier.setValue(compositionId);
 
 		// Status can be preliminary | final | amended | entered-in-error
 		composition.setStatus(CompositionStatus.FINAL);
@@ -149,13 +150,15 @@ public class WellnessRecordSample {
 		composition.getType().setText("Wellness Record");
 
 		// Set subject - Who and/or what the composition/Wellness record is about
-		composition.setSubject(new Reference().setReference("Patient/Patient-01").setDisplay("ABC"));
+		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber())
+				.setDisplay(dto.getPatient().getFullName()));
 
 		// Set Timestamp
-		composition.setDateElement(new DateTimeType("2020-07-09T15:32:26.605+05:30"));
+		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
 		// Set author - Who and/or what authored the composition/Wellness record
-		composition.addAuthor(new Reference().setReference("Practitioner/Practitioner-01").setDisplay("Dr DEF"));
+		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId())
+				.setDisplay(dto.getDoctor().getFullName()));
 
 		// Set a Human Readable name/title
 		composition.setTitle("Wellness Record");
@@ -189,22 +192,25 @@ public class WellnessRecordSample {
 		section6.setTitle("Lifestyle");
 		section6.addEntry(new Reference().setReference("Observation/DietType")).addEntry(new Reference().setReference("Observation/TobaccoSmokingStatus"));
 		
-		SectionComponent section7 = new SectionComponent();
-		section7.setTitle("Document Reference");
-		section7.addEntry(new Reference().setReference("DocumentReference/DocumentReference-01"));
-		
-		
-		
-		
-		
-		
 		composition.addSection(section1);
 		composition.addSection(section2);
 		composition.addSection(section3);
 		composition.addSection(section4);
 		composition.addSection(section5);
 		composition.addSection(section6);
-		composition.addSection(section7);
+		
+
+		if(dto.getReport().getContents().size()>0) {
+			for (ReportContent obj : dto.getReport().getContents()) {
+				SectionComponent section7 = new SectionComponent();
+				section7.setTitle("Document Reference");
+				section7.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
+				addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+				composition.addSection(section7);
+				
+			}
+		}
+		
 
 		return composition;
 
@@ -221,7 +227,7 @@ public class WellnessRecordSample {
 		Bundle WellnessRecordBundle = new Bundle();
 
 		// Set logical id of this artifact
-		WellnessRecordBundle.setId("WellnessRecord-example-01");
+		WellnessRecordBundle.setId(dto.getId());
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = WellnessRecordBundle.getMeta();
@@ -235,7 +241,7 @@ public class WellnessRecordSample {
 		// Set version-independent identifier for the Composition
 		Identifier identifier = WellnessRecordBundle.getIdentifier();
 		identifier.setSystem("http://hip.in");
-		identifier.setValue("305fecc2-4ba2-46cc-9ccd-efa755aff51d");
+		identifier.setValue(dto.getId());
 
 		// Set Bundle Type
 		WellnessRecordBundle.setType(BundleType.DOCUMENT);
@@ -249,7 +255,7 @@ public class WellnessRecordSample {
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		bundleEntry1.setFullUrl("Composition/" + compositionId);
-		bundleEntry1.setResource(populateWellnessRecordCompositionResource());
+		bundleEntry1.setResource(populateWellnessRecordCompositionResource(dto, compositionId));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl("Practitioner/" + dto.getDoctor().getId());
@@ -290,7 +296,7 @@ public class WellnessRecordSample {
 
 		BundleEntryComponent bundleEntry9=new BundleEntryComponent();
 		bundleEntry9.setFullUrl("Observation/bmi");
-		bundleEntry9.setResource(ResourcePopulator.populateBMIResource());
+		bundleEntry9.setResource(ResourcePopulator.populateBMIResource(dto));
 		
 		
 		 BundleEntryComponent bundleEntry10=new BundleEntryComponent();
