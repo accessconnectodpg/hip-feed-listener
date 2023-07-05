@@ -478,7 +478,7 @@ public class ResourcePopulator {
 		medicationRequest
 				.setRequester(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
 		medicationRequest.getReasonCode().add(new CodeableConcept(
-				new Coding("http://snomed.info/sct", "11840006", "Traveller's Diarrhea (disorder)")));
+				new Coding("http://snomed.info/sct", "11840006", "Traveler's Diarrhea (disorder)")));
 		medicationRequest.getReasonReference().add(new Reference().setReference("Condition/Condition-01"));
 		medicationRequest.addDosageInstruction(new Dosage().setText("One tablet at once")
 				.addAdditionalInstruction(
