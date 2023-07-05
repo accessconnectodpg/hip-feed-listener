@@ -6,8 +6,10 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import java.util.UUID;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.filefilter.WildcardFileFilter;
@@ -254,6 +256,9 @@ public class OPConsultNoteSample {
 
 	public static Bundle populateOPConsultNoteBundle(CareContextData dto)
 	{
+		dto.getOrganization().setId("AHI101");
+		//dto.getReport().setId("diagnosticReport123");
+		String compositionId= UUID.randomUUID().toString();
 		Bundle opCounsultNoteBundle = new Bundle();
 
 		// Set logical id of this artifact
@@ -277,29 +282,29 @@ public class OPConsultNoteSample {
 		opCounsultNoteBundle.setType(BundleType.DOCUMENT);
 
 		// Set Timestamp
-		opCounsultNoteBundle.setTimestampElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		opCounsultNoteBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = opCounsultNoteBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl("Composition/Composition-01");
+		bundleEntry1.setFullUrl("Composition/" + compositionId);
 		bundleEntry1.setResource(populateOPConsultNoteCompositionResource());
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Practitioner/Practitioner-01");
+		bundleEntry2.setFullUrl("Practitioner/" + dto.getDoctor().getId());
 		bundleEntry2.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl("Organization/Organization-01");
+		bundleEntry3.setFullUrl("Organization/" + dto.getOrganization().getId());
 		bundleEntry3.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl("Patient/Patient-01");
+		bundleEntry4.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry4.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl("Encounter/Encounter-01");
+		bundleEntry5.setFullUrl("Encounter/" + dto.getVisitId());
 		bundleEntry5.setResource(ResourcePopulator.populateEncounterResource(dto));
 
 		BundleEntryComponent bundleEntry6 = new BundleEntryComponent();

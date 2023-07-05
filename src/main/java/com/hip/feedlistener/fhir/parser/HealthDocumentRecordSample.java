@@ -5,8 +5,10 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import java.util.UUID;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.filefilter.WildcardFileFilter;
@@ -176,6 +178,10 @@ public class HealthDocumentRecordSample {
 	
 
 	public static Bundle populateHealthDocumentRecordBundle(CareContextData dto) {
+		
+		dto.getOrganization().setId("AHI101");
+		//dto.getReport().setId("diagnosticReport123");
+		String compositionId= UUID.randomUUID().toString();
 
 		Bundle HealthDocumentRecordBundle = new Bundle();
 
@@ -200,14 +206,14 @@ public class HealthDocumentRecordSample {
 		HealthDocumentRecordBundle.setType(BundleType.DOCUMENT);
 
 		// Set Timestamp
-		HealthDocumentRecordBundle.setTimestampElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		HealthDocumentRecordBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
 
 		// Add resources entries for bundle with Full URL
 
 		List<BundleEntryComponent> listBundleEntries = HealthDocumentRecordBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl("Composition/Composition-01");
+		bundleEntry1.setFullUrl("Composition/" + compositionId);
 		bundleEntry1.setResource(populateHealthDocumentRecordCompositionResource());
 		
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
@@ -215,7 +221,7 @@ public class HealthDocumentRecordSample {
 		bundleEntry2.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl("Patient/Patient-01");
+		bundleEntry3.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry3.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		listBundleEntries.add(bundleEntry1);

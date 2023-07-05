@@ -240,11 +240,11 @@ public class PrescriptionParser {
 		bundleEntry1.setResource(populatePrescriptionCompositionResource(dto,compositionId));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Patient/Patient-01");
+		bundleEntry2.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry2.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl("Practitioner/Practitioner-01");
+		bundleEntry3.setFullUrl("Practitioner/" + dto.getDoctor().getId());
 		bundleEntry3.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();

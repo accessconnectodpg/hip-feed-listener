@@ -5,8 +5,10 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import java.util.UUID;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.filefilter.WildcardFileFilter;
@@ -187,6 +189,10 @@ public class ImmunizationRecordSample {
 	}
 
 	public static Bundle populateImmunizationRecordBundle(CareContextData dto) {
+		
+		dto.getOrganization().setId("AHI101");
+		//dto.getReport().setId("diagnosticReport123");
+		String compositionId= UUID.randomUUID().toString();
 
 		Bundle ImmunizationRecordBundle = new Bundle();
 
@@ -211,22 +217,22 @@ public class ImmunizationRecordSample {
 		ImmunizationRecordBundle.setType(BundleType.DOCUMENT);
 
 		// Set Timestamp
-		ImmunizationRecordBundle.setTimestampElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		ImmunizationRecordBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
 
 		// Add resources entries for bundle with Full URL
 
 		List<BundleEntryComponent> listBundleEntries = ImmunizationRecordBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl("Composition/Composition-01");
+		bundleEntry1.setFullUrl("Composition/" + compositionId);
 		bundleEntry1.setResource(populateImmunizationRecordCompositionResource());
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Practitioner/Practitioner-01");
+		bundleEntry2.setFullUrl("Practitioner/" + dto.getDoctor().getId());
 		bundleEntry2.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl("Organization/Organization-01");
+		bundleEntry3.setFullUrl("Organization/" + dto.getOrganization().getId());
 		bundleEntry3.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
@@ -238,7 +244,7 @@ public class ImmunizationRecordSample {
 		bundleEntry7.setResource(ResourcePopulator.populateImmunizationRecommendation(dto));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl("Patient/Patient-01");
+		bundleEntry5.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry5.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		listBundleEntries.add(bundleEntry1);
