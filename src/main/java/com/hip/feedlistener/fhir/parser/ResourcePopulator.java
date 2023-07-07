@@ -686,7 +686,7 @@ public class ResourcePopulator {
 						.setText("Placement of stent in coronary artery"));
 		procedure.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		
-		procedure.setPerformed(new DateTimeType("2019-05-12"))
+		procedure.setPerformed(new DateTimeType(new Date(dto.getCreatedAt())))
 		.addPerformer().getActor().setReference("Practitioner/" + dto.getDoctor().getId());
 		procedure.getComplication()
 				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));
