@@ -478,7 +478,7 @@ public class ResourcePopulator {
 		medicationRequest
 				.setRequester(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()).setDisplay(dto.getDoctor().getFullName()));
 		medicationRequest.getReasonCode().add(new CodeableConcept(
-				new Coding("http://snomed.info/sct", "11840006", "Traveller's Diarrhea (disorder)")));
+				new Coding("http://snomed.info/sct", "11840006", "Traveler's Diarrhea (disorder)")));
 		medicationRequest.getReasonReference().add(new Reference().setReference("Condition/Condition-01"));
 		medicationRequest.addDosageInstruction(new Dosage().setText("One tablet at once")
 				.addAdditionalInstruction(
@@ -686,7 +686,7 @@ public class ResourcePopulator {
 						.setText("Placement of stent in coronary artery"));
 		procedure.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 		
-		procedure.setPerformed(new DateTimeType("2019-05-12"))
+		procedure.setPerformed(new DateTimeType(new Date(dto.getCreatedAt())))
 		.addPerformer().getActor().setReference("Practitioner/" + dto.getDoctor().getId());
 		procedure.getComplication()
 				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));
@@ -877,7 +877,7 @@ public class ResourcePopulator {
 	}
 
 	// Populate Observation/bmi Resource
-	public static Observation populateBMIResource() {
+	public static Observation populateBMIResource(CareContextData dto) {
 		Observation observation = new Observation();
 		observation.setId("bmi");
 		observation.getMeta()
@@ -890,10 +890,10 @@ public class ResourcePopulator {
 				new Coding("http://terminology.hl7.org/CodeSystem/observation-category", "vital-signs", "Vital Signs"))
 						.setText("vital Signs"));
 		observation
-				.setCode(new CodeableConcept(new Coding("http://loinc.org", "29463-7", "Body mass index (BMI) [Ratio]"))
+				.setCode(new CodeableConcept(new Coding("http://loinc.org", "29463-7", "Body weight"))
 						.setText("BMI"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
+		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber() ));
+		observation.setEffective(new DateTimeType(new Date(dto.getCreatedAt())));
 		observation.setValue(
 				new Quantity().setValue(16.2).setUnit("kg/m2").setSystem("http://unitsofmeasure.org").setCode("kg/m2"));
 
@@ -914,8 +914,8 @@ public class ResourcePopulator {
 				new Coding("http://loinc.org", "55423-8", "Number of steps in unspecified time Pedometer"))
 						.setText("Number of steps in unspecified time Pedometer"));
 		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(new Quantity().setValue(10000).setUnit("steps").setSystem("http://unitsofmeasure.org")
-				.setCode("steps"));
+		observation.setValue(new Quantity().setValue(2).setUnit("km").setSystem("http://unitsofmeasure.org")
+				.setCode("km"));
 
 		return observation;
 	}
@@ -1012,8 +1012,8 @@ public class ResourcePopulator {
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "8999-5", "Fluid intake oral Estimated"))
 				.setText("Fluid intake oral Estimated"));
 		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(new Quantity().setValue(3).setUnit("Litres").setSystem("http://unitsofmeasure.org")
-				.setCode("mL ot Litres"));
+		observation.setValue(new Quantity().setValue(3).setUnit("mmol/l").setSystem("http://unitsofmeasure.org")
+				.setCode("mmol/l"));
 
 		return observation;
 	}
@@ -1084,7 +1084,7 @@ public class ResourcePopulator {
 				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>Narrative with Details</b></p><p><b>id</b>: DietType</p><p><b>status</b>: final</p><p><b>code</b>: Diet [Type] <span>(Details : LOINC code '81663-7' = 'Diet [Type]', given as 'Diet [Type]')</span></p><p><b>subject</b>: ABC</p><p><b>value</b>: Vegan<span> (Details: SNOMED CT code 24930006 = 'Vegan', given as 'Vegan')</span></p></div>");
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(
-				new CodeableConcept(new Coding("http://loinc.org", "8665-2", "Diet [Type]")).setText("Diet [Type]"));
+				new CodeableConcept(new Coding("http://loinc.org", "8665-2", "LMP Start date")).setText("Diet [Type]"));
 		observation.setSubject(new Reference().setReference("Patient/1"));
 		observation.getValueCodeableConcept().addCoding(new Coding("http://snomed.info/sct", "24930006", "Vegan"))
 				.setText("Vegan");

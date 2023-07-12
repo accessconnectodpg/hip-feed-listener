@@ -169,7 +169,7 @@ public class DiagnosticReportParser {
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
 		// Set author - Who and/or what authored the composition/DiagnosticReport record
-		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));;
+		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
 		composition.setTitle(dto.getTitle());

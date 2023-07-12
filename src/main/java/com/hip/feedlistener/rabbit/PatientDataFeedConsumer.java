@@ -14,13 +14,13 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
-import com.ahi.fhir.services.conversion.HealthDocumentRecordSample;
-import com.ahi.fhir.services.conversion.ImmunizationRecordSample;
-import com.ahi.fhir.services.conversion.OPConsultNoteSample;
-import com.ahi.fhir.services.conversion.PrescriptionSample;
-import com.ahi.fhir.services.conversion.WellnessRecordSample;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportParser;
 import com.hip.feedlistener.fhir.parser.DischargeSummaryParser;
+import com.hip.feedlistener.fhir.parser.HealthDocumentRecordSample;
+import com.hip.feedlistener.fhir.parser.ImmunizationRecordSample;
+import com.hip.feedlistener.fhir.parser.OPConsultNoteSample;
+import com.hip.feedlistener.fhir.parser.PrescriptionParser;
+import com.hip.feedlistener.fhir.parser.WellnessRecordSample;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -63,22 +63,22 @@ public class PatientDataFeedConsumer {
 				bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
 				break;
 			case OP_CONSULTATION:
-				OPConsultNoteSample.populateOPConsultNoteBundle();
+				bundle= OPConsultNoteSample.populateOPConsultNoteBundle(request);
 				break;
 			case PRESCRIPTION:
-				PrescriptionSample.populatePrescriptionBundle();
+				bundle= PrescriptionParser.populatePrescriptionBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
 				
 				break;
 			case HEALTH_DOCUMENT_RECORD:
-				HealthDocumentRecordSample.populateHealthDocumentRecordBundle();
+				bundle= HealthDocumentRecordSample.populateHealthDocumentRecordBundle(request);
 				break;
 			case IMMUNIZATION_RECORD:
-				ImmunizationRecordSample.populateImmunizationRecordBundle();
+				bundle= ImmunizationRecordSample.populateImmunizationRecordBundle(request);
 				break;
 			case WELLNESS_RECORD:
-				WellnessRecordSample.populateWellnessRecordBundle();
+				bundle= WellnessRecordSample.populateWellnessRecordBundle(request);
 				break;
 					
 			default:
