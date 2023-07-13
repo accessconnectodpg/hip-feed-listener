@@ -176,13 +176,13 @@ public class ResourcePopulator {
 	}
 
 	// Populate Binary Resource
-	public static Binary populateBinaryResource() {
+	public static Binary populateBinaryResource(ReportContent dto,PatientData patientData) {
 		Binary binary = new Binary();
-		binary.setId("Binary-01");
+		binary.setId(dto.getId());
 		binary.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Binary");
 		binary.setContentType("application/pdf");
 		binary.setDataElement(new Base64BinaryType(
-				"R0lGODlhfgCRAPcAAAAAAIAAAACAAICAAAAAgIAA oxrXyMY2uvGNcIyj    HOeoxkXBh44OOZdn8Ggu+DiPjwtJ2CZyUomCTRGO"));
+				dto.getData()));
 		return binary;
 	}
 
