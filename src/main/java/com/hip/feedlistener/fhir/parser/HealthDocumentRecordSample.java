@@ -160,22 +160,25 @@ public class HealthDocumentRecordSample {
 		// Set author - Who and/or what authored the composition/HealthDocument record
 		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId())
 				.setDisplay(dto.getDoctor().getFullName()));
-
+		
 		// Set a Human Readable name/title
 		composition.setTitle("Health Document");
-		Reference reference3 = new Reference();
+		
+		SectionComponent section = new SectionComponent();
+		
+		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
-				
+				Reference reference3 = new Reference();
 				reference3.setReference("DocumentReference/" + obj.getId());
 				reference3.setType("DocumentReference");
+				section.setTitle("Document Reference");
+				//section.setTitle("HeathDocument record");
+				section.addEntry(reference3);
 				
 			}
 		}
-		
-		SectionComponent section = new SectionComponent();
-		section.setTitle("HeathDocument record");
-		section.addEntry(reference3);
+
 		composition.addSection(section);
 
 		return composition;

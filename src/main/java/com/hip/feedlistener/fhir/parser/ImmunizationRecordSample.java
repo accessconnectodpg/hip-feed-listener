@@ -174,22 +174,29 @@ public class ImmunizationRecordSample {
 		Reference reference2 = new Reference();
 		reference2.setReference("ImmunizationRecommendation/ImmunizationRecommendation-01");
 		reference2.setType("ImmunizationRecommendation");
+		
+		
 
-		Reference reference3 = new Reference();
+		SectionComponent section = new SectionComponent();
+		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")))
+		.addEntry(reference1)
+		.addEntry(reference2);
 		
 		 if(dto.getReport().getContents().size()>0) {
 				
 				for (ReportContent obj : dto.getReport().getContents()) {
+					Reference reference3 = new Reference();
 					reference3.setReference("DocumentReference/" + obj.getId());
 					reference3.setType("DocumentReference");
-					
+					section.setTitle("Document Reference");
+					//section.setTitle("Immunization record");
+					section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")))
+					.addEntry(reference3);	
 				}	
 			}
 
-		SectionComponent section = new SectionComponent();
-		section.setTitle("Immunization record");
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record"))).addEntry(reference1).addEntry(reference2).addEntry(reference3);
-
+		
+		
 		composition.addSection(section);
 
 		return composition;

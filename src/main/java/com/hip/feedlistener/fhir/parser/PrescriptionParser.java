@@ -33,6 +33,7 @@ import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.StructureDefinition;
 
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.ReportContent;
 
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.support.DefaultProfileValidationSupport;
@@ -184,16 +185,22 @@ public class PrescriptionParser {
 		reference2.setReference("MedicationRequest/MedicationRequest-02");
 		reference2.setType("MedicationRequest");
 
-		Reference reference3 = new Reference();
-		reference3.setReference("Binary/Binary-01");
-		reference3.setType("Binary");
-
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Prescription record");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record"))).
 		addEntry(reference1).
-		addEntry(reference2).
-		addEntry(reference3);
+		addEntry(reference2);
+		
+		if(dto.getReport().getContents().size()>0) {
+			for (ReportContent obj : dto.getReport().getContents()) {
+				Reference reference3 = new Reference();
+				reference3.setReference("Binary/" + obj.getId());
+				reference3.setType("Binary");
+				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report"))).
+				addEntry(reference3);
+				
+			}
+		}
 		composition.addSection(section);	
 
 		return composition;
@@ -259,9 +266,9 @@ public class PrescriptionParser {
 		bundleEntry6.setFullUrl("Condition/Condition-01");
 		bundleEntry6.setResource(ResourcePopulator.populateConditionResource(dto));
 
-		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
+		/*BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
 		bundleEntry7.setFullUrl("Binary/Binary-01");
-		bundleEntry7.setResource(ResourcePopulator.populateBinaryResource());
+		bundleEntry7.setResource(ResourcePopulator.populateBinaryResource());*/
 		
 		BundleEntryComponent bundleEntry8= new BundleEntryComponent();
 		bundleEntry8.setFullUrl("Encounter/" + dto.getVisitId());
@@ -274,8 +281,18 @@ public class PrescriptionParser {
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
-		listBundleEntries.add(bundleEntry7);
+	//	listBundleEntries.add(bundleEntry7);
 		listBundleEntries.add(bundleEntry8);
+		
+		 if(dto.getReport().getContents().size()>0) {
+				
+				for (ReportContent obj : dto.getReport().getContents()) {
+					BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
+					bundleEntry11.setFullUrl("Binary/" + obj.getId());
+					bundleEntry11.setResource(ResourcePopulator.populateBinaryResource(obj,dto.getPatient()));
+					listBundleEntries.add(bundleEntry11);
+				}	
+			}
 
 		return prescriptionBundle;
 	}
