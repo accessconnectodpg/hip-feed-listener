@@ -225,7 +225,7 @@ public class DiagnosticReportParser {
 		//Hard coding the Org name and report id as of now
 		dto.getOrganization().setId("AHI101");
 		//dto.getReport().setId("diagnosticReport123");
-		String compositionId= UUID.randomUUID().toString();
+		String compositionId= dto.getId();
 		
 		Bundle diagnosticReportBundle = new Bundle();
 
