@@ -212,7 +212,7 @@ public class PrescriptionParser {
 		
 		dto.getOrganization().setId("AHI101");
 		//dto.getReport().setId("diagnosticReport123");
-		String compositionId= UUID.randomUUID().toString();
+		String compositionId= dto.getId();
 		
 		Bundle prescriptionBundle = new Bundle();
 

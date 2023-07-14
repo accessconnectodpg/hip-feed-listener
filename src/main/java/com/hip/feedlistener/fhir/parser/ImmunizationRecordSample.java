@@ -121,7 +121,7 @@ public class ImmunizationRecordSample {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId("Composition-01");
+		composition.setId(compositionId);
 
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = composition.getMeta();
@@ -207,7 +207,8 @@ public class ImmunizationRecordSample {
 		
 		dto.getOrganization().setId("AHI101");
 		//dto.getReport().setId("diagnosticReport123");
-		String compositionId= UUID.randomUUID().toString();
+		//String compositionId= UUID.randomUUID().toString();
+		String compositionId= dto.getId();
 
 		Bundle ImmunizationRecordBundle = new Bundle();
 
