@@ -102,6 +102,8 @@ public class ResourcePopulator {
 	public static Patient populatePatientResource(PatientData dto) {
 		Patient patient = new Patient();
 		patient.setId(dto.getPatientReferenceNumber());
+		
+		/*
 		patient.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient");
 		patient.getText().setStatus(NarrativeStatus.GENERATED)
@@ -110,9 +112,11 @@ public class ResourcePopulator {
 				.setType(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MR", "Medical record number")))
 				.setSystem("https://ndhm.in/SwasthID").setValue("1234");
+		*/
 		patient.addName().setText(dto.getFullName());
-		patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber()).setUse(ContactPointUse.HOME);
-		patient.setGender(AdministrativeGender.MALE).setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
+		//patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber()).setUse(ContactPointUse.HOME);
+		patient.setGender(AdministrativeGender.MALE);
+		//.setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
 		//(new DateType(java.sql.Date.valueOf(dto.getBirthDate())));
 		return patient;
 	}
@@ -121,6 +125,7 @@ public class ResourcePopulator {
 	public static Practitioner populatePractitionerResource(Doctor dto) {
 		Practitioner practitioner = new Practitioner();
 		practitioner.setId(dto.getId());
+		/*
 		practitioner.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType("2019-05-29T14:58:58.181+05:30"))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner");
 		practitioner.getText().setStatus(NarrativeStatus.GENERATED)
@@ -129,6 +134,7 @@ public class ResourcePopulator {
 				.setType(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")))
 				.setSystem("https://ndhm.in/DigiDoc").setValue(dto.getId());
+		*/
 		practitioner.addName().setText(dto.getFullName());
 		practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
 		practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
@@ -265,7 +271,7 @@ public class ResourcePopulator {
 				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));
 		diagnosticReportImaging.setEffective(new DateTimeType(new Date()));
 		diagnosticReportImaging.setIssued(new Date());
-		diagnosticReportImaging.setConclusion("CT brains: large tumor sphenoid/clivus.");
+		//diagnosticReportImaging.setConclusion("CT brains: large tumor sphenoid/clivus.");
 		return diagnosticReportImaging;
 	}
 

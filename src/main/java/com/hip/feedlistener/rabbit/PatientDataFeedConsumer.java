@@ -50,7 +50,7 @@ public class PatientDataFeedConsumer {
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
 		
-		logger.info("Message processed..." + request.getId());
+		logger.info("Message processed..." + request.getId() +" >>>" + request.getContextId());
 		
 		Bundle bundle = null;
 
@@ -92,7 +92,7 @@ public class PatientDataFeedConsumer {
 			//logger.info("====Bundle=======" + ctx.newJsonParser().encodeResourceToString(bundle));
 			
 			FhirDataBundle data = FhirDataBundle.builder()
-					.contextId(request.getContextId())
+					.contextId(request.getId())
 					.hiType(request.getHiType())
 					.visitId(request.getVisitId())
 					.patientId(request.getPatient().getPatientId())

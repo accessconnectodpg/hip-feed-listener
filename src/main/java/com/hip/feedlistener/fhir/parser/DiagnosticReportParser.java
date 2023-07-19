@@ -296,7 +296,7 @@ public class DiagnosticReportParser {
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
-		listBundleEntries.add(bundleEntry7);
+		//listBundleEntries.add(bundleEntry7);
 		listBundleEntries.add(bundleEntry10);
 		
         if(dto.getReport().getContents().size()>0) {
