@@ -234,11 +234,11 @@ public class DischargeSummaryParser {
 		
 		
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
-		sectionList.add(section1);
-		sectionList.add(section2);
-		sectionList.add(section3);
-		sectionList.add(section4);
-		sectionList.add(section5);
+		//sectionList.add(section1);
+		//sectionList.add(section2);
+		//sectionList.add(section3);
+		//sectionList.add(section4);
+		//sectionList.add(section5);
 		sectionList.add(section6);
 		composition.setSection(sectionList);
 
@@ -349,15 +349,15 @@ public class DischargeSummaryParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 		listBundleEntries.add(bundleEntry7);
-		listBundleEntries.add(bundleEntry8);
-		listBundleEntries.add(bundleEntry9);
-		listBundleEntries.add(bundleEntry10);
-		listBundleEntries.add(bundleEntry11);
-		listBundleEntries.add(bundleEntry12);
-		listBundleEntries.add(bundleEntry13);
-		listBundleEntries.add(bundleEntry14);
-		listBundleEntries.add(bundleEntry15);
-		listBundleEntries.add(bundleEntry16);
+		//listBundleEntries.add(bundleEntry8);
+		//listBundleEntries.add(bundleEntry9);
+		//listBundleEntries.add(bundleEntry10);
+		//listBundleEntries.add(bundleEntry11);
+		//listBundleEntries.add(bundleEntry12);
+		//listBundleEntries.add(bundleEntry13);
+		//listBundleEntries.add(bundleEntry14);
+		//listBundleEntries.add(bundleEntry15);
+		//listBundleEntries.add(bundleEntry16);
 		
 		 if(dto.getReport().getContents().size()>0) {
 			 for (ReportContent obj : dto.getReport().getContents()) {

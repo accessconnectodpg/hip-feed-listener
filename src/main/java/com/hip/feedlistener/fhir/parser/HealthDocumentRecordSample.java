@@ -227,7 +227,7 @@ public class HealthDocumentRecordSample {
 		bundleEntry1.setResource(populateHealthDocumentRecordCompositionResource(dto,compositionId));
 		
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Practitioner/Practitioner-01");
+		bundleEntry2.setFullUrl("Practitioner/" + dto.getDoctor().getId());
 		bundleEntry2.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();

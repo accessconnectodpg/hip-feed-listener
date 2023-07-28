@@ -187,9 +187,10 @@ public class PrescriptionParser {
 
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Prescription record");
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record"))).
-		addEntry(reference1).
-		addEntry(reference2);
+		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
+		//.
+		//addEntry(reference1).
+		//addEntry(reference2);
 		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
@@ -278,9 +279,9 @@ public class PrescriptionParser {
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
-		listBundleEntries.add(bundleEntry4);
-		listBundleEntries.add(bundleEntry5);
-		listBundleEntries.add(bundleEntry6);
+		//listBundleEntries.add(bundleEntry4);
+		//listBundleEntries.add(bundleEntry5);
+		//listBundleEntries.add(bundleEntry6);
 	//	listBundleEntries.add(bundleEntry7);
 		listBundleEntries.add(bundleEntry8);
 		
