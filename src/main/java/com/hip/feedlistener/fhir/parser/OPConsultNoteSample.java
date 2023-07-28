@@ -257,10 +257,11 @@ public class OPConsultNoteSample {
 				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
 				addEntry(reference1);
 				//(new Reference().setReference("DocumentReference/" + obj.getId()));
-				sectionList.add(section);
 				
+				//sectionList.add(section);
 			}
 		}
+		sectionList.add(section);
 		
 		composition.setSection(sectionList);
 
