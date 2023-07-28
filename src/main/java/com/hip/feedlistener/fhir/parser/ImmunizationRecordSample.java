@@ -178,6 +178,7 @@ public class ImmunizationRecordSample {
 		
 
 		SectionComponent section = new SectionComponent();
+		section.setTitle("Immunization Record");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")))
 		.addEntry(reference1)
 		.addEntry(reference2);
@@ -188,7 +189,7 @@ public class ImmunizationRecordSample {
 					Reference reference3 = new Reference();
 					reference3.setReference("DocumentReference/" + obj.getId());
 					reference3.setType("DocumentReference");
-					section.setTitle("Document Reference");
+					//section.setTitle("Document Reference");
 					//section.setTitle("Immunization record");
 					section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")))
 					.addEntry(reference3);	

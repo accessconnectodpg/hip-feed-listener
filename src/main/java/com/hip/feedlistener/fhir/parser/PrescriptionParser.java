@@ -186,7 +186,7 @@ public class PrescriptionParser {
 		reference2.setType("MedicationRequest");
 
 		SectionComponent section = new SectionComponent();
-		section.setTitle("Prescription record");
+		section.setTitle("Prescription Record");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
 		//.
 		//addEntry(reference1).

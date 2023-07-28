@@ -182,7 +182,8 @@ public class DiagnosticReportParser {
 		Reference reference1 = new Reference();
 		reference1.setReference("DiagnosticReport/" + dto.getReport().getId());
 		reference1.setType("DiagnosticReport");
-		section.setTitle(dto.getTitle());
+		//section.setTitle(dto.getTitle());
+		section.setTitle("Diagnostic Reports");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report"))).
 		addEntry(reference1);
 		

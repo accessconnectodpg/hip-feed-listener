@@ -244,13 +244,20 @@ public class OPConsultNoteSample {
 		//sectionList.add(section6);
 		//sectionList.add(section7);
 		
+		SectionComponent section = new SectionComponent();
+		//section8.setTitle("Document Reference");
+		section.setTitle("OPConsultation Documents");
+		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
-				SectionComponent section8 = new SectionComponent();
-				section8.setTitle("Document Reference");
-				section8.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
-				addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
-				sectionList.add(section8);
+				//SectionComponent section8 = new SectionComponent();
+		    	//	section8.setTitle("Document Reference");
+				Reference reference1 = new Reference();
+				reference1.setReference("DocumentReference/" + obj.getId());
+				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
+				addEntry(reference1);
+				//(new Reference().setReference("DocumentReference/" + obj.getId()));
+				sectionList.add(section);
 				
 			}
 		}
