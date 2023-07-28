@@ -218,13 +218,14 @@ public class DischargeSummaryParser {
 		addEntry(new Reference().setReference("CarePlan/CarePlan-01"));
 		
 		SectionComponent section6 = new SectionComponent();
-		section6.setTitle("Discharge Summary");
+		//section6.setTitle("Discharge Summary");
 		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
 				Reference reference1 = new Reference();
 				reference1.setReference("DocumentReference/" + obj.getId());
 				reference1.setType("DocumentReference");
+				section6.setTitle("Discharge Summary");
 				section6.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"))).
 		        addEntry(reference1);
 			}
