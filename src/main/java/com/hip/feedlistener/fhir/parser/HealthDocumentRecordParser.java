@@ -47,7 +47,7 @@ import ca.uhn.fhir.validation.FhirValidator;
 import ca.uhn.fhir.validation.SingleValidationMessage;
 import ca.uhn.fhir.validation.ValidationResult;
 
-public class HealthDocumentRecordSample {
+public class HealthDocumentRecordParser {
 
 	// The FHIR context is the central starting point for the use of the HAPI FHIR
 	// API
@@ -227,7 +227,7 @@ public class HealthDocumentRecordSample {
 		bundleEntry1.setResource(populateHealthDocumentRecordCompositionResource(dto,compositionId));
 		
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Practitioner/Practitioner-01");
+		bundleEntry2.setFullUrl("Practitioner/" + dto.getDoctor().getId());
 		bundleEntry2.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();

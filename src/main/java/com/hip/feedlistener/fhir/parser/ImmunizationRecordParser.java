@@ -48,7 +48,7 @@ import ca.uhn.fhir.validation.FhirValidator;
 import ca.uhn.fhir.validation.SingleValidationMessage;
 import ca.uhn.fhir.validation.ValidationResult;
 
-public class ImmunizationRecordSample {
+public class ImmunizationRecordParser {
 
 	// The FHIR context is the central starting point for the use of the HAPI FHIR
 	// API
@@ -126,7 +126,7 @@ public class ImmunizationRecordSample {
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ImmunizationRecord");
 
 		// Set language of the resource content
@@ -178,6 +178,7 @@ public class ImmunizationRecordSample {
 		
 
 		SectionComponent section = new SectionComponent();
+		section.setTitle("Immunization Record");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")))
 		.addEntry(reference1)
 		.addEntry(reference2);
@@ -188,7 +189,7 @@ public class ImmunizationRecordSample {
 					Reference reference3 = new Reference();
 					reference3.setReference("DocumentReference/" + obj.getId());
 					reference3.setType("DocumentReference");
-					section.setTitle("Document Reference");
+					//section.setTitle("Document Reference");
 					//section.setTitle("Immunization record");
 					section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")))
 					.addEntry(reference3);	

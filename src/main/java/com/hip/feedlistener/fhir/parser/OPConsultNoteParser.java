@@ -52,7 +52,7 @@ import ca.uhn.fhir.validation.ValidationResult;
 /**
  * The OPConsultNoteSample class populates, validates, parse and serializes Clinical Artifact - OPConsultNote
  */
-public class OPConsultNoteSample {
+public class OPConsultNoteParser {
 
 	// The FHIR context is the central starting point for the use of the HAPI FHIR API
 	// It should be created once, and then used as a factory for various other types of objects (parsers, clients, etc.)
@@ -236,24 +236,32 @@ public class OPConsultNoteSample {
 		addEntry(new Reference().setReference("Appointment/Appointment-01"));
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
-		sectionList.add(section1);
-		sectionList.add(section2);
-		sectionList.add(section3);
-		sectionList.add(section4);
-		sectionList.add(section5);
-		sectionList.add(section6);
-		sectionList.add(section7);
+		//sectionList.add(section1);
+		//sectionList.add(section2);
+		//sectionList.add(section3);
+		//sectionList.add(section4);
+		//sectionList.add(section5);
+		//sectionList.add(section6);
+		//sectionList.add(section7);
+		
+		SectionComponent section = new SectionComponent();
+		//section8.setTitle("Document Reference");
+		section.setTitle("OPConsultation Documents");
 		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
-				SectionComponent section8 = new SectionComponent();
-				section8.setTitle("Document Reference");
-				section8.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
-				addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
-				sectionList.add(section8);
+				//SectionComponent section8 = new SectionComponent();
+		    	//	section8.setTitle("Document Reference");
+				Reference reference1 = new Reference();
+				reference1.setReference("DocumentReference/" + obj.getId());
+				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
+				addEntry(reference1);
+				//(new Reference().setReference("DocumentReference/" + obj.getId()));
 				
+				//sectionList.add(section);
 			}
 		}
+		sectionList.add(section);
 		
 		composition.setSection(sectionList);
 
@@ -354,15 +362,17 @@ public class OPConsultNoteSample {
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
-		listBundleEntries.add(bundleEntry6);
+		/*listBundleEntries.add(bundleEntry6);
 		listBundleEntries.add(bundleEntry7);
 		listBundleEntries.add(bundleEntry8);
 		listBundleEntries.add(bundleEntry9);
+		*/
 		//listBundleEntries.add(bundleEntry10);
-		listBundleEntries.add(bundleEntry11);
+		
+		/*listBundleEntries.add(bundleEntry11);
 		listBundleEntries.add(bundleEntry12);
 		listBundleEntries.add(bundleEntry13);
-		listBundleEntries.add(bundleEntry14);
+		listBundleEntries.add(bundleEntry14);*/
 	
 		 if(dto.getReport().getContents().size()>0) {
 				

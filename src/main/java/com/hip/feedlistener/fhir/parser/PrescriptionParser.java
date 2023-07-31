@@ -137,7 +137,7 @@ public class PrescriptionParser {
 		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date()));
+		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/PrescriptionRecord");
 
 		// Set language of the resource content
@@ -186,16 +186,18 @@ public class PrescriptionParser {
 		reference2.setType("MedicationRequest");
 
 		SectionComponent section = new SectionComponent();
-		section.setTitle("Prescription record");
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record"))).
-		addEntry(reference1).
-		addEntry(reference2);
+		//section.setTitle("Prescription Record");
+		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
+		//.
+		//addEntry(reference1).
+		//addEntry(reference2);
 		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
 				Reference reference3 = new Reference();
 				reference3.setReference("Binary/" + obj.getId());
 				reference3.setType("Binary");
+				section.setTitle("Prescription Record");
 				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report"))).
 				addEntry(reference3);
 				
@@ -278,9 +280,9 @@ public class PrescriptionParser {
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
-		listBundleEntries.add(bundleEntry4);
-		listBundleEntries.add(bundleEntry5);
-		listBundleEntries.add(bundleEntry6);
+		//listBundleEntries.add(bundleEntry4);
+		//listBundleEntries.add(bundleEntry5);
+		//listBundleEntries.add(bundleEntry6);
 	//	listBundleEntries.add(bundleEntry7);
 		listBundleEntries.add(bundleEntry8);
 		
