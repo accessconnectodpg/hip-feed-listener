@@ -16,11 +16,11 @@ import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportParser;
 import com.hip.feedlistener.fhir.parser.DischargeSummaryParser;
-import com.hip.feedlistener.fhir.parser.HealthDocumentRecordSample;
-import com.hip.feedlistener.fhir.parser.ImmunizationRecordSample;
-import com.hip.feedlistener.fhir.parser.OPConsultNoteSample;
+import com.hip.feedlistener.fhir.parser.HealthDocumentRecordParser;
+import com.hip.feedlistener.fhir.parser.ImmunizationRecordParser;
+import com.hip.feedlistener.fhir.parser.OPConsultNoteParser;
 import com.hip.feedlistener.fhir.parser.PrescriptionParser;
-import com.hip.feedlistener.fhir.parser.WellnessRecordSample;
+import com.hip.feedlistener.fhir.parser.WellnessRecordParser;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -63,7 +63,7 @@ public class PatientDataFeedConsumer {
 				bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
 				break;
 			case OP_CONSULTATION:
-				bundle= OPConsultNoteSample.populateOPConsultNoteBundle(request);
+				bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
 				break;
 			case PRESCRIPTION:
 				bundle= PrescriptionParser.populatePrescriptionBundle(request);
@@ -72,13 +72,13 @@ public class PatientDataFeedConsumer {
 				
 				break;
 			case HEALTH_DOCUMENT_RECORD:
-				bundle= HealthDocumentRecordSample.populateHealthDocumentRecordBundle(request);
+				bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
 				break;
 			case IMMUNIZATION_RECORD:
-				bundle= ImmunizationRecordSample.populateImmunizationRecordBundle(request);
+				bundle= ImmunizationRecordParser.populateImmunizationRecordBundle(request);
 				break;
 			case WELLNESS_RECORD:
-				bundle= WellnessRecordSample.populateWellnessRecordBundle(request);
+				bundle= WellnessRecordParser.populateWellnessRecordBundle(request);
 				break;
 					
 			default:

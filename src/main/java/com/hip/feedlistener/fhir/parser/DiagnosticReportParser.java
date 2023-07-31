@@ -146,6 +146,12 @@ public class DiagnosticReportParser {
 
 		// Set logical id of this artifact
 		composition.setId(compositionId);
+		
+		// Set metadata about the resource - Version Id, Lastupdated Date, Profile
+				Meta meta = composition.getMeta();
+				meta.setVersionId("1");
+				meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+				meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportRecord");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();

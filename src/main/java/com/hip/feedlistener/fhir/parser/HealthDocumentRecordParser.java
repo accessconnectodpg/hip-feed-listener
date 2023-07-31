@@ -47,7 +47,7 @@ import ca.uhn.fhir.validation.FhirValidator;
 import ca.uhn.fhir.validation.SingleValidationMessage;
 import ca.uhn.fhir.validation.ValidationResult;
 
-public class HealthDocumentRecordSample {
+public class HealthDocumentRecordParser {
 
 	// The FHIR context is the central starting point for the use of the HAPI FHIR
 	// API

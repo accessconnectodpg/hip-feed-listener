@@ -52,7 +52,7 @@ import ca.uhn.fhir.validation.ValidationResult;
 /**
  * The OPConsultNoteSample class populates, validates, parse and serializes Clinical Artifact - OPConsultNote
  */
-public class OPConsultNoteSample {
+public class OPConsultNoteParser {
 
 	// The FHIR context is the central starting point for the use of the HAPI FHIR API
 	// It should be created once, and then used as a factory for various other types of objects (parsers, clients, etc.)
