@@ -177,8 +177,10 @@ public class DiagnosticReportParser {
 		// Composition is broken into sections / DiagnosticReport Lab record contains single section to define the relevant medication requests
 		// Entry is a reference to data that supports this section
 		
-		SectionComponent section = new SectionComponent();
 		
+		
+		
+		SectionComponent section = new SectionComponent();
 		Reference reference1 = new Reference();
 		reference1.setReference("DiagnosticReport/" + dto.getReport().getId());
 		reference1.setType("DiagnosticReport");
@@ -187,23 +189,26 @@ public class DiagnosticReportParser {
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report"))).
 		addEntry(reference1);
 		
+		
+		
+		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
 				Reference reference2 = new Reference();
 				reference2.setReference("DocumentReference/" + obj.getId());
 				reference2.setType("DocumentReference");
+				section.setTitle("Diagnostic Reports");
 				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report"))).
 				addEntry(reference2);
 				
 			}
 		}
 
-		/*SectionComponent section = new SectionComponent();
-		section.setTitle(dto.getTitle());
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report"))).
-		addEntry(reference1).
-		addEntry(reference2);*/
-		composition.addSection(section);
+		
+		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
+		sectionList.add(section);
+		//composition.addSection(section);
+		composition.setSection(sectionList);
 		
 
 		List<CompositionAttesterComponent> attesterList=new ArrayList<>();
