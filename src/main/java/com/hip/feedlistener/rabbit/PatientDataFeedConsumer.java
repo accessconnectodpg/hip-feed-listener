@@ -16,6 +16,7 @@ import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportParser;
 import com.hip.feedlistener.fhir.parser.DischargeSummaryParser;
+import com.hip.feedlistener.fhir.parser.DocumentReferenceParser;
 import com.hip.feedlistener.fhir.parser.HealthDocumentRecordParser;
 import com.hip.feedlistener.fhir.parser.ImmunizationRecordParser;
 import com.hip.feedlistener.fhir.parser.OPConsultNoteParser;
@@ -69,7 +70,7 @@ public class PatientDataFeedConsumer {
 				bundle= PrescriptionParser.populatePrescriptionBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
-				
+				bundle=  DocumentReferenceParser.populateDocumentReferenceBundle(request);
 				break;
 			case HEALTH_DOCUMENT_RECORD:
 				bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
@@ -108,5 +109,6 @@ public class PatientDataFeedConsumer {
 		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
 		
 	}
+
 
 }
