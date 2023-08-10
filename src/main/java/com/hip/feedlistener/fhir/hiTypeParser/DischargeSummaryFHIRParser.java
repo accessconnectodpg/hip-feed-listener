@@ -33,6 +33,7 @@ import com.ahi.fhir.model.integrator.ReportContent;
 public class DischargeSummaryFHIRParser {
 
 	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
+		
 		dto.getOrganization().setId("AHI101");
 		dto.getReport().setId("Report123");
 

@@ -111,21 +111,19 @@ public class ResourcePopulator {
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient");
 
 		patient.addIdentifier()
-				.setType(new CodeableConcept(
-						new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MR", "Medical record number")))
-				.setSystem("https://ndhm.in/SwasthID").setValue("1234");
+				.setType(new CodeableConcept(new Coding(dto.getIdentifierType().getSystem(),
+						dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
+				.setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());
 
 		patient.addName().setText(dto.getFullName());
+
 		patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber())
 				.setUse(ContactPointUse.HOME);
-		if (dto.getGender().equalsIgnoreCase("male")) {
-			patient.setGender(AdministrativeGender.MALE);
-		} else if (dto.getGender().equalsIgnoreCase("female")) {
-			patient.setGender(AdministrativeGender.FEMALE);
-		} else {
-			patient.setGender(AdministrativeGender.OTHER);
-		}
+
+		patient.setGender(AdministrativeGender.fromCode(dto.getGender().toLowerCase()));
+
 		patient.setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
+
 		return patient;
 	}
 
@@ -138,8 +136,8 @@ public class ResourcePopulator {
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner");
 
 		practitioner.addIdentifier()
-				.setType(new CodeableConcept(
-						new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")))
+				.setType(new CodeableConcept(new Coding(dto.getIdentifierType().getSystem(),
+						dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
 				.setSystem(dto.getSystemUrl()).setValue(dto.getId());
 
 		practitioner.addName().setText(dto.getFullName());
@@ -162,7 +160,8 @@ public class ResourcePopulator {
 
 		condition.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
 
-		condition.getCode().addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
+		condition.getCode()
+				.addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
 				.setText(dto.getCode().getText());
 
 		return condition;
@@ -204,7 +203,7 @@ public class ResourcePopulator {
 		diagnosticReport.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportLab");
 
-		diagnosticReport.setStatus(DiagnosticReportStatus.valueOf(dto.getStatus()));
+		diagnosticReport.setStatus(DiagnosticReportStatus.valueOf(dto.getStatus().toLowerCase()));
 
 		diagnosticReport.setSubject(new Reference("Patient/" + dto.getSubjectId()));
 
@@ -363,47 +362,45 @@ public class ResourcePopulator {
 	public static MedicationRequest populateMedicationRequestResource(PrescriptionDTO dto) {
 		MedicationRequest medicationRequest = new MedicationRequest();
 		medicationRequest.setId(dto.getId());
-		
+
 		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest");
-		
+
 		medicationRequest.setStatus(MedicationRequestStatus.valueOf(dto.getStatus()));
 		medicationRequest.setIntent(MedicationRequestIntent.valueOf(dto.getIntent()));
-		
-		medicationRequest.setMedication(new CodeableConcept(new Coding(dto.getDrug().getCode().getSystem(), 
-				dto.getDrug().getCode().getCode(),
-				dto.getDrug().getCode().getDisplay())));
-		
+
+		medicationRequest.setMedication(new CodeableConcept(new Coding(dto.getDrug().getCode().getSystem(),
+				dto.getDrug().getCode().getCode(), dto.getDrug().getCode().getDisplay())));
+
 		medicationRequest
 				.setSubject(new Reference().setReference("Patient/" + dto.getSubject().getPatientReferenceNumber())
 						.setDisplay(dto.getSubject().getFullName()));
-		
+
 		medicationRequest.setAuthoredOnElement(new DateTimeType(dto.getAuthoredOn()));
-		
+
 		medicationRequest.setRequester(new Reference().setReference("Practitioner/" + dto.getRequester().getId())
 				.setDisplay(dto.getRequester().getFullName()));
-		
+
 		medicationRequest.getReasonCode().add(new CodeableConcept(
 				new Coding(dto.getReason().getSystem(), dto.getReason().getCode(), dto.getReason().getDisplay())));
-		
-		for(String reason:dto.getReasonReference()) {
+
+		for (String reason : dto.getReasonReference()) {
 			medicationRequest.getReasonReference().add(new Reference().setReference("Condition/" + reason));
 		}
-		
+
 		medicationRequest.addDosageInstruction(new Dosage().setText(dto.getDosageInstruction())
 				.addAdditionalInstruction(
-						new CodeableConcept(new Coding(dto.getDosage().getAdditionalInstruction().getSystem(), 
-								dto.getDosage().getAdditionalInstruction().getCode(), 
+						new CodeableConcept(new Coding(dto.getDosage().getAdditionalInstruction().getSystem(),
+								dto.getDosage().getAdditionalInstruction().getCode(),
 								dto.getDosage().getAdditionalInstruction().getDisplay())))
-				.setTiming(new Timing().setRepeat(
-						new TimingRepeatComponent().setFrequency(dto.getDosage().getFrequency())
-						                           .setPeriod(dto.getDosage().getPeriod())
-						                           .setPeriodUnit(UnitsOfTime.valueOf(dto.getDosage().getPeriodUnit()))))
-				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(), 
-						dto.getDosage().getAdditionalInstruction().getCode(), 
+				.setTiming(new Timing().setRepeat(new TimingRepeatComponent()
+						.setFrequency(dto.getDosage().getFrequency()).setPeriod(dto.getDosage().getPeriod())
+						.setPeriodUnit(UnitsOfTime.valueOf(dto.getDosage().getPeriodUnit()))))
+				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
+						dto.getDosage().getAdditionalInstruction().getCode(),
 						dto.getDosage().getAdditionalInstruction().getDisplay())))
-				.setMethod(new CodeableConcept(new Coding(dto.getDosage().getMethod().getSystem(), 
-						dto.getDosage().getMethod().getCode(),dto.getDosage().getMethod().getDisplay()))));
-		
+				.setMethod(new CodeableConcept(new Coding(dto.getDosage().getMethod().getSystem(),
+						dto.getDosage().getMethod().getCode(), dto.getDosage().getMethod().getDisplay()))));
+
 		return medicationRequest;
 	}
 
@@ -454,16 +451,15 @@ public class ResourcePopulator {
 				.setText(dto.getCode().getText()));
 
 		observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
-				                           .setCode(dto.getValue().getCode().getCode())
-				                           .setUnit(dto.getValue().getCode().getUnit())
-				                           .setSystem(dto.getValue().getCode().getUrl()));
+				.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
+				.setSystem(dto.getValue().getCode().getUrl()));
 
-		observation.getReferenceRange().add(
-				new ObservationReferenceRangeComponent().setHigh(new Quantity()
-						.setValueElement(new DecimalType(dto.getReferenceRange().getValue()))
-						.setCode(dto.getReferenceRange().getCode().getCode())
-						.setUnit(dto.getReferenceRange().getCode().getUnit())
-						.setSystem(dto.getReferenceRange().getCode().getUrl())));
+		observation.getReferenceRange()
+				.add(new ObservationReferenceRangeComponent()
+						.setHigh(new Quantity().setValueElement(new DecimalType(dto.getReferenceRange().getValue()))
+								.setCode(dto.getReferenceRange().getCode().getCode())
+								.setUnit(dto.getReferenceRange().getCode().getUnit())
+								.setSystem(dto.getReferenceRange().getCode().getUrl())));
 
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
 
@@ -553,7 +549,7 @@ public class ResourcePopulator {
 
 		procedure.setPerformed(new DateTimeType(dto.getPerformedAt())).addPerformer().getActor()
 				.setReference("Practitioner/" + dto.getPerformerId());
-		
+
 		procedure.getComplication()
 				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));
 		return procedure;
