@@ -1,15 +1,26 @@
 package com.hip.feedlistener.fhir.hiTypeParser;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
+import org.hl7.fhir.r4.model.Composition;
+import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.Meta;
+import org.hl7.fhir.r4.model.Narrative;
+import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.Bundle.BundleType;
+import org.hl7.fhir.r4.model.Composition.CompositionStatus;
+import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
+import org.hl7.fhir.r4.model.Composition.SectionComponent;
+import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
@@ -148,9 +159,111 @@ public class DischargeSummaryFHIRParser {
 		return dischargeSummaryBundle;
 	}
 
-	private static Resource populateDischargeSummaryCompositionResource(CareContextData dto) {
-		// TODO Auto-generated method stub
-		return null;
+	// Populate Composition for DischargeSummary
+	static Composition populateDischargeSummaryCompositionResource(final CareContextData dto)
+	{
+		Composition composition = new Composition();
+
+		// Set logical id of this artifact
+		composition.setId(dto.getId());
+
+		// Set metadata about the resource - Version Id, Last updated Date, Profile
+		Meta meta = composition.getMeta();
+		meta.setVersionId("1");
+		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DischargeSummaryRecord");
+
+		// Set language of the resource content
+		composition.setLanguage("en-IN");
+
+		// Plain text representation of the concept
+		Narrative text= composition.getText();
+		text.setStatus((NarrativeStatus.GENERATED));
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Discharge Summary record for Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 1981-01-12</p></div>");
+
+		// Set version-independent identifier for the Composition
+		Identifier identifier = composition.getIdentifier();
+		identifier.setSystem("https://ndhm.in/phr");
+		identifier.setValue(dto.getId());
+
+		// Status can be preliminary | final | amended | entered-in-error
+		composition.setStatus(CompositionStatus.FINAL);
+
+		// Kind of composition ("Discharge summary")
+		CodeableConcept type = composition.getType();
+		type.addCoding(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"));
+		type.setText("Discharge Summary");
+
+		// Set subject - Who and/or what the composition/DischargeSummary record is about
+		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+
+		// Set Context of the Composition
+		composition.setEncounter(new Reference().setReference("Encounter/"+ dto.getVisitId()));
+
+		// Set Time stamp
+		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
+
+		// Set author - Who and/or what authored the composition/DischargeSummary record
+		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
+
+		// Set a Human Readable name/title
+		composition.setTitle("Discharge summary");
+
+		// Set confidentiality as defined by affinity domain
+		composition.setConfidentiality(DocumentConfidentiality.N);
+
+		// Set Custodian - Organization which maintains the composition
+		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
+
+		// Composition is broken into sections / DischargeSummary record contains single section to define the relevant 
+		//  medication requests
+		// Entry is a reference to data that supports this section
+		
+		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
+		
+		if (dto.getConditions().size() > 0) {
+			for (ConditionDTO obj : dto.getConditions()) {
+				SectionComponent section = new SectionComponent();
+				section.setTitle("Diagnosis");
+				section.setCode(new CodeableConcept(new Coding())).
+				addEntry(new Reference().setReference("Condition/" + obj.getId()));
+				sectionList.add(section);
+			}
+		}
+		
+		if (dto.getDiagnosticReports().size() > 0) {
+			for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+				SectionComponent section = new SectionComponent();
+				section.setTitle("Investigations");
+				section.setCode(new CodeableConcept(new Coding())).
+				addEntry(new Reference().setReference("DiagnosticReport/" + obj.getId()));
+				sectionList.add(section);
+			}
+		}
+		
+		if (dto.getDiagnosticReports().size() > 0) {
+			for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+				SectionComponent section = new SectionComponent();
+				section.setTitle("Procedures");
+				section.setCode(new CodeableConcept(new Coding())).
+				addEntry(new Reference().setReference("Procedure/" + obj.getId()));
+				sectionList.add(section);
+			}
+		}
+		
+		if(dto.getReport().getContents().size()>0) {
+			for (ReportContent obj : dto.getReport().getContents()) {
+				SectionComponent section = new SectionComponent();
+				section.setTitle("Discharge Summary Reports");
+				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"))).
+		        addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+				sectionList.add(section);
+			}
+		}
+		
+		composition.setSection(sectionList);
+
+		return composition;
 	}
 
 }

@@ -223,8 +223,8 @@ public class ResourcePopulator {
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
 
-		for (ObservationDTO observation : dto.getResults()) {
-			diagnosticReport.addResult(new Reference().setReference("Observation/" + observation.getId()));
+		for (String observation : dto.getResults()) {
+			diagnosticReport.addResult(new Reference().setReference("Observation/" + observation));
 		}
 
 		if (dto.getMediaList().size() > 0) {
@@ -264,8 +264,7 @@ public class ResourcePopulator {
 		Encounter encounter = new Encounter();
 		encounter.setId(dto.getVisitId());
 
-		// encounter.setStatus(EncounterStatus.FINISHED);
-		encounter.setStatus(EncounterStatus.fromCode(dto.getStatus()));
+		encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus()));
 
 		encounter.getMeta().setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
