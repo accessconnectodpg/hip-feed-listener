@@ -40,7 +40,7 @@ public class DischargeSummaryFHIRParser {
 		Bundle dischargeSummaryBundle = new Bundle();
 
 		// Set logical id of this artifact
-		dischargeSummaryBundle.setId("diagnostic-bundle-01");
+		dischargeSummaryBundle.setId(dto.getId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = dischargeSummaryBundle.getMeta();
@@ -242,8 +242,8 @@ public class DischargeSummaryFHIRParser {
 			}
 		}
 		
-		if (dto.getDiagnosticReports().size() > 0) {
-			for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+		if (dto.getProcedures().size() > 0) {
+			for (ProcedureDTO obj : dto.getProcedures()) {
 				SectionComponent section = new SectionComponent();
 				section.setTitle("Procedures");
 				section.setCode(new CodeableConcept(new Coding())).

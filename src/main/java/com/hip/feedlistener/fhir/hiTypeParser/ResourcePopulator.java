@@ -269,7 +269,7 @@ public class ResourcePopulator {
 		Encounter encounter = new Encounter();
 		encounter.setId(dto.getVisitId());
 
-		encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus()));
+		encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
 
 		encounter.getMeta().setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
