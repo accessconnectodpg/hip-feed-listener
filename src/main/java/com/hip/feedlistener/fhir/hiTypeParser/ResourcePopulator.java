@@ -3,6 +3,7 @@ package com.hip.feedlistener.fhir.hiTypeParser;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.hl7.fhir.r4.model.AllergyIntolerance;
 import org.hl7.fhir.r4.model.Appointment;
@@ -110,10 +111,12 @@ public class ResourcePopulator {
 		patient.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient");
 
+		/*
 		patient.addIdentifier()
 				.setType(new CodeableConcept(new Coding(dto.getIdentifierType().getSystem(),
 						dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
 				.setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());
+				*/
 
 		patient.addName().setText(dto.getFullName());
 
@@ -135,10 +138,12 @@ public class ResourcePopulator {
 		practitioner.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner");
 
+		/*
 		practitioner.addIdentifier()
 				.setType(new CodeableConcept(new Coding(dto.getIdentifierType().getSystem(),
 						dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
 				.setSystem(dto.getSystemUrl()).setValue(dto.getId());
+				*/
 
 		practitioner.addName().setText(dto.getFullName());
 
@@ -203,7 +208,8 @@ public class ResourcePopulator {
 		diagnosticReport.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportLab");
 
-		diagnosticReport.setStatus(DiagnosticReportStatus.valueOf(dto.getStatus().toLowerCase()));
+		if(Objects.nonNull(dto.getStatus()))
+			diagnosticReport.setStatus(DiagnosticReportStatus.fromCode(dto.getStatus().toLowerCase()));
 
 		diagnosticReport.setSubject(new Reference("Patient/" + dto.getSubjectId()));
 
@@ -365,8 +371,8 @@ public class ResourcePopulator {
 
 		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest");
 
-		medicationRequest.setStatus(MedicationRequestStatus.valueOf(dto.getStatus()));
-		medicationRequest.setIntent(MedicationRequestIntent.valueOf(dto.getIntent()));
+		medicationRequest.setStatus(MedicationRequestStatus.fromCode(dto.getStatus()));
+		medicationRequest.setIntent(MedicationRequestIntent.fromCode(dto.getIntent()));
 
 		medicationRequest.setMedication(new CodeableConcept(new Coding(dto.getDrug().getCode().getSystem(),
 				dto.getDrug().getCode().getCode(), dto.getDrug().getCode().getDisplay())));
@@ -394,7 +400,7 @@ public class ResourcePopulator {
 								dto.getDosage().getAdditionalInstruction().getDisplay())))
 				.setTiming(new Timing().setRepeat(new TimingRepeatComponent()
 						.setFrequency(dto.getDosage().getFrequency()).setPeriod(dto.getDosage().getPeriod())
-						.setPeriodUnit(UnitsOfTime.valueOf(dto.getDosage().getPeriodUnit()))))
+						.setPeriodUnit(UnitsOfTime.fromCode(dto.getDosage().getPeriodUnit().toLowerCase()))))
 				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
 						dto.getDosage().getAdditionalInstruction().getCode(),
 						dto.getDosage().getAdditionalInstruction().getDisplay())))
@@ -444,7 +450,7 @@ public class ResourcePopulator {
 
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
 
-		observation.setStatus(ObservationStatus.valueOf(dto.getStatus()));
+		observation.setStatus(ObservationStatus.fromCode(dto.getStatus()));
 
 		observation.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
@@ -539,7 +545,7 @@ public class ResourcePopulator {
 
 		procedure.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Procedure");
 
-		procedure.setStatus(ProcedureStatus.valueOf(dto.getStatus()));
+		procedure.setStatus(ProcedureStatus.fromCode(dto.getStatus()));
 
 		procedure.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getId(), dto.getCode().getDisplay()))

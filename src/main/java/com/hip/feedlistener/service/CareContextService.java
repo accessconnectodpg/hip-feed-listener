@@ -39,7 +39,8 @@ public class CareContextService {
 				.careContextReferenceNumber(data.getVisitId()).careContextDisplay(data.getTitle())
 				.patientFirstName(data.getPatient().getGivenName()).patientMiddleName(data.getPatient().getMiddleName())
 				.patientLastName(data.getPatient().getFamilyName()).birthDate(data.getPatient().getBirthDate())
-				.gender(Gender.valueOf(data.getPatient().getGender()))
+				//.gender(Gender.valueOf(data.getPatient().getGender()))
+				.gender(Gender.valueOf("M"))
 				.patientMobileNumber(data.getPatient().getPhoneNumber()).build();
 
 		this.indexCareContextRest(entity);
