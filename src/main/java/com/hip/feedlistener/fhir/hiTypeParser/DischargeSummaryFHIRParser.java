@@ -33,9 +33,6 @@ import com.ahi.fhir.model.integrator.ReportContent;
 public class DischargeSummaryFHIRParser {
 
 	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
-		
-		dto.getOrganization().setId("AHI101");
-		dto.getReport().setId("Report123");
 
 		Bundle dischargeSummaryBundle = new Bundle();
 
@@ -176,11 +173,6 @@ public class DischargeSummaryFHIRParser {
 
 		// Set language of the resource content
 		composition.setLanguage("en-IN");
-
-		// Plain text representation of the concept
-		Narrative text= composition.getText();
-		text.setStatus((NarrativeStatus.GENERATED));
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Discharge Summary record for Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 1981-01-12</p></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();

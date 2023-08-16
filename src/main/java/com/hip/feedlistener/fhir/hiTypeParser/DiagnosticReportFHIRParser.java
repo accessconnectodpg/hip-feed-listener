@@ -34,16 +34,13 @@ public class DiagnosticReportFHIRParser {
 
 	public static Bundle populateDiagnosticReportBundle(CareContextData dto) {
 		
-		dto.getOrganization().setId("AHI101");
-		dto.getReport().setId("Report123");
-
-		Bundle dischargeSummaryBundle = new Bundle();
+		Bundle diagnosticReportBundle = new Bundle();
 
 		// Set logical id of this artifact
-		dischargeSummaryBundle.setId(dto.getId());
+		diagnosticReportBundle.setId(dto.getId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
-		Meta meta = dischargeSummaryBundle.getMeta();
+		Meta meta = diagnosticReportBundle.getMeta();
 		meta.setVersionId("1");
 		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
@@ -54,18 +51,18 @@ public class DiagnosticReportFHIRParser {
 		// restricted"));
 
 		// Set version-independent identifier for the Composition
-		Identifier identifier = dischargeSummaryBundle.getIdentifier();
+		Identifier identifier = diagnosticReportBundle.getIdentifier();
 		identifier.setValue(dto.getId());
 		identifier.setSystem("http://hip.in");
 
 		// Set Bundle Type
-		dischargeSummaryBundle.setType(BundleType.DOCUMENT);
+		diagnosticReportBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		dischargeSummaryBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
+		diagnosticReportBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
 
 		// Add resources entries for bundle with Full URL
-		List<BundleEntryComponent> listBundleEntries = dischargeSummaryBundle.getEntry();
+		List<BundleEntryComponent> listBundleEntries = diagnosticReportBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		bundleEntry1.setFullUrl("Composition/" + dto.getId());
@@ -117,10 +114,10 @@ public class DiagnosticReportFHIRParser {
 			}
 		}
 
-		return dischargeSummaryBundle;
+		return diagnosticReportBundle;
 	}
 
-	// Populate Composition for DischargeSummary
+	// Populate Composition for Diagnostic Report
 	static Composition populateDiagnosticReportCompositionResource(final CareContextData dto)
 	{
 		Composition composition = new Composition();
@@ -132,15 +129,10 @@ public class DiagnosticReportFHIRParser {
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
 		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
-		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DischargeSummaryRecord");
+		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportRecord");
 
 		// Set language of the resource content
 		composition.setLanguage("en-IN");
-
-		// Plain text representation of the concept
-		Narrative text= composition.getText();
-		text.setStatus((NarrativeStatus.GENERATED));
-		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Discharge Summary record for Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 1981-01-12</p></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
@@ -150,21 +142,18 @@ public class DiagnosticReportFHIRParser {
 		// Status can be preliminary | final | amended | entered-in-error
 		composition.setStatus(CompositionStatus.FINAL);
 
-		// Kind of composition ("Discharge summary")
-		CodeableConcept type = composition.getType();
-		type.addCoding(new Coding("http://snomed.info/sct", "721981007", "Diagnostic studies report"));
-		type.setText("Diagnostic studies report");
+		// Kind of composition ("Diagnostic studies report")
+				CodeableConcept type = composition.getType();
+				type.addCoding(new Coding("http://snomed.info/sct", "721981007", "Diagnostic studies report"));
+				type.setText("Diagnostic Report- Lab");
 
 		// Set subject - Who and/or what the composition/DischargeSummary record is about
 		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 
-		// Set Context of the Composition
-		composition.setEncounter(new Reference().setReference("Encounter/"+ dto.getVisitId()));
-
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
-		// Set author - Who and/or what authored the composition/DischargeSummary record
+		// Set author - Who and/or what authored the composition/Diagnostic Report record
 		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
@@ -182,22 +171,22 @@ public class DiagnosticReportFHIRParser {
 		
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 		
+		SectionComponent section = new SectionComponent();
+		section.setTitle("");
+		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
+		
 		if (dto.getDiagnosticReports().size() > 0) {
 			for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Investigations");
-				section.setCode(new CodeableConcept(new Coding())).
-				addEntry(new Reference().setReference("DiagnosticReport/" + obj.getId()));
+				section.addEntry(new Reference().setReference("DiagnosticReport/" + obj.getId())
+						.setType("DiagnosticReport"));
 				sectionList.add(section);
 			}
 		}
 		
 		if(dto.getReport().getContents().size()>0) {
 			for (ReportContent obj : dto.getReport().getContents()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Discharge Summary Reports");
-				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"))).
-		        addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+		        section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId())
+		        		.setType("DocumentReference"));
 				sectionList.add(section);
 			}
 		}

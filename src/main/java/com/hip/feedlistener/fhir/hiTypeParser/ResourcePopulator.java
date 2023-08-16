@@ -318,7 +318,7 @@ public class ResourcePopulator {
 		immunizationRecommendation.setId(dto.getId());
 		
 		immunizationRecommendation
-				.setPatient(new Reference().setReference("Patient/" + dto.getSubjectId()))
+				.setPatient(new Reference().setReference("Patient/" + dto.getSubjectId()));
 
 		immunizationRecommendation.setAuthority(new Reference().setReference("Organization/" + dto.getAuthority()));
 		

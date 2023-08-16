@@ -34,7 +34,7 @@ import com.hip.feedlistener.fhir.hiTypeParser.ResourcePopulator;
 
 public class OPConsultNoteFHIRParser {
 
-	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
+	public static Bundle populateOPConsultNoteBundle(CareContextData dto) {
 		
 		dto.getOrganization().setId("AHI101");
 		dto.getReport().setId("Report123");
