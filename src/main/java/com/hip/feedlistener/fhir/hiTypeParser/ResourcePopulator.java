@@ -90,6 +90,8 @@ import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.Doctor;
+import com.ahi.fhir.model.integrator.ImmunizationDTO;
+import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
 import com.ahi.fhir.model.integrator.MediaDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.OrganizationData;
@@ -292,55 +294,70 @@ public class ResourcePopulator {
 	}
 
 	// Populate Immunization Resource
-	public static Immunization populateImmunizationResource(CareContextData dto) {
+	public static Immunization populateImmunizationResource(ImmunizationDTO dto) {
 		Immunization immunization = new Immunization();
-		immunization.setId("1");
+		immunization.setId(dto.getId());
 		immunization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Immunization");
-		immunization.getMeta().setLastUpdatedElement(new InstantType("2020-10-10T14:58:58.181+05:30"))
-				.setVersionId("1");
-		immunization.getText().setStatus(NarrativeStatus.GENERATED);
-		immunization.getText().setDivAsString(
-				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>Narrative with Details</b></p><p><b>id</b>: 1</p><p><b>status</b>: completed</p><p><b>vaccineCode</b>: COVID-19 antigen vaccine <span>(Details : {http://snomed.info/sct code '1119305005' = 'COVID-19 antigen vaccine'})</span></p><p><b>patient</b>: <a>Patient/1</a></p><p><b>occurrence</b>: 21/02/2021</p><p><b>primarySource</b>: true</p></div>");
-		immunization.setStatus(ImmunizationStatus.COMPLETED);
+		immunization.setStatus(ImmunizationStatus.fromCode(dto.getStatus()));
 		immunization.setVaccineCode(
-				new CodeableConcept(new Coding("http://snomed.info/sct", "1119305005", "COVID-19 antigen vaccine")));
+				new CodeableConcept(new Coding(dto.getVaccineCode().getSystem(), dto.getVaccineCode().getCode(),
+						dto.getVaccineCode().getDisplay())));
 		immunization
-				.setPatient(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		immunization.setOccurrence(new DateTimeType("2021-02-21"));
-		immunization.setLotNumber("BSCD12344SS");
-		immunization.setPrimarySource(true);
+				.setPatient(new Reference().setReference("Patient/" + dto.getSubjectId()));
+		immunization.setOccurrence(new DateTimeType(dto.getOccurence()));
+		immunization.setLotNumber(dto.getLotNumber());
+		immunization.setPrimarySource(dto.isPrimarySource());
 		return immunization;
 	}
 
 	// Populate Immunization Recommendation Resource
 
-	public static ImmunizationRecommendation populateImmunizationRecommendation(CareContextData dto) {
+	public static ImmunizationRecommendation populateImmunizationRecommendation(ImmunizationRecommendationDTO dto) {
 		ImmunizationRecommendation immunizationRecommendation = new ImmunizationRecommendation();
 
-		immunizationRecommendation.setId("1");
+		immunizationRecommendation.setId(dto.getId());
+		
 		immunizationRecommendation
-				.setPatient(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		immunizationRecommendation.setAuthority(new Reference().setReference("Organization/Organization-01"));
+				.setPatient(new Reference().setReference("Patient/" + dto.getSubjectId()))
+
+		immunizationRecommendation.setAuthority(new Reference().setReference("Organization/" + dto.getAuthority()));
+		
 		immunizationRecommendation.setDateElement(new DateTimeType("2021-01-10T11:04:15.817-05:00"));
-		immunizationRecommendation.getText().setStatus(NarrativeStatus.GENERATED);
-		immunizationRecommendation.getText().setDivAsString(
-				"<div xmlns=\"http://www.w3.org/1999/xhtml\">This is Immunization Recommendation for COVID-19 mRNA vaccine to be taken on 2021-05-10.</div>");
+		
 		ImmunizationRecommendationRecommendationComponent immnunizationRecommendationRecommendationComponent = new ImmunizationRecommendationRecommendationComponent();
+		
 		immnunizationRecommendationRecommendationComponent.addVaccineCode(
-				new CodeableConcept(new Coding("http://snomed.info/sct", "1119305005", "COVID-19 antigen vaccine")));
+				new CodeableConcept(new Coding(dto.getVaccineCode().getSystem(), dto.getVaccineCode().getCode(),
+						dto.getVaccineCode().getDisplay())));
+		
 		immnunizationRecommendationRecommendationComponent.setForecastStatus(new CodeableConcept(
-				new Coding("http://terminology.hl7.org/CodeSystem/immunization-recommendation-status", "due", "Due")));
-		immnunizationRecommendationRecommendationComponent.setDescription("First sequence in protocol");
-		immnunizationRecommendationRecommendationComponent.setSeries("Vaccination Series 1");
-		immnunizationRecommendationRecommendationComponent.setDoseNumber(new PositiveIntType().setValue(1));
-		immnunizationRecommendationRecommendationComponent.setSeriesDoses(new PositiveIntType(2));
-		immnunizationRecommendationRecommendationComponent
-				.addSupportingImmunization(new Reference().setReference("Immunization/Immunization-01"));
+				new Coding(dto.getForecastStatus().getSystem(), dto.getForecastStatus().getCode(), 
+						dto.getForecastStatus().getDisplay())));
+		
+		immnunizationRecommendationRecommendationComponent.setDescription(dto.getDescription());
+		
+		immnunizationRecommendationRecommendationComponent.setSeries(dto.getSeries());
+		
+		immnunizationRecommendationRecommendationComponent.setDoseNumber(new PositiveIntType().setValue(dto.getDoseNumber()));
+		
+		immnunizationRecommendationRecommendationComponent.setSeriesDoses(new PositiveIntType(dto.getSeriesDoses()));
+		
+		if(dto.getSupportingImmunization().size() > 0) {
+			for (ImmunizationDTO obj : dto.getSupportingImmunization()) {
+				immnunizationRecommendationRecommendationComponent
+				.addSupportingImmunization(new Reference().setReference("Immunization/" + obj.getId()));
+			}
+		}
+		
 		ImmunizationRecommendationRecommendationDateCriterionComponent dateCreationComponet = new ImmunizationRecommendationRecommendationDateCriterionComponent();
 		dateCreationComponet
-				.setCode(new CodeableConcept(new Coding("http://loinc.org", "30980-7", "Date vaccine due")));
-		dateCreationComponet.setValueElement(new DateTimeType("2021-05-10T00:00:00-05:00"));
+				.setCode(new CodeableConcept(new Coding(dto.getRecommendedDateCode().getSystem(),
+						dto.getRecommendedDateCode().getCode(), dto.getRecommendedDateCode().getDisplay())));
+		
+		dateCreationComponet.setValueElement(new DateTimeType(dto.getRecommendedDate()));
+		
 		immnunizationRecommendationRecommendationComponent.addDateCriterion(dateCreationComponet);
+		
 		immunizationRecommendation.getRecommendation().add(immnunizationRecommendationRecommendationComponent);
 
 		return immunizationRecommendation;
