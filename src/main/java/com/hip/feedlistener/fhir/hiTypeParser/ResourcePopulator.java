@@ -85,6 +85,7 @@ import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
 import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 
+import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
@@ -561,6 +562,19 @@ public class ResourcePopulator {
 		return procedure;
 	}
 
+	// Populate Allergy Intolerance Resource
+		public static AllergyIntolerance populateAllergyIntoleranceResource(AllergyIntoleranceDTO dto) {
+			AllergyIntolerance allergyIntolerance = new AllergyIntolerance();
+			allergyIntolerance.setId(dto.getId());
+			allergyIntolerance.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/AllergyIntolerance");
+			allergyIntolerance.getCode().addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()));
+			allergyIntolerance.setPatient(new Reference().setReference("Patient/" + dto.getPatient()));
+			allergyIntolerance.setClinicalStatus(new CodeableConcept(
+					new Coding(dto.getClinicalStatus().getSystem(), dto.getClinicalStatus().getCode(), dto.getClinicalStatus().getDisplay())));
+			return allergyIntolerance;
+		}
+	
+	
 	// Populate Service Request Resource
 	public static ServiceRequest populateServiceRequestResource(CareContextData dto) {
 		ServiceRequest serviceRequest = new ServiceRequest();
