@@ -82,11 +82,16 @@ public class PrescriptionFHIRParser {
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl("Encounter/" + dto.getVisitId());
 		bundleEntry4.setResource(ResourcePopulator.populateEncounterResource(dto));
+		
+		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+		bundleEntry5.setFullUrl("Organization/" + dto.getOrganization().getId());
+		bundleEntry5.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
+		listBundleEntries.add(bundleEntry5);
 
 		if (dto.getConditions().size() > 0) {
 			for (ConditionDTO obj : dto.getConditions()) {
@@ -179,7 +184,7 @@ public class PrescriptionFHIRParser {
 		//  medication requests
 		// Entry is a reference to data that supports this section
 		
-		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
+		//List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Prescription record");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
@@ -187,7 +192,7 @@ public class PrescriptionFHIRParser {
 		if (dto.getPrescriptions().size() > 0) {
 			for (PrescriptionDTO obj : dto.getPrescriptions()) {
 				section.addEntry(new Reference().setReference("MedicationRequest/" + obj.getId()));
-				sectionList.add(section);
+				//sectionList.add(section);
 			}
 		}
 		
@@ -195,11 +200,12 @@ public class PrescriptionFHIRParser {
 			for (ReportContent obj : dto.getReport().getContents()) {
 				section.
 		        addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
-				sectionList.add(section);
+				//sectionList.add(section);
 			}
 		}
 		
-		composition.setSection(sectionList);
+		//composition.setSection(sectionList);
+		composition.addSection(section);
 
 		return composition;
 	}

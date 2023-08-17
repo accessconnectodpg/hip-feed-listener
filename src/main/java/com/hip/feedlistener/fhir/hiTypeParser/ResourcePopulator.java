@@ -273,6 +273,8 @@ public class ResourcePopulator {
 		encounter.setId(dto.getVisitId());
 
 		encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
+		System.out.println(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
+		System.out.println(encounter.getStatus());
 
 		encounter.getMeta().setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
@@ -420,8 +422,8 @@ public class ResourcePopulator {
 						.setFrequency(dto.getDosage().getFrequency()).setPeriod(dto.getDosage().getPeriod())
 						.setPeriodUnit(UnitsOfTime.fromCode(dto.getDosage().getPeriodUnit().toLowerCase()))))
 				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
-						dto.getDosage().getAdditionalInstruction().getCode(),
-						dto.getDosage().getAdditionalInstruction().getDisplay())))
+						dto.getDosage().getRoute().getCode(),
+						dto.getDosage().getRoute().getDisplay())))
 				.setMethod(new CodeableConcept(new Coding(dto.getDosage().getMethod().getSystem(),
 						dto.getDosage().getMethod().getCode(), dto.getDosage().getMethod().getDisplay()))));
 
