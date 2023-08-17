@@ -343,9 +343,9 @@ public class ResourcePopulator {
 		immnunizationRecommendationRecommendationComponent.setSeriesDoses(new PositiveIntType(dto.getSeriesDoses()));
 		
 		if(dto.getSupportingImmunization().size() > 0) {
-			for (ImmunizationDTO obj : dto.getSupportingImmunization()) {
+			for (String obj : dto.getSupportingImmunization()) {
 				immnunizationRecommendationRecommendationComponent
-				.addSupportingImmunization(new Reference().setReference("Immunization/" + obj.getId()));
+				.addSupportingImmunization(new Reference().setReference("Immunization/" + obj));
 			}
 		}
 		
