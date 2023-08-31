@@ -14,6 +14,13 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
+import com.hip.feedlistener.fhir.hiTypeParser.DiagnosticReportFHIRParser;
+import com.hip.feedlistener.fhir.hiTypeParser.DischargeSummaryFHIRParser;
+import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
+import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
+import com.hip.feedlistener.fhir.hiTypeParser.ImmunizationRecordFHIRParser;
+import com.hip.feedlistener.fhir.hiTypeParser.OPConsultNoteFHIRParser;
+import com.hip.feedlistener.fhir.hiTypeParser.PrescriptionFHIRParser;
 import com.hip.feedlistener.fhir.parser.DiagnosticReportParser;
 import com.hip.feedlistener.fhir.parser.DischargeSummaryParser;
 import com.hip.feedlistener.fhir.parser.DocumentReferenceParser;
@@ -58,25 +65,32 @@ public class PatientDataFeedConsumer {
 		
 		switch (request.getHiType()) {
 			case DIAGNOSTIC_REPORT:
-				bundle = DiagnosticReportParser.populateDiagnosticReportLabBundle(request);
+				//bundle = DiagnosticReportParser.populateDiagnosticReportLabBundle(request);
+				bundle = DiagnosticReportFHIRParser.populateDiagnosticReportBundle(request);
 				break;
 			case DISCHARGE_SUMMARY:
-				bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
+				//bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
+				bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
 				break;
 			case OP_CONSULTATION:
-				bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
+				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
+				bundle = OPConsultNoteFHIRParser.populateOPConsultNoteBundle(request);
 				break;
 			case PRESCRIPTION:
-				bundle= PrescriptionParser.populatePrescriptionBundle(request);
+				//bundle= PrescriptionParser.populatePrescriptionBundle(request);
+				bundle= PrescriptionFHIRParser.populatePrescriptionBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
-				bundle=  DocumentReferenceParser.populateDocumentReferenceBundle(request);
+				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
+				bundle= DocumentReferenceFHIRParser.populateDocumentReferenceBundle(request);
 				break;
 			case HEALTH_DOCUMENT_RECORD:
-				bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
+				//bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
+				bundle= HealthDocumentRecordFHIRParser.populateHealthDocumentRecordBundle(request);
 				break;
 			case IMMUNIZATION_RECORD:
-				bundle= ImmunizationRecordParser.populateImmunizationRecordBundle(request);
+				//bundle= ImmunizationRecordParser.populateImmunizationRecordBundle(request);
+				bundle = ImmunizationRecordFHIRParser.populateImmunizationRecordBundle(request);
 				break;
 			case WELLNESS_RECORD:
 				bundle= WellnessRecordParser.populateWellnessRecordBundle(request);
