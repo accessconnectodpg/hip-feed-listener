@@ -3,6 +3,7 @@ package com.hip.feedlistener.fhir.hiTypeParser;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -33,7 +34,7 @@ import com.ahi.fhir.model.integrator.ReportContent;
 public class DiagnosticReportFHIRParser {
 
 	public static Bundle populateDiagnosticReportBundle(CareContextData dto) {
-		
+
 		Bundle diagnosticReportBundle = new Bundle();
 
 		// Set logical id of this artifact
@@ -85,32 +86,35 @@ public class DiagnosticReportFHIRParser {
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
 
-		if (dto.getDiagnosticReports().size() > 0) {
-			for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("DiagnosticReport/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateDiagonosticReportResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getDiagnosticReports())) {
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("DiagnosticReport/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateDiagonosticReportResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
 
-		if (dto.getObservations().size() > 0) {
-			for (ObservationDTO obj : dto.getObservations()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("Observation/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateObservationResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getObservations())) {
+			if (dto.getObservations().size() > 0) {
+				for (ObservationDTO obj : dto.getObservations()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("Observation/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateObservationResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
-
-		if (dto.getReport().getContents().size() > 0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
 		}
 
@@ -118,8 +122,7 @@ public class DiagnosticReportFHIRParser {
 	}
 
 	// Populate Composition for Diagnostic Report
-	static Composition populateDiagnosticReportCompositionResource(final CareContextData dto)
-	{
+	static Composition populateDiagnosticReportCompositionResource(final CareContextData dto) {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
@@ -143,17 +146,19 @@ public class DiagnosticReportFHIRParser {
 		composition.setStatus(CompositionStatus.FINAL);
 
 		// Kind of composition ("Diagnostic studies report")
-				CodeableConcept type = composition.getType();
-				type.addCoding(new Coding("http://snomed.info/sct", "721981007", "Diagnostic studies report"));
-				type.setText("Diagnostic Report- Lab");
+		CodeableConcept type = composition.getType();
+		type.addCoding(new Coding("http://snomed.info/sct", "721981007", "Diagnostic studies report"));
+		type.setText("Diagnostic Report- Lab");
 
-		// Set subject - Who and/or what the composition/DischargeSummary record is about
+		// Set subject - Who and/or what the composition/DischargeSummary record is
+		// about
 		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
-		// Set author - Who and/or what authored the composition/Diagnostic Report record
+		// Set author - Who and/or what authored the composition/Diagnostic Report
+		// record
 		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
@@ -165,32 +170,39 @@ public class DiagnosticReportFHIRParser {
 		// Set Custodian - Organization which maintains the composition
 		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
 
-		// Composition is broken into sections / DischargeSummary record contains single section to define the relevant 
-		//  medication requests
+		// Composition is broken into sections / DischargeSummary record contains single
+		// section to define the relevant
+		// medication requests
 		// Entry is a reference to data that supports this section
-		
+
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
-		
+
 		SectionComponent section = new SectionComponent();
 		section.setTitle("");
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
-		
-		if (dto.getDiagnosticReports().size() > 0) {
-			for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
-				section.addEntry(new Reference().setReference("DiagnosticReport/" + obj.getId())
-						.setType("DiagnosticReport"));
-				sectionList.add(section);
+		section.setCode(
+				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
+
+		if (Objects.nonNull(dto.getDiagnosticReports())) {
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					section.addEntry(new Reference().setReference("DiagnosticReport/" + obj.getId())
+							.setType("DiagnosticReport"));
+					sectionList.add(section);
+
+				}
 			}
 		}
-		
-		if(dto.getReport().getContents().size()>0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-		        section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId())
-		        		.setType("DocumentReference"));
-				sectionList.add(section);
+
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId())
+							.setType("DocumentReference"));
+					sectionList.add(section);
+				}
 			}
 		}
-		
+
 		composition.setSection(sectionList);
 
 		return composition;

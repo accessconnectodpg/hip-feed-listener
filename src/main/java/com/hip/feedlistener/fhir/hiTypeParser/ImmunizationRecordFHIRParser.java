@@ -3,6 +3,7 @@ package com.hip.feedlistener.fhir.hiTypeParser;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -35,7 +36,7 @@ import com.ahi.fhir.model.integrator.ReportContent;
 public class ImmunizationRecordFHIRParser {
 
 	public static Bundle populateImmunizationRecordBundle(CareContextData dto) {
-		
+
 		dto.getOrganization().setId("AHI101");
 		dto.getReport().setId("Report123");
 
@@ -90,32 +91,36 @@ public class ImmunizationRecordFHIRParser {
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
 
-		if (dto.getImmunizations().size() > 0) {
-			for (ImmunizationDTO obj : dto.getImmunizations()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("Immunization/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateImmunizationResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getImmunizations())) {
+			if (dto.getImmunizations().size() > 0) {
+				for (ImmunizationDTO obj : dto.getImmunizations()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("Immunization/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateImmunizationResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
 
-		if (dto.getImmunizationRecommendations().size() > 0) {
-			for (ImmunizationRecommendationDTO obj : dto.getImmunizationRecommendations()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("ImmunizationRecommendation/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateImmunizationRecommendation(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getImmunizationRecommendations())) {
+			if (dto.getImmunizationRecommendations().size() > 0) {
+				for (ImmunizationRecommendationDTO obj : dto.getImmunizationRecommendations()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("ImmunizationRecommendation/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateImmunizationRecommendation(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
 
-		if (dto.getReport().getContents().size() > 0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
 		}
 
@@ -123,8 +128,7 @@ public class ImmunizationRecordFHIRParser {
 	}
 
 	// Populate Composition for DischargeSummary
-	static Composition populateImmunizationRecordCompositionResource(final CareContextData dto)
-	{
+	static Composition populateImmunizationRecordCompositionResource(final CareContextData dto) {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
@@ -148,11 +152,12 @@ public class ImmunizationRecordFHIRParser {
 		composition.setStatus(CompositionStatus.FINAL);
 
 		// Kind of composition ("Immunization record")
-				CodeableConcept type = composition.getType();
-				type.addCoding(new Coding("http://snomed.info/sct", "41000179103", "Immunization record"));
-				type.setText("Immunization record");
+		CodeableConcept type = composition.getType();
+		type.addCoding(new Coding("http://snomed.info/sct", "41000179103", "Immunization record"));
+		type.setText("Immunization record");
 
-		// Set subject - Who and/or what the composition/DischargeSummary record is about
+		// Set subject - Who and/or what the composition/DischargeSummary record is
+		// about
 		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 
 		// Set Time stamp
@@ -170,32 +175,43 @@ public class ImmunizationRecordFHIRParser {
 		// Set Custodian - Organization which maintains the composition
 		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
 
-		// Composition is broken into sections / DischargeSummary record contains single section to define the relevant 
-		//  medication requests
+		// Composition is broken into sections / DischargeSummary record contains single
+		// section to define the relevant
+		// medication requests
 		// Entry is a reference to data that supports this section
-		
+
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Immunization record");
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")));
-		
-		if (dto.getImmunizations().size() > 0) {
-			for (ImmunizationDTO obj : dto.getImmunizations()) {
-				section.addEntry(new Reference().setReference("Immunization/" + obj.getId()).setType("Immunization"));
+		section.setCode(
+				new CodeableConcept(new Coding("http://snomed.info/sct", "41000179103", "Immunization record")));
+
+		if (Objects.nonNull(dto.getImmunizations())) {
+			if (dto.getImmunizations().size() > 0) {
+				for (ImmunizationDTO obj : dto.getImmunizations()) {
+					section.addEntry(
+							new Reference().setReference("Immunization/" + obj.getId()).setType("Immunization"));
+				}
 			}
 		}
-		
-		if (dto.getImmunizationRecommendations().size() > 0) {
-			for (ImmunizationRecommendationDTO obj : dto.getImmunizationRecommendations()) {
-				section.addEntry(new Reference().setReference("ImmunizationRecommendation/" + obj.getId()).setType("ImmunizationRecommendation"));
+
+		if (Objects.nonNull(dto.getImmunizationRecommendations())) {
+			if (dto.getImmunizationRecommendations().size() > 0) {
+				for (ImmunizationRecommendationDTO obj : dto.getImmunizationRecommendations()) {
+					section.addEntry(new Reference().setReference("ImmunizationRecommendation/" + obj.getId())
+							.setType("ImmunizationRecommendation"));
+				}
 			}
 		}
-		
-		if(dto.getReport().getContents().size()>0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()).setType("DocumentReference"));
+
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId())
+							.setType("DocumentReference"));
+				}
 			}
 		}
-		
+
 		composition.addSection(section);
 
 		return composition;

@@ -3,6 +3,7 @@ package com.hip.feedlistener.fhir.hiTypeParser;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -88,12 +89,14 @@ public class HealthDocumentRecordFHIRParser {
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
 
-		if (dto.getReport().getContents().size() > 0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
 		}
 
@@ -119,8 +122,12 @@ public class HealthDocumentRecordFHIRParser {
 		// Plain text representation of the concept
 		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-		//text.setDivAsString(
-				//"<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Discharge Summary record for Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 1981-01-12</p></div>");
+		// text.setDivAsString(
+		// "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with
+		// Details</h4><p>This is a Discharge Summary record for Patient ABC. Generated
+		// Summary: id: 1; Medical Record Number = 1234 (System :
+		// {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME);
+		// gender: male; birthDate: 1981-01-12</p></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
@@ -161,15 +168,16 @@ public class HealthDocumentRecordFHIRParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		if (dto.getReport().getContents().size() > 0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Heath Document record");
-				section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
-				sectionList.add(section);
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Heath Document record");
+					section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+					sectionList.add(section);
+				}
 			}
 		}
-
 		composition.setSection(sectionList);
 
 		return composition;
