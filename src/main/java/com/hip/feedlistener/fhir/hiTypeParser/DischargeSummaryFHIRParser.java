@@ -183,7 +183,8 @@ public class DischargeSummaryFHIRParser {
 		// Plain text representation of the concept
 		Narrative text= composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-		text.setDivAsString(dto.getDischargesummaries().get(0).getSummary());
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ dto.getDischargesummaries().get(0).getSummary()+ "</div>");
+				
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
