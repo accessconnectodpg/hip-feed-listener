@@ -179,6 +179,11 @@ public class DischargeSummaryFHIRParser {
 
 		// Set language of the resource content
 		composition.setLanguage("en-IN");
+		
+		// Plain text representation of the concept
+		Narrative text= composition.getText();
+		text.setStatus((NarrativeStatus.GENERATED));
+		text.setDivAsString(dto.getDischargesummaries().get(0).getSummary());
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
