@@ -22,6 +22,8 @@ import org.hl7.fhir.r4.model.Composition.CompositionStatus;
 import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
 import org.hl7.fhir.r4.model.Composition.SectionComponent;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
@@ -31,9 +33,14 @@ import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
+
 public class DischargeSummaryFHIRParser {
+	
+	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryFHIRParser.class);
 
 	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
+		
+		
 
 		Bundle dischargeSummaryBundle = new Bundle();
 
@@ -183,7 +190,12 @@ public class DischargeSummaryFHIRParser {
 		// Plain text representation of the concept
 		Narrative text= composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ dto.getDischargesummaries().get(0).getSummary()+ "</div>");
+		String unescapedHtmlContent = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
+		unescapedHtmlContent=unescapedHtmlContent.replaceAll(">[\\s]+<", "><");
+		logger.info("NBSP REPLACED STRING= "+ unescapedHtmlContent);
+		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ dto.getDischargesummaries().get(0).getSummary()+ "</div>");
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ unescapedHtmlContent + "</div>");
+		
 				
 
 		// Set version-independent identifier for the Composition
