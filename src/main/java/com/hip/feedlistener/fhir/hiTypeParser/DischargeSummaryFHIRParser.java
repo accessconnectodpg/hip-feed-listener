@@ -191,12 +191,16 @@ public class DischargeSummaryFHIRParser {
 		Narrative text= composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
 		String unescapedHtmlContent = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
-		unescapedHtmlContent=unescapedHtmlContent.replaceAll(">[\\s]+<", "><");
+		unescapedHtmlContent=dto.getDischargesummaries().get(0).getSummary().replaceAll(">[\\s]+<", "><");
+		logger.info("NBSP REPLACED "+ unescapedHtmlContent);
+		unescapedHtmlContent = unescapedHtmlContent.replaceAll("<br\\s*/?>\\s*", "<br />");
+		//unescapedHtmlContent = unescapedHtmlContent.replaceAll("\\\\", "");
+	     // Properly escape special characters to make it valid JSON
 		logger.info("NBSP REPLACED STRING= "+ unescapedHtmlContent);
-		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ dto.getDischargesummaries().get(0).getSummary()+ "</div>");
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ unescapedHtmlContent + "</div>");
-		
-				
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+unescapedHtmlContent.trim()+ "</div>");
+		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ unescapedHtmlContent + "</div>");
+		String json=text.getDivAsString().replaceAll("\\\\n", "");
+		logger.info(json);
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
