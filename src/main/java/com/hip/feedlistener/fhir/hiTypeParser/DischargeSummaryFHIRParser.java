@@ -6,22 +6,23 @@ import java.util.List;
 import java.util.Objects;
 
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
+import org.hl7.fhir.r4.model.Bundle.BundleType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Composition;
+import org.hl7.fhir.r4.model.Composition.CompositionStatus;
+import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
+import org.hl7.fhir.r4.model.Composition.SectionComponent;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.Meta;
 import org.hl7.fhir.r4.model.Narrative;
-import org.hl7.fhir.r4.model.Reference;
-import org.hl7.fhir.r4.model.Resource;
-import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
-import org.hl7.fhir.r4.model.Bundle.BundleType;
-import org.hl7.fhir.r4.model.Composition.CompositionStatus;
-import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
-import org.hl7.fhir.r4.model.Composition.SectionComponent;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
+import org.hl7.fhir.r4.model.Reference;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,14 +34,11 @@ import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
-
 public class DischargeSummaryFHIRParser {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryFHIRParser.class);
 
 	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
-		
-		
 
 		Bundle dischargeSummaryBundle = new Bundle();
 
@@ -186,17 +184,23 @@ public class DischargeSummaryFHIRParser {
 
 		// Set language of the resource content
 		composition.setLanguage("en-IN");
-		
+
 		// Plain text representation of the concept
-		Narrative text= composition.getText();
+		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-		
-		String dischargeSummaryDiv  = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
-		dischargeSummaryDiv= dischargeSummaryDiv.replaceAll(">[\\s]+<", "><");
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("<br\\s*/?>\\s*", "<br />");
-		
-		logger.info("Discharge Summary Div element "+ dischargeSummaryDiv);
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+ dischargeSummaryDiv.trim()+ "</div>");
+
+		String dischargeSummary = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
+		dischargeSummary = dischargeSummary.replaceAll(">[\\s]+<", "><");
+		dischargeSummary = dischargeSummary.replaceAll("<br\\s*/?>\\s*", "<br />");
+
+		// Parse the modified HTML string using Jsoup
+		Document document = Jsoup.parseBodyFragment(dischargeSummary, "");
+
+		// Get the HTML content after parsing
+		String dischargeSummaryDiv = document.body().html();
+
+		logger.info("Discharge Summary Div element " + dischargeSummaryDiv);
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummaryDiv.trim() + "</div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
