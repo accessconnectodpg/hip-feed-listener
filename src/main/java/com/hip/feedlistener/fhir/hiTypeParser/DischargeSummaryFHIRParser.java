@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import org.apache.commons.text.StringEscapeUtils;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
@@ -23,6 +24,8 @@ import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.safety.Safelist;
+import org.jsoup.safety.Whitelist;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -188,19 +191,18 @@ public class DischargeSummaryFHIRParser {
 		// Plain text representation of the concept
 		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-
+        
+		
 		String dischargeSummary = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
 		dischargeSummary = dischargeSummary.replaceAll(">[\\s]+<", "><");
 		dischargeSummary = dischargeSummary.replaceAll("<br\\s*/?>\\s*", "<br />");
 
-		// Parse the modified HTML string using Jsoup
-		Document document = Jsoup.parseBodyFragment(dischargeSummary, "");
+		//String dischargeSummaryDiv = Jsoup.clean(dischargeSummary, Safelist.basic());
+		//dischargeSummaryDiv = StringEscapeUtils.unescapeJava(dischargeSummaryDiv);
 
-		// Get the HTML content after parsing
-		String dischargeSummaryDiv = document.body().html();
 
-		logger.info("Discharge Summary Div element " + dischargeSummaryDiv);
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummaryDiv.trim() + "</div>");
+		logger.info("Discharge Summary Div element " + dischargeSummary);
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummary.trim() + "</div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
