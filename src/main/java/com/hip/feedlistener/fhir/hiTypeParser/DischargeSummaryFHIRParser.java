@@ -250,7 +250,7 @@ public class DischargeSummaryFHIRParser {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Diagnosis");
+					section.setTitle("Chief complaints");
 					section.setCode(new CodeableConcept(new Coding()))
 							.addEntry(new Reference().setReference("Condition/" + obj.getId()));
 					sectionList.add(section);
@@ -286,7 +286,7 @@ public class DischargeSummaryFHIRParser {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Discharge Summary Reports");
+					section.setTitle("Document Reference");
 					section.setCode(
 							new CodeableConcept(new Coding("http://snomed.info/sct", "373942005", "Discharge summary")))
 							.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
