@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
+import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
 import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DiagnosticReportFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DischargeSummaryFHIRParser;
@@ -63,7 +64,8 @@ public class PatientDataFeedConsumer {
 				break;
 			case DISCHARGE_SUMMARY:
 				//bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
-				bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
+				//bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
+				bundle= DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
 				break;
 			case OP_CONSULTATION:
 				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);

@@ -30,6 +30,8 @@ import com.hip.feedlistener.fhir.hiTypeParser.ResourcePopulator;
 public class PrescriptionDdhParser {
 
 	public static Bundle populatePrescriptionBundle(CareContextData dto) {
+		
+		String fullUrl="https://ahiresearch.in/";
 
 		Bundle prescriptionBundle = new Bundle();
 
@@ -62,23 +64,23 @@ public class PrescriptionDdhParser {
 		List<BundleEntryComponent> listBundleEntries = prescriptionBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl("Composition/" + dto.getId());
+		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getId());
 		bundleEntry1.setResource(populatePrescriptionCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setFullUrl(fullUrl+"Patient/" + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl("Practitioner/" + dto.getDoctor().getId());
+		bundleEntry3.setFullUrl(fullUrl+"Practitioner/" + dto.getDoctor().getId());
 		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl("Encounter/" + dto.getVisitId());
+		bundleEntry4.setFullUrl(fullUrl+"Encounter/" + dto.getVisitId());
 		bundleEntry4.setResource(DDHResourcePopulator.populateEncounterResource(dto));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl("Organization/" + dto.getOrganization().getId());
+		bundleEntry5.setFullUrl(fullUrl+"Organization/" + dto.getOrganization().getId());
 		bundleEntry5.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		listBundleEntries.add(bundleEntry1);
@@ -91,7 +93,7 @@ public class PrescriptionDdhParser {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("Condition/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl+"Condition/" + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -102,7 +104,7 @@ public class PrescriptionDdhParser {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("MedicationRequest/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl+"MedicationRequest/" + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateMedicationRequestResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -113,8 +115,8 @@ public class PrescriptionDdhParser {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
-					bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					bundleEntry.setFullUrl(fullUrl+"DocumentReference/" + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}

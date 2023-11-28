@@ -167,15 +167,15 @@ public class DDHResourcePopulator {
 		Condition condition = new Condition();
 		condition.setId(dto.getId());
 		condition.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition");
-
+		
 		condition.getText().setStatus(NarrativeStatus.GENERATED)
-				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
+		.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+ dto.getSummary().trim()+"</div>");
 
 		condition.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
 
-		condition.getCode()
+		/*condition.getCode()
 				.addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
-				.setText(dto.getCode().getText());
+				.setText(dto.getCode().getText());*/
 
 		return condition;
 	}
@@ -201,10 +201,10 @@ public class DDHResourcePopulator {
 				.setStatus(ParticipationStatus.ACCEPTED)
 				.setActor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()))
 				.setStatus(ParticipationStatus.ACCEPTED));
-		appointment.setStartElement(new InstantType("2020-07-12T09:00:00Z"));
-		appointment.setEndElement(new InstantType("2020-07-12T09:30:00Z"));
-		appointment.addReasonReference(new Reference().setReference("Condition/Condition-01"));
-		appointment.addBasedOn(new Reference().setReference("ServiceRequest/ServiceRequest-01"));
+		appointment.setStartElement(new InstantType(dto.getStartDate()));
+		appointment.setEndElement(new InstantType(dto.getEndDate()));
+		appointment.addReasonReference(new Reference().setReference("Condition/"+dto.getConditions().get(0).getId()));
+		//appointment.addBasedOn(new Reference().setReference("ServiceRequest/ServiceRequest-01"));
 		return appointment;
 	}
 

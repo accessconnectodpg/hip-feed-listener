@@ -43,6 +43,8 @@ public class DischargeSummaryDdhParser {
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 
 	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
+		
+		String fullUrl="https://ahiresearch.in/";
 
 		Bundle dischargeSummaryBundle = new Bundle();
 
@@ -75,28 +77,28 @@ public class DischargeSummaryDdhParser {
 		List<BundleEntryComponent> listBundleEntries = dischargeSummaryBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl("Composition/" + dto.getId());
+		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getId());
 		bundleEntry1.setResource(populateDischargeSummaryCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
-		bundleEntry2.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
+		bundleEntry2.setFullUrl(fullUrl+"Patient/" + dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl("Practitioner/" + dto.getDoctor().getId());
-		bundleEntry3.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
+		bundleEntry3.setFullUrl(fullUrl+"Practitioner/" + dto.getDoctor().getId());
+		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl("Organization/" + dto.getOrganization().getId());
-		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+		bundleEntry4.setFullUrl(fullUrl+"Organization/" + dto.getOrganization().getId());
+		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl("Encounter/" + dto.getVisitId());
-		bundleEntry5.setResource(ResourcePopulator.populateEncounterResource(dto));
+		bundleEntry5.setFullUrl(fullUrl+"Encounter/" + dto.getVisitId());
+		bundleEntry5.setResource(DDHResourcePopulator.populateEncounterResource(dto));
 
 		BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
-		bundleEntry6.setFullUrl("Appointment/" + dto.getVisitId());
-		bundleEntry6.setResource(ResourcePopulator.populateAppointmentResource(dto));
+		bundleEntry6.setFullUrl(fullUrl+"Appointment/" + dto.getVisitId());
+		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -109,8 +111,8 @@ public class DischargeSummaryDdhParser {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("Condition/" + obj.getId());
-					bundleEntry.setResource(ResourcePopulator.populateConditionResource(obj));
+					bundleEntry.setFullUrl(fullUrl+"Condition/" + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -120,8 +122,8 @@ public class DischargeSummaryDdhParser {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("DiagnosticReport/" + obj.getId());
-					bundleEntry.setResource(ResourcePopulator.populateDiagonosticReportResource(obj));
+					bundleEntry.setFullUrl(fullUrl+"DiagnosticReport/" + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateDiagonosticReportResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -131,8 +133,8 @@ public class DischargeSummaryDdhParser {
 			if (dto.getObservations().size() > 0) {
 				for (ObservationDTO obj : dto.getObservations()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("Observation/" + obj.getId());
-					bundleEntry.setResource(ResourcePopulator.populateObservationResource(obj));
+					bundleEntry.setFullUrl(fullUrl+"Observation/" + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateObservationResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -142,8 +144,8 @@ public class DischargeSummaryDdhParser {
 			if (dto.getProcedures().size() > 0) {
 				for (ProcedureDTO obj : dto.getProcedures()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("Procedure/" + obj.getId());
-					bundleEntry.setResource(ResourcePopulator.populateProcedureResource(obj));
+					bundleEntry.setFullUrl(fullUrl+"Procedure/" + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -153,8 +155,8 @@ public class DischargeSummaryDdhParser {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("MedicationRequest/" + obj.getId());
-					bundleEntry.setResource(ResourcePopulator.populateMedicationRequestResource(obj));
+					bundleEntry.setFullUrl(fullUrl+"MedicationRequest/" + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateMedicationRequestResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -164,8 +166,8 @@ public class DischargeSummaryDdhParser {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
-					bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					bundleEntry.setFullUrl(fullUrl+"DocumentReference/" + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -198,12 +200,12 @@ public class DischargeSummaryDdhParser {
 		dischargeSummary = dischargeSummary.replaceAll(">[\\s]+<", "><");
 		dischargeSummary = dischargeSummary.replaceAll("<br\\s*/?>\\s*", "<br />");
 
-		//String dischargeSummaryDiv = Jsoup.clean(dischargeSummary, Safelist.basic());
-		//dischargeSummaryDiv = StringEscapeUtils.unescapeJava(dischargeSummaryDiv);
+		String dischargeSummaryDiv = Jsoup.clean(dischargeSummary, Safelist.basic());
+		dischargeSummaryDiv = StringEscapeUtils.unescapeJava(dischargeSummaryDiv);
 
 
 		logger.info("Discharge Summary Div element " + dischargeSummary);
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummary.trim() + "</div>");
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummaryDiv.trim() + "</div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
