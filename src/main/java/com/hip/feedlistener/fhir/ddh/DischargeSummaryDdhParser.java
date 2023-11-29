@@ -202,6 +202,7 @@ public class DischargeSummaryDdhParser {
 
 		String dischargeSummaryDiv = Jsoup.clean(dischargeSummary, Safelist.basic());
 		dischargeSummaryDiv = StringEscapeUtils.unescapeJava(dischargeSummaryDiv);
+		dischargeSummaryDiv = StringEscapeUtils.unescapeHtml4(dischargeSummaryDiv);
 
 
 		logger.info("Discharge Summary Div element " + dischargeSummary);
