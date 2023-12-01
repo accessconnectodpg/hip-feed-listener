@@ -203,7 +203,11 @@ public class DDHResourcePopulator {
 				.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType(dto.getStartDate()));
 		appointment.setEndElement(new InstantType(dto.getEndDate()));
+		if (Objects.nonNull(dto.getConditions())) {
+			if (dto.getConditions().size() > 0) {
 		appointment.addReasonReference(new Reference().setReference("Condition/"+dto.getConditions().get(0).getId()));
+			}
+		}
 		//appointment.addBasedOn(new Reference().setReference("ServiceRequest/ServiceRequest-01"));
 		return appointment;
 	}
@@ -293,10 +297,10 @@ public class DDHResourcePopulator {
 
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType(dto.getStartDate()))
 				.setEndElement(new DateTimeType(dto.getEndDate())));
-		encounter
+		/*encounter
 				.setHospitalization(new EncounterHospitalizationComponent().setDischargeDisposition(new CodeableConcept(
 						new Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home", "Home"))
-						.setText("Discharged to Home Care")));
+						.setText("Discharged to Home Care")));*/
 		return encounter;
 	}
 

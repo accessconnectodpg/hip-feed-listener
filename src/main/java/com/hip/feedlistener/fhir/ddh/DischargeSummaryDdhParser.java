@@ -195,17 +195,24 @@ public class DischargeSummaryDdhParser {
 		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
         
+		//For old template 198-201
+		//String dischargeSummary = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
+		//dischargeSummary = dischargeSummary.replaceAll(">[\\s]+<", "><");
+		//dischargeSummary = dischargeSummary.replaceAll("<br\\s*/?>\\s*", "<br />");
+        //For new template 203-213
+		String dischargeSummaryDiv = Jsoup.clean(dto.getDischargesummaries().get(0).getSummary(), Safelist.basic());
+		dischargeSummaryDiv = StringEscapeUtils.unescapeHtml4(dischargeSummaryDiv);
+		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("<br />|<br>", "<br/>");
+		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("&", "and");
+		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("<label>|</label>", "");
+		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("<B>", "<b>");
+		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("</B>", "</b>");
+		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("(?i)\\s*cellspecing\\s*=\\s*\"[^\"]*\"", "");
+		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("(?i)\\s*bordercolor\\s*=\\s*\"[^\"]*\"", "");
 		
-		String dischargeSummary = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
-		dischargeSummary = dischargeSummary.replaceAll(">[\\s]+<", "><");
-		dischargeSummary = dischargeSummary.replaceAll("<br\\s*/?>\\s*", "<br />");
-
-		String dischargeSummaryDiv = Jsoup.clean(dischargeSummary, Safelist.basic());
-		dischargeSummaryDiv = StringEscapeUtils.unescapeJava(dischargeSummaryDiv);
-
-
-		logger.info("Discharge Summary Div element " + dischargeSummary);
+		logger.info("Discharge Summary Div element " + dischargeSummaryDiv);
 		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummaryDiv.trim() + "</div>");
+		
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
