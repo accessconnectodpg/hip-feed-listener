@@ -2,6 +2,7 @@ package com.hip.feedlistener.fhir.hiTypeParser;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
@@ -74,7 +75,7 @@ public class PrescriptionFHIRParser {
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl("Encounter/" + dto.getVisitId());
 		bundleEntry4.setResource(ResourcePopulator.populateEncounterResource(dto));
-		
+
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
 		bundleEntry5.setFullUrl("Organization/" + dto.getOrganization().getId());
 		bundleEntry5.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
@@ -85,32 +86,36 @@ public class PrescriptionFHIRParser {
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
 
-		if (dto.getConditions().size() > 0) {
-			for (ConditionDTO obj : dto.getConditions()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("Condition/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateConditionResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getConditions())) {
+			if (dto.getConditions().size() > 0) {
+				for (ConditionDTO obj : dto.getConditions()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("Condition/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateConditionResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
 
-		if (dto.getPrescriptions().size() > 0) {
-			for (PrescriptionDTO obj : dto.getPrescriptions()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("MedicationRequest/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateMedicationRequestResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getPrescriptions())) {
+			if (dto.getPrescriptions().size() > 0) {
+				for (PrescriptionDTO obj : dto.getPrescriptions()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("MedicationRequest/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateMedicationRequestResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
 
-		if (dto.getReport().getContents().size() > 0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
 		}
 
@@ -118,8 +123,7 @@ public class PrescriptionFHIRParser {
 	}
 
 	// Populate Composition for Prescription
-	static Composition populatePrescriptionCompositionResource(final CareContextData dto)
-	{
+	static Composition populatePrescriptionCompositionResource(final CareContextData dto) {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
@@ -135,7 +139,7 @@ public class PrescriptionFHIRParser {
 		composition.setLanguage("en-IN");
 
 		// Plain text representation of the concept
-		Narrative text= composition.getText();
+		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
 		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Prescription report</div>");
 
@@ -148,14 +152,15 @@ public class PrescriptionFHIRParser {
 		composition.setStatus(CompositionStatus.FINAL);
 
 		// Kind of composition ("Prescription record ")
-		composition.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
+		composition
+				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
 
-
-		// Set subject - Who and/or what the composition/DischargeSummary record is about
+		// Set subject - Who and/or what the composition/DischargeSummary record is
+		// about
 		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 
 		// Set Context of the Composition
-		composition.setEncounter(new Reference().setReference("Encounter/"+ dto.getVisitId()));
+		composition.setEncounter(new Reference().setReference("Encounter/" + dto.getVisitId()));
 
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
@@ -172,31 +177,35 @@ public class PrescriptionFHIRParser {
 		// Set Custodian - Organization which maintains the composition
 		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
 
-		// Composition is broken into sections / DischargeSummary record contains single section to define the relevant 
-		//  medication requests
+		// Composition is broken into sections / DischargeSummary record contains single
+		// section to define the relevant
+		// medication requests
 		// Entry is a reference to data that supports this section
-		
-		//List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
+
+		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Prescription record");
 		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
-		
-		if (dto.getPrescriptions().size() > 0) {
-			for (PrescriptionDTO obj : dto.getPrescriptions()) {
-				section.addEntry(new Reference().setReference("MedicationRequest/" + obj.getId()));
-				//sectionList.add(section);
+
+		if (Objects.nonNull(dto.getPrescriptions())) {
+			if (dto.getPrescriptions().size() > 0) {
+				for (PrescriptionDTO obj : dto.getPrescriptions()) {
+					section.addEntry(new Reference().setReference("MedicationRequest/" + obj.getId()));
+					// sectionList.add(section);
+				}
 			}
 		}
-		
-		if(dto.getReport().getContents().size()>0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				section.
-		        addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
-				//sectionList.add(section);
+
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+					// sectionList.add(section);
+				}
 			}
 		}
-		
-		//composition.setSection(sectionList);
+
+		// composition.setSection(sectionList);
 		composition.addSection(section);
 
 		return composition;

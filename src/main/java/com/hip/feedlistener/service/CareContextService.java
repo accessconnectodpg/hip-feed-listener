@@ -1,5 +1,7 @@
 package com.hip.feedlistener.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -13,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.ahi.fhir.enums.Gender;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.CareContextIndex;
+import com.hip.feedlistener.rabbit.PatientDataFeedConsumer;
 
 import reactor.core.publisher.Mono;
 
@@ -27,14 +30,17 @@ public class CareContextService {
 	
 	@Autowired
 	private RestTemplate restTemplate;
-	
 
-	private WebClient client = WebClient.create("http://localhost:9002");
+	//private WebClient client = WebClient.create("http://localhost:9002");
+	
+	private static final Logger logger = LoggerFactory.getLogger(CareContextService.class);
+
 	
 	public void indexCareContext(CareContextData data) {
 
-		CareContextIndex entity = CareContextIndex.builder().hipId(HIP_ID).abhaId(data.getPatient().getPatientId())
-				.abhaNumber(data.getPatient().getAbhaNumber())
+		CareContextIndex entity = CareContextIndex.builder().hipId(HIP_ID)
+				.abhaId(data.getPatient().getHealthId())
+				.abhaNumber(data.getPatient().getHealthId())
 				.patientReferenceNumber(data.getPatient().getPatientReferenceNumber())
 				.careContextReferenceNumber(data.getVisitId()).careContextDisplay(data.getTitle())
 				.patientFirstName(data.getPatient().getGivenName()).patientMiddleName(data.getPatient().getMiddleName())
@@ -59,8 +65,7 @@ public class CareContextService {
 
 			this.restTemplate.postForEntity(url, entity,String.class);
 
-			System.out.println("====Web hook called====");
-			//System.out.println(response.getBody());
+			logger.info("====Web hook called====");
 		} catch (Exception e) {
 			// TODO: handle exception
 			e.printStackTrace();

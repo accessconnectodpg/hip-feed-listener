@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
+import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
+import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DiagnosticReportFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DischargeSummaryFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
@@ -21,14 +23,6 @@ import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.ImmunizationRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.OPConsultNoteFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.PrescriptionFHIRParser;
-import com.hip.feedlistener.fhir.parser.DiagnosticReportParser;
-import com.hip.feedlistener.fhir.parser.DischargeSummaryParser;
-import com.hip.feedlistener.fhir.parser.DocumentReferenceParser;
-import com.hip.feedlistener.fhir.parser.HealthDocumentRecordParser;
-import com.hip.feedlistener.fhir.parser.ImmunizationRecordParser;
-import com.hip.feedlistener.fhir.parser.OPConsultNoteParser;
-import com.hip.feedlistener.fhir.parser.PrescriptionParser;
-import com.hip.feedlistener.fhir.parser.WellnessRecordParser;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -70,7 +64,8 @@ public class PatientDataFeedConsumer {
 				break;
 			case DISCHARGE_SUMMARY:
 				//bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
-				bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
+				//bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
+				bundle= DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
 				break;
 			case OP_CONSULTATION:
 				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
@@ -78,7 +73,8 @@ public class PatientDataFeedConsumer {
 				break;
 			case PRESCRIPTION:
 				//bundle= PrescriptionParser.populatePrescriptionBundle(request);
-				bundle= PrescriptionFHIRParser.populatePrescriptionBundle(request);
+				//bundle= PrescriptionFHIRParser.populatePrescriptionBundle(request);
+				bundle= PrescriptionDdhParser.populatePrescriptionBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
 				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
@@ -93,7 +89,7 @@ public class PatientDataFeedConsumer {
 				bundle = ImmunizationRecordFHIRParser.populateImmunizationRecordBundle(request);
 				break;
 			case WELLNESS_RECORD:
-				bundle= WellnessRecordParser.populateWellnessRecordBundle(request);
+				//bundle= WellnessRecordParser.populateWellnessRecordBundle(request);
 				break;
 					
 			default:
@@ -110,7 +106,8 @@ public class PatientDataFeedConsumer {
 					.contextId(request.getId())
 					.hiType(request.getHiType())
 					.visitId(request.getVisitId())
-					.patientId(request.getPatient().getPatientId())
+					//.patientId(request.getPatient().getPatientId())
+					.patientId(request.getPatient().getAbhaNumber())
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
@@ -118,7 +115,7 @@ public class PatientDataFeedConsumer {
 		}
 		
 		// Data indexing on HIP wrapper module
-		System.out.println("================Data indexing on HIP wrapper module=================");
+		logger.info("================Data indexing on HIP wrapper module=================");
 		careContextService.indexCareContext(request);
 		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
 		

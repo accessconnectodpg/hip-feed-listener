@@ -3,6 +3,7 @@ package com.hip.feedlistener.fhir.hiTypeParser;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -35,7 +36,7 @@ import com.hip.feedlistener.fhir.hiTypeParser.ResourcePopulator;
 public class OPConsultNoteFHIRParser {
 
 	public static Bundle populateOPConsultNoteBundle(CareContextData dto) {
-		
+
 		dto.getOrganization().setId("AHI101");
 		dto.getReport().setId("Report123");
 
@@ -100,52 +101,58 @@ public class OPConsultNoteFHIRParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 
-		if (dto.getConditions().size() > 0) {
-			for (ConditionDTO obj : dto.getConditions()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("Condition/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateConditionResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getConditions())) {
+			if (dto.getConditions().size() > 0) {
+				for (ConditionDTO obj : dto.getConditions()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("Condition/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateConditionResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
 
-		if (dto.getProcedures().size() > 0) {
-			for (ProcedureDTO obj : dto.getProcedures()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("Procedure/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateProcedureResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getProcedures())) {
+			if (dto.getProcedures().size() > 0) {
+				for (ProcedureDTO obj : dto.getProcedures()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("Procedure/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateProcedureResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
 		}
 
-		if (dto.getPrescriptions().size() > 0) {
-			for (PrescriptionDTO obj : dto.getPrescriptions()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("MedicationRequest/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateMedicationRequestResource(obj));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getPrescriptions())) {
+			if (dto.getPrescriptions().size() > 0) {
+				for (PrescriptionDTO obj : dto.getPrescriptions()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("MedicationRequest/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateMedicationRequestResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
-
-		}
-		
-		if (dto.getAllergies().size() > 0) {
-			for (AllergyIntoleranceDTO obj : dto.getAllergies()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("Allergies/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateAllergyIntoleranceResource(obj));
-				listBundleEntries.add(bundleEntry);
-			}
-
 		}
 
-		if (dto.getReport().getContents().size() > 0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				BundleEntryComponent bundleEntry = new BundleEntryComponent();
-				bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
-				bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
-				listBundleEntries.add(bundleEntry);
+		if (Objects.nonNull(dto.getAllergies())) {
+			if (dto.getAllergies().size() > 0) {
+				for (AllergyIntoleranceDTO obj : dto.getAllergies()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("Allergies/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateAllergyIntoleranceResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
+			}
+		}
+
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl("DocumentReference/" + obj.getId());
+					bundleEntry.setResource(ResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					listBundleEntries.add(bundleEntry);
+				}
 			}
 		}
 
@@ -153,8 +160,7 @@ public class OPConsultNoteFHIRParser {
 	}
 
 	// Populate Composition for OPConsultNote
-	static Composition populateOPConsultNoteCompositionResource(final CareContextData dto)
-	{
+	static Composition populateOPConsultNoteCompositionResource(final CareContextData dto) {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
@@ -170,9 +176,14 @@ public class OPConsultNoteFHIRParser {
 		composition.setLanguage("en-IN");
 
 		// Plain text representation of the concept
-		Narrative text= composition.getText();
+		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This is a Discharge Summary record for Patient ABC. Generated Summary: id: 1; Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in}); active; ABC ; ph: +919818512600(HOME); gender: male; birthDate: 1981-01-12</p></div>");
+		// text.setDivAsString("<div
+		// xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4><p>This
+		// is a Discharge Summary record for Patient ABC. Generated Summary: id: 1;
+		// Medical Record Number = 1234 (System : {https://healthid.ndhm.gov.in});
+		// active; ABC ; ph: +919818512600(HOME); gender: male; birthDate:
+		// 1981-01-12</p></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
@@ -183,16 +194,16 @@ public class OPConsultNoteFHIRParser {
 		composition.setStatus(CompositionStatus.FINAL);
 
 		// Kind of composition ("Clinical consultation report")
-				CodeableConcept type = composition.getType();
-				type.addCoding(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"));
-				type.setText("Clinical Consultation report");
+		CodeableConcept type = composition.getType();
+		type.addCoding(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"));
+		type.setText("Clinical Consultation report");
 
-
-		// Set subject - Who and/or what the composition/DischargeSummary record is about
+		// Set subject - Who and/or what the composition/DischargeSummary record is
+		// about
 		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 
 		// Set Context of the Composition
-		composition.setEncounter(new Reference().setReference("Encounter/"+ dto.getVisitId()));
+		composition.setEncounter(new Reference().setReference("Encounter/" + dto.getVisitId()));
 
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
@@ -201,7 +212,7 @@ public class OPConsultNoteFHIRParser {
 		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
-				composition.setTitle("Consultation Report");
+		composition.setTitle("Consultation Report");
 
 		// Set confidentiality as defined by affinity domain
 		composition.setConfidentiality(DocumentConfidentiality.N);
@@ -209,62 +220,74 @@ public class OPConsultNoteFHIRParser {
 		// Set Custodian - Organization which maintains the composition
 		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
 
-		// Composition is broken into sections / DischargeSummary record contains single section to define the relevant 
-		//  medication requests
+		// Composition is broken into sections / DischargeSummary record contains single
+		// section to define the relevant
+		// medication requests
 		// Entry is a reference to data that supports this section
-		
+
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
-		
-		if (dto.getConditions().size() > 0) {
-			for (ConditionDTO obj : dto.getConditions()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Diagnosis");
-				section.setCode(new CodeableConcept(new Coding())).
-				addEntry(new Reference().setReference("Condition/" + obj.getId()));
-				sectionList.add(section);
+
+		if (Objects.nonNull(dto.getConditions())) {
+			if (dto.getConditions().size() > 0) {
+				for (ConditionDTO obj : dto.getConditions()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Diagnosis");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference("Condition/" + obj.getId()));
+					sectionList.add(section);
+				}
 			}
 		}
-		
-		if (dto.getPrescriptions().size() > 0) {
-			for (PrescriptionDTO obj : dto.getPrescriptions()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Medications");
-				section.setCode(new CodeableConcept(new Coding())).
-				addEntry(new Reference().setReference("MedicationRequest/" + obj.getId()));
-				sectionList.add(section);
+
+		if (Objects.nonNull(dto.getPrescriptions())) {
+			if (dto.getPrescriptions().size() > 0) {
+				for (PrescriptionDTO obj : dto.getPrescriptions()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Medications");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference("MedicationRequest/" + obj.getId()));
+					sectionList.add(section);
+				}
 			}
 		}
-		
-		if (dto.getProcedures().size() > 0) {
-			for (ProcedureDTO obj : dto.getProcedures()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Procedures");
-				section.setCode(new CodeableConcept(new Coding())).
-				addEntry(new Reference().setReference("Procedure/" + obj.getId()));
-				sectionList.add(section);
+
+		if (Objects.nonNull(dto.getProcedures())) {
+			if (dto.getProcedures().size() > 0) {
+				for (ProcedureDTO obj : dto.getProcedures()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Procedures");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference("Procedure/" + obj.getId()));
+					sectionList.add(section);
+				}
 			}
 		}
-		
-		if (dto.getAllergies().size() > 0) {
-			for (AllergyIntoleranceDTO obj : dto.getAllergies()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Allergies");
-				section.setCode(new CodeableConcept(new Coding())).
-				addEntry(new Reference().setReference("AllergyIntolerance/" + obj.getId()));
-				sectionList.add(section);
+
+		if (Objects.nonNull(dto.getAllergies())) {
+			if (dto.getAllergies().size() > 0) {
+				for (AllergyIntoleranceDTO obj : dto.getAllergies()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Allergies");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference("AllergyIntolerance/" + obj.getId()));
+					sectionList.add(section);
+				}
 			}
 		}
-		
-		if(dto.getReport().getContents().size()>0) {
-			for (ReportContent obj : dto.getReport().getContents()) {
-				SectionComponent section = new SectionComponent();
-				section.setTitle("Document Reference");
-				section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report"))).
-		        addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
-				sectionList.add(section);
+
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Document Reference");
+					section.setCode(new CodeableConcept(
+							new Coding("http://snomed.info/sct", "371530004", "Clinical consultation report")))
+							.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+					sectionList.add(section);
+				}
 			}
 		}
-		
+
 		composition.setSection(sectionList);
 
 		return composition;

@@ -257,7 +257,7 @@ public class ResourcePopulator {
 				.setSubject(new Reference().setReference("Patient/" + patientData.getPatientReferenceNumber()));
 
 		documentReference
-				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", dto.getId(), "Laboratory report"))
+				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "4241000179101", "Laboratory report"))
 						.setText(dto.getTitle()));
 		documentReference.getContent()
 				.add(new DocumentReferenceContentComponent(new Attachment().setContentType(dto.getContentType())
@@ -498,7 +498,8 @@ public class ResourcePopulator {
 	public static Organization populateOrganizationResource(OrganizationData org) {
 		Organization organization = new Organization();
 		// organization.setId("Organization-01");
-		organization.setId(org.getId());
+		//organization.setId(org.getId());
+		organization.setId(org.getName());
 		// organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
 		organization.getIdentifier()
 				.add(new Identifier()
