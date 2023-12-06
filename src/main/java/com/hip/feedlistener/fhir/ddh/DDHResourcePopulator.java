@@ -234,7 +234,7 @@ public class DDHResourcePopulator {
 
 		diagnosticReport.getPerformer().add(new Reference().setReference("Organization/" + dto.getPerformerId()));
 
-		diagnosticReport.setConclusion(dto.getConclusion());
+		//diagnosticReport.setConclusion(dto.getConclusion());
 
 		diagnosticReport.setEffective(new DateTimeType(dto.getEffectiveDate()));
 
@@ -244,12 +244,12 @@ public class DDHResourcePopulator {
 			diagnosticReport.addResult(new Reference().setReference("Observation/" + observation));
 		}
 
-		if (dto.getMediaList().size() > 0) {
+		/*if (dto.getMediaList().size() > 0) {
 			for (MediaDTO media : dto.getMediaList()) {
 				diagnosticReport.getMedia().add(
 						new DiagnosticReportMediaComponent(new Reference().setReference("Media/" + media.getId())));
 			}
-		}
+		}*/
 
 		return diagnosticReport;
 	}
@@ -491,7 +491,7 @@ public class DDHResourcePopulator {
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
 				.setText(dto.getCode().getText()));
 
-		observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
+		/*observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
 				.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
 				.setSystem(dto.getValue().getCode().getUrl()));
 
@@ -500,7 +500,7 @@ public class DDHResourcePopulator {
 						.setHigh(new Quantity().setValueElement(new DecimalType(dto.getReferenceRange().getValue()))
 								.setCode(dto.getReferenceRange().getCode().getCode())
 								.setUnit(dto.getReferenceRange().getCode().getUnit())
-								.setSystem(dto.getReferenceRange().getCode().getUrl())));
+								.setSystem(dto.getReferenceRange().getCode().getUrl())));*/
 
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
 

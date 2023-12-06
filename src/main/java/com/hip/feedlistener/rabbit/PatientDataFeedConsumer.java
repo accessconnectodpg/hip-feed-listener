@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
+import com.hip.feedlistener.fhir.ddh.DiagnosticReportDdhParser;
 import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
 import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DiagnosticReportFHIRParser;
@@ -60,7 +61,8 @@ public class PatientDataFeedConsumer {
 		switch (request.getHiType()) {
 			case DIAGNOSTIC_REPORT:
 				//bundle = DiagnosticReportParser.populateDiagnosticReportLabBundle(request);
-				bundle = DiagnosticReportFHIRParser.populateDiagnosticReportBundle(request);
+				//bundle = DiagnosticReportFHIRParser.populateDiagnosticReportBundle(request);
+				bundle = DiagnosticReportDdhParser.populateDiagnosticReportBundle(request);
 				break;
 			case DISCHARGE_SUMMARY:
 				//bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
