@@ -211,7 +211,7 @@ public class DischargeSummaryDdhParser {
 		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("(?i)\\s*bordercolor\\s*=\\s*\"[^\"]*\"", "");
 		
          logger.info("Discharge Summary Div element " + dischargeSummaryDiv);
-		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummaryDiv.trim() + "</div>");
+		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummaryDiv.trim() + "</div>");
 		
 
 		// Set version-independent identifier for the Composition

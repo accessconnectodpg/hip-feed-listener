@@ -426,6 +426,16 @@ public class DDHResourcePopulator {
 		String periodUnit=null;
 		if(dto.getDosage().getPeriodUnit().toLowerCase().equals("day")) {
 			periodUnit="d";
+		}else if(dto.getDosage().getPeriodUnit().toLowerCase().equals("month")) {
+			periodUnit="mo";
+		}else if(dto.getDosage().getPeriodUnit().toLowerCase().equals("week")) {
+			periodUnit="wk";
+		}else if(dto.getDosage().getPeriodUnit().toLowerCase().equals("hour")) {
+			periodUnit="h";
+		}else if(dto.getDosage().getPeriodUnit().toLowerCase().equals("year")) {
+			periodUnit="a";
+		}else if(dto.getDosage().getPeriodUnit().toLowerCase().equals("to continue")) {
+			periodUnit="a";
 		}
 
 		medicationRequest.addDosageInstruction(new Dosage().setText(dto.getDosageInstruction())
