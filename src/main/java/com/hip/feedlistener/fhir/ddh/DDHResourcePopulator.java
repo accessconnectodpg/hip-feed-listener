@@ -227,7 +227,9 @@ public class DDHResourcePopulator {
 
 		diagnosticReport.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay())));
-
+		//
+		diagnosticReport.setConclusion("Elevated cholesterol/high density lipoprotein ratio");
+        //
 		diagnosticReport.getResultsInterpreter()
 				.add(new Reference().setReference("Practitioner/" + dto.getResultInterpreter().getId())
 						.setDisplay(dto.getResultInterpreter().getFullName()));
@@ -497,10 +499,19 @@ public class DDHResourcePopulator {
 
 		observation.setStatus(ObservationStatus.fromCode(dto.getStatus()));
 
-		observation.setCode(new CodeableConcept(
+		/*observation.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
-				.setText(dto.getCode().getText()));
-
+				.setText(dto.getCode().getText()));*/
+		//
+		observation.setCode(new CodeableConcept(
+				new Coding("http://loinc.org", "35200-5", "Cholesterol [Moles/​volume] in Serum or Plasma"))
+						.setText("Cholesterol"));
+		observation.setValue(new Quantity().setValueElement(new DecimalType("6.3")).setCode("258813002")
+				.setUnit("mmol/L").setSystem("http://snomed.info/sct"));
+		observation.getReferenceRange().add(
+				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("4.5"))
+						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
+        //
 		/*observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
 				.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
 				.setSystem(dto.getValue().getCode().getUrl()));
