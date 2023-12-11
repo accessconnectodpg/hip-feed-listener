@@ -169,9 +169,13 @@ public class DDHResourcePopulator {
 		condition.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition");
 		
 		condition.getText().setStatus(NarrativeStatus.GENERATED)
-		.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+ dto.getSummary().trim()+"</div>");
+		                   .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
+	//	.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+ dto.getSummary().trim()+"</div>");
 
 		condition.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
+		
+		condition.getCode().addCoding(new Coding("http://snomed.info/sct", "21522001", "Abdominal pain"))
+		.setText("Abdominal pain");
 
 		/*condition.getCode()
 				.addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
@@ -224,9 +228,12 @@ public class DDHResourcePopulator {
 			diagnosticReport.setStatus(DiagnosticReportStatus.fromCode(dto.getStatus().toLowerCase()));
 
 		diagnosticReport.setSubject(new Reference("Patient/" + dto.getSubjectId()));
+		
+		diagnosticReport.setCode(
+				new CodeableConcept(new Coding("http://loinc.org", "24331-1", "Lipid 1996 panel - Serum or Plasma")));
 
-		diagnosticReport.setCode(new CodeableConcept(
-				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay())));
+		/*diagnosticReport.setCode(new CodeableConcept(
+				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay())));*/
 		//
 		diagnosticReport.setConclusion("Elevated cholesterol/high density lipoprotein ratio");
         //
@@ -242,16 +249,9 @@ public class DDHResourcePopulator {
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
 
-		for (String observation : dto.getResults()) {
-			diagnosticReport.addResult(new Reference().setReference("Observation/" + observation));
-		}
-
-		/*if (dto.getMediaList().size() > 0) {
-			for (MediaDTO media : dto.getMediaList()) {
-				diagnosticReport.getMedia().add(
-						new DiagnosticReportMediaComponent(new Reference().setReference("Media/" + media.getId())));
-			}
-		}*/
+		//for (String observation : dto.getResults()) {
+		diagnosticReport.addResult(new Reference().setReference("Observation/" + dto.getResult()));
+		//}
 
 		return diagnosticReport;
 	}
@@ -406,9 +406,11 @@ public class DDHResourcePopulator {
 		medicationRequest.setStatus(MedicationRequestStatus.fromCode(dto.getStatus()));
 		medicationRequest.setIntent(MedicationRequestIntent.fromCode(dto.getIntent()));
 
-		medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
-				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));
-		logger.info("MedicationRequest.medicationvalue: "+medicationRequest.getMedication());
+		/*medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
+				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));*/
+		
+		medicationRequest.setMedication(new CodeableConcept(new Coding("http://snomed.info/sct", "324252006",
+				"Azithromycin (as azithromycin dihydrate) 250 mg oral capsule")));
 
 		medicationRequest
 				.setSubject(new Reference().setReference("Patient/" + dto.getSubject().getPatientId())
@@ -418,6 +420,9 @@ public class DDHResourcePopulator {
 
 		medicationRequest.setRequester(new Reference().setReference("Practitioner/" + dto.getRequester().getId())
 				.setDisplay(dto.getRequester().getFullName()));
+		
+		medicationRequest.getReasonCode().add(new CodeableConcept(
+				new Coding("http://snomed.info/sct", "11840006", "Traveller's Diarrhea (disorder)")));
 
 		/*medicationRequest.getReasonCode().add(new CodeableConcept(
 				new Coding(dto.getReason().getSystem(), dto.getReason().getCode(), dto.getReason().getDisplay())));*/
@@ -439,12 +444,14 @@ public class DDHResourcePopulator {
 		}else if(dto.getDosage().getPeriodUnit().toLowerCase().equals("to continue")) {
 			periodUnit="a";
 		}
+		
+		logger.info("=====Period Unit value: " + periodUnit);
 
-		medicationRequest.addDosageInstruction(new Dosage().setText(dto.getDosageInstruction())
+		/*medicationRequest.addDosageInstruction(new Dosage().setText(dto.getDosageInstruction())
 				/*.addAdditionalInstruction(
 						new CodeableConcept(new Coding("https://ahiresearch.in",
 								dto.getDosage().getAdditionalInstruction().getCode(),
-								dto.getDosage().getAdditionalInstruction().getDisplay())))*/
+								dto.getDosage().getAdditionalInstruction().getDisplay())))
 				.setTiming(new Timing().setRepeat(new TimingRepeatComponent()
 						.setFrequency(dto.getDosage().getFrequency()).setPeriod(dto.getDosage().getPeriod())
 						.setPeriodUnit(UnitsOfTime.fromCode(periodUnit))))
@@ -452,7 +459,16 @@ public class DDHResourcePopulator {
 						dto.getDosage().getRoute().getCode(),
 						dto.getDosage().getRoute().getDisplay())))
 				/*.setMethod(new CodeableConcept(new Coding("https://ahiresearch.in",
-						dto.getDosage().getMethod().getCode(), dto.getDosage().getMethod().getDisplay())))*/);
+						dto.getDosage().getMethod().getCode(), dto.getDosage().getMethod().getDisplay()))));*/
+		
+		
+		medicationRequest.addDosageInstruction(new Dosage().setText("One tablet at once")
+				.addAdditionalInstruction(
+						new CodeableConcept(new Coding("http://snomed.info/sct", "311504000", "With or after food")))
+				.setTiming(new Timing().setRepeat(
+						new TimingRepeatComponent().setFrequency(1).setPeriod(1).setPeriodUnit(UnitsOfTime.D)))
+				.setRoute(new CodeableConcept(new Coding("http://snomed.info/sct", "26643006", "Oral Route")))
+				.setMethod(new CodeableConcept(new Coding("http://snomed.info/sct", "421521009", "Swallow"))));
 
 		return medicationRequest;
 	}
@@ -506,8 +522,10 @@ public class DDHResourcePopulator {
 		observation.setCode(new CodeableConcept(
 				new Coding("http://loinc.org", "35200-5", "Cholesterol [Moles/​volume] in Serum or Plasma"))
 						.setText("Cholesterol"));
+		
 		observation.setValue(new Quantity().setValueElement(new DecimalType("6.3")).setCode("258813002")
 				.setUnit("mmol/L").setSystem("http://snomed.info/sct"));
+		
 		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("4.5"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));

@@ -231,9 +231,9 @@ public class ResourcePopulator {
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
 
-		for (String observation : dto.getResults()) {
-			diagnosticReport.addResult(new Reference().setReference("Observation/" + observation));
-		}
+		//for (String observation : dto.getResults()) {
+			diagnosticReport.addResult(new Reference().setReference("Observation/" + dto.getResult()));
+		//}
 
 		if (dto.getMediaList().size() > 0) {
 			for (MediaDTO media : dto.getMediaList()) {

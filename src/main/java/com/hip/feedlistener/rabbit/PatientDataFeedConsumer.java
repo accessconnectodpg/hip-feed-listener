@@ -69,14 +69,14 @@ public class PatientDataFeedConsumer {
 				//bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
 				bundle= DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
 				break;
-			case OP_CONSULTATION:
-				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
-				bundle = OPConsultNoteFHIRParser.populateOPConsultNoteBundle(request);
-				break;
 			case PRESCRIPTION:
 				//bundle= PrescriptionParser.populatePrescriptionBundle(request);
 				//bundle= PrescriptionFHIRParser.populatePrescriptionBundle(request);
 				bundle= PrescriptionDdhParser.populatePrescriptionBundle(request);
+				break;
+			case OP_CONSULTATION:
+				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
+				bundle = OPConsultNoteFHIRParser.populateOPConsultNoteBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
 				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
