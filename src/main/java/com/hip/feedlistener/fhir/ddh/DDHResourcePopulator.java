@@ -249,9 +249,9 @@ public class DDHResourcePopulator {
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
 
-		//for (String observation : dto.getResults()) {
-		diagnosticReport.addResult(new Reference().setReference("Observation/" + dto.getResult()));
-		//}
+        for (String observation : dto.getResults()) {
+		diagnosticReport.addResult(new Reference().setReference("Observation/" + observation));
+		}
 
 		return diagnosticReport;
 	}
@@ -406,11 +406,11 @@ public class DDHResourcePopulator {
 		medicationRequest.setStatus(MedicationRequestStatus.fromCode(dto.getStatus()));
 		medicationRequest.setIntent(MedicationRequestIntent.fromCode(dto.getIntent()));
 
-		/*medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
-				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));*/
+		medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
+				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));
 		
-		medicationRequest.setMedication(new CodeableConcept(new Coding("http://snomed.info/sct", "324252006",
-				"Azithromycin (as azithromycin dihydrate) 250 mg oral capsule")));
+		/*medicationRequest.setMedication(new CodeableConcept(new Coding("http://snomed.info/sct", "324252006",
+				"Azithromycin (as azithromycin dihydrate) 250 mg oral capsule")));*/
 
 		medicationRequest
 				.setSubject(new Reference().setReference("Patient/" + dto.getSubject().getPatientId())
@@ -446,29 +446,30 @@ public class DDHResourcePopulator {
 		}
 		
 		logger.info("=====Period Unit value: " + periodUnit);
-
-		/*medicationRequest.addDosageInstruction(new Dosage().setText(dto.getDosageInstruction())
+        logger.info("Dosage Text = "+dto.getDosage().getText());
+		medicationRequest.addDosageInstruction(new Dosage().setText(dto.getDosage().getText())
 				/*.addAdditionalInstruction(
 						new CodeableConcept(new Coding("https://ahiresearch.in",
 								dto.getDosage().getAdditionalInstruction().getCode(),
-								dto.getDosage().getAdditionalInstruction().getDisplay())))
+								dto.getDosage().getAdditionalInstruction().getDisplay())))*/
 				.setTiming(new Timing().setRepeat(new TimingRepeatComponent()
 						.setFrequency(dto.getDosage().getFrequency()).setPeriod(dto.getDosage().getPeriod())
 						.setPeriodUnit(UnitsOfTime.fromCode(periodUnit))))
 				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
 						dto.getDosage().getRoute().getCode(),
-						dto.getDosage().getRoute().getDisplay())))
+						dto.getDosage().getRoute().getDisplay()+" Route")))
+				
 				/*.setMethod(new CodeableConcept(new Coding("https://ahiresearch.in",
-						dto.getDosage().getMethod().getCode(), dto.getDosage().getMethod().getDisplay()))));*/
+						dto.getDosage().getMethod().getCode(), dto.getDosage().getMethod().getDisplay())))*/);
 		
 		
-		medicationRequest.addDosageInstruction(new Dosage().setText("One tablet at once")
+		/*medicationRequest.addDosageInstruction(new Dosage().setText("One tablet at once")
 				.addAdditionalInstruction(
 						new CodeableConcept(new Coding("http://snomed.info/sct", "311504000", "With or after food")))
 				.setTiming(new Timing().setRepeat(
 						new TimingRepeatComponent().setFrequency(1).setPeriod(1).setPeriodUnit(UnitsOfTime.D)))
 				.setRoute(new CodeableConcept(new Coding("http://snomed.info/sct", "26643006", "Oral Route")))
-				.setMethod(new CodeableConcept(new Coding("http://snomed.info/sct", "421521009", "Swallow"))));
+				.setMethod(new CodeableConcept(new Coding("http://snomed.info/sct", "421521009", "Swallow"))));*/
 
 		return medicationRequest;
 	}
@@ -515,11 +516,11 @@ public class DDHResourcePopulator {
 
 		observation.setStatus(ObservationStatus.fromCode(dto.getStatus()));
 
-		/*observation.setCode(new CodeableConcept(
-				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
-				.setText(dto.getCode().getText()));*/
-		//
 		observation.setCode(new CodeableConcept(
+				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
+				.setText(dto.getCode().getText()));
+		//
+		/*observation.setCode(new CodeableConcept(
 				new Coding("http://loinc.org", "35200-5", "Cholesterol [Moles/​volume] in Serum or Plasma"))
 						.setText("Cholesterol"));
 		
@@ -528,18 +529,35 @@ public class DDHResourcePopulator {
 		
 		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("4.5"))
-						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
-        //
-		/*observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
+						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));*/
+        //only enter if value is not null 
+		if(dto.getValue() != null) {
+		observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
 				.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
 				.setSystem(dto.getValue().getCode().getUrl()));
-
+		}
+        //Only enter if reference range is not null
+		if(dto.getReferenceRange()!=null) {
+		//For high value range	
+		if(dto.getReferenceRange().getHigh()!=null) {
 		observation.getReferenceRange()
 				.add(new ObservationReferenceRangeComponent()
-						.setHigh(new Quantity().setValueElement(new DecimalType(dto.getReferenceRange().getValue()))
-								.setCode(dto.getReferenceRange().getCode().getCode())
-								.setUnit(dto.getReferenceRange().getCode().getUnit())
-								.setSystem(dto.getReferenceRange().getCode().getUrl())));*/
+						.setHigh(new Quantity().setValueElement(new DecimalType(dto.getReferenceRange().getHigh().getValue()))
+								.setCode(dto.getReferenceRange().getHigh().getCode().getCode())
+								.setUnit(dto.getReferenceRange().getHigh().getCode().getUnit())
+								.setSystem(dto.getReferenceRange().getHigh().getCode().getUrl())));
+		
+		}
+		//For low value range
+		if(dto.getReferenceRange().getLow()!=null) {
+			observation.getReferenceRange()
+			.add(new ObservationReferenceRangeComponent()
+					.setLow(new Quantity().setValueElement(new DecimalType(dto.getReferenceRange().getLow().getValue()))
+							.setCode(dto.getReferenceRange().getLow().getCode().getCode())
+							.setUnit(dto.getReferenceRange().getLow().getCode().getUnit())
+							.setSystem(dto.getReferenceRange().getLow().getCode().getUrl())));
+		}
+        }
 
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
 
