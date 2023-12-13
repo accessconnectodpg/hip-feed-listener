@@ -235,15 +235,16 @@ public class DDHResourcePopulator {
 		/*diagnosticReport.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay())));*/
 		//
-		diagnosticReport.setConclusion("Elevated cholesterol/high density lipoprotein ratio");
+		//diagnosticReport.setConclusion("Elevated cholesterol/high density lipoprotein ratio");
         //
 		diagnosticReport.getResultsInterpreter()
 				.add(new Reference().setReference("Practitioner/" + dto.getResultInterpreter().getId())
 						.setDisplay(dto.getResultInterpreter().getFullName()));
 
 		diagnosticReport.getPerformer().add(new Reference().setReference("Organization/" + dto.getPerformerId()));
-
-		//diagnosticReport.setConclusion(dto.getConclusion());
+		if(Objects.nonNull(dto.getConclusion())) {
+		diagnosticReport.setConclusion(dto.getConclusion());
+		}
 
 		diagnosticReport.setEffective(new DateTimeType(dto.getEffectiveDate()));
 
