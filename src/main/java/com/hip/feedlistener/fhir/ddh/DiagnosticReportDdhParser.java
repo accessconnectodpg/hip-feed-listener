@@ -1,41 +1,36 @@
 package com.hip.feedlistener.fhir.ddh;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
+import org.hl7.fhir.r4.model.Bundle.BundleType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Composition;
+import org.hl7.fhir.r4.model.Composition.CompositionStatus;
+import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
+import org.hl7.fhir.r4.model.Composition.SectionComponent;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.Meta;
-import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Reference;
-import org.hl7.fhir.r4.model.Resource;
-import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
-import org.hl7.fhir.r4.model.Bundle.BundleType;
-import org.hl7.fhir.r4.model.Composition.CompositionStatus;
-import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
-import org.hl7.fhir.r4.model.Composition.SectionComponent;
-import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 
 import com.ahi.fhir.model.integrator.CareContextData;
-import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
+import com.ahi.fhir.model.integrator.MediaDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
-import com.ahi.fhir.model.integrator.PrescriptionDTO;
-import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
 public class DiagnosticReportDdhParser {
 
 	public static Bundle populateDiagnosticReportBundle(CareContextData dto) {
-		
-		String fullUrl="https://ahiresearch.in/";
+
+		// dummy URL
+		String fullUrl = "https://ahiresearch.in/";
 
 		Bundle diagnosticReportBundle = new Bundle();
 
@@ -68,19 +63,19 @@ public class DiagnosticReportDdhParser {
 		List<BundleEntryComponent> listBundleEntries = diagnosticReportBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getId());
+		bundleEntry1.setFullUrl(fullUrl + "Composition/" + dto.getId());
 		bundleEntry1.setResource(populateDiagnosticReportCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl(fullUrl+"Patient/" + dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setFullUrl(fullUrl + "Patient/" + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl(fullUrl+"Practitioner/" + dto.getDoctor().getId());
+		bundleEntry3.setFullUrl(fullUrl + "Practitioner/" + dto.getDoctor().getId());
 		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl(fullUrl+"Organization/" + dto.getOrganization().getId());
+		bundleEntry4.setFullUrl(fullUrl + "Organization/" + dto.getOrganization().getId());
 		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		listBundleEntries.add(bundleEntry1);
@@ -92,7 +87,7 @@ public class DiagnosticReportDdhParser {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"DiagnosticReport/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + "DiagnosticReport/" + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateDiagonosticReportResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -103,18 +98,32 @@ public class DiagnosticReportDdhParser {
 			if (dto.getObservations().size() > 0) {
 				for (ObservationDTO obj : dto.getObservations()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"Observation/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + "Observation/" + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateObservationResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
 		}
+		
+		if (Objects.nonNull(dto.getMedia())) {
+			if (dto.getMedia().size() > 0) {
+				for (MediaDTO obj : dto.getMedia()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					//bundleEntry.setFullUrl(fullUrl + "Media/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + "Media/Media-01");
+					bundleEntry.setResource(DDHResourcePopulator.populateMediaResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
+			}
+		}
+		
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"DocumentReference/" + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					bundleEntry.setFullUrl(fullUrl + "DocumentReference/" + obj.getId());
+					bundleEntry
+							.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -177,10 +186,10 @@ public class DiagnosticReportDdhParser {
 		// medication requests
 		// Entry is a reference to data that supports this section
 
-		//List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
+		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
 		SectionComponent section = new SectionComponent();
-		section.setTitle("");
+		section.setTitle("ABC");
 		section.setCode(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
 
@@ -189,8 +198,6 @@ public class DiagnosticReportDdhParser {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					section.addEntry(new Reference().setReference("DiagnosticReport/" + obj.getId())
 							.setType("DiagnosticReport"));
-					//sectionList.add(section);
-
 				}
 			}
 		}
@@ -200,12 +207,9 @@ public class DiagnosticReportDdhParser {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId())
 							.setType("DocumentReference"));
-					//sectionList.add(section);
 				}
 			}
 		}
-
-		//composition.setSection(sectionList);
 		composition.addSection(section);
 
 		return composition;
