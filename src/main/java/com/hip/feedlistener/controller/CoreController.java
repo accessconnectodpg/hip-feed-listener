@@ -35,7 +35,7 @@ public class CoreController {
 	@PostMapping("/${HIP_ID}/read/data")
 	public String readData(@RequestBody HipDataReader data) {
 
-		System.out.println(data);
+		logger.info("Line 38 in Listener Core Controller"+data.toString());
 
 		this.fhirService.pushDataToHip(data);
 		return "success";

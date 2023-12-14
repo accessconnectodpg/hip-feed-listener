@@ -77,11 +77,18 @@ public class DiagnosticReportDdhParser {
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl(fullUrl + "Organization/" + dto.getOrganization().getId());
 		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+		
+		/*BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+		//bundleEntry.setFullUrl(fullUrl + "Media/" + obj.getId());
+		bundleEntry5.setFullUrl(fullUrl + "Media/Media-01");
+		bundleEntry5.setResource(DDHResourcePopulator.populateMediaResource());*/
+		
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
+		//listBundleEntries.add(bundleEntry5);
 
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
@@ -111,7 +118,7 @@ public class DiagnosticReportDdhParser {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					//bundleEntry.setFullUrl(fullUrl + "Media/" + obj.getId());
 					bundleEntry.setFullUrl(fullUrl + "Media/Media-01");
-					bundleEntry.setResource(DDHResourcePopulator.populateMediaResource(obj));
+					//bundleEntry.setResource(DDHResourcePopulator.populateMediaResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}

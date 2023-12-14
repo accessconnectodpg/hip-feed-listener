@@ -176,14 +176,14 @@ public class DDHResourcePopulator {
 
 		condition.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
 
-		condition.getCode().addCoding(new Coding("http://snomed.info/sct", "21522001", "Abdominal pain"))
-				.setText("Abdominal pain");
+		//condition.getCode().addCoding(new Coding("http://snomed.info/sct", "21522001", "Abdominal pain"))
+			//	.setText("Abdominal pain");
 
-		/*
-		 * condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
-		 * dto.getCode().getCode(), dto.getCode().getDisplay()))
-		 * .setText(dto.getCode().getText());
-		 */
+		
+		  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
+		  dto.getCode().getCode(), dto.getCode().getDisplay()))
+		  .setText(dto.getCode().getText());
+		 
 
 		return condition;
 	}
@@ -264,14 +264,14 @@ public class DDHResourcePopulator {
 		}
 
 		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
-		diagnosticReport.getMedia()
-				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));
+		/*diagnosticReport.getMedia()
+				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));*/
 
 		return diagnosticReport;
 	}
 
 	// Populate Media Resource
-	public static Media populateMediaResource(MediaDTO dto) {
+	public static Media populateMediaResource() {
 		Media media = new Media();
 		media.setId("Media-01");
 		media.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Media");
@@ -284,7 +284,7 @@ public class DDHResourcePopulator {
 				new CodeableConcept(new Coding("http://snomed.info/sct", "429858000", "CT of head and neck")));
 		media.setBodySite(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "774007", "Structure of head and/or neck")));
-		media.setSubject(new Reference().setReference("Patient/Patient-01"));
+		media.setSubject(new Reference().setReference("Patient/13026"));
 		media.setCreated(new DateTimeType("2020-07-10"));
 		return media;
 	}
