@@ -169,15 +169,10 @@ public class DDHResourcePopulator {
 		condition.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition");
 
 		condition.getText().setStatus(NarrativeStatus.GENERATED)
-				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
-		// .setDivAsString("<div
-		// xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+
-		// dto.getSummary().trim()+"</div>");
+				//.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
+		 .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+dto.getSummary().trim()+"</div>");
 
 		condition.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
-
-		//condition.getCode().addCoding(new Coding("http://snomed.info/sct", "21522001", "Abdominal pain"))
-			//	.setText("Abdominal pain");
 
 		
 		  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
@@ -444,12 +439,6 @@ public class DDHResourcePopulator {
 		medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
 				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));
 
-		/*
-		 * medicationRequest.setMedication(new CodeableConcept(new
-		 * Coding("http://snomed.info/sct", "324252006",
-		 * "Azithromycin (as azithromycin dihydrate) 250 mg oral capsule")));
-		 */
-
 		medicationRequest.setSubject(new Reference().setReference("Patient/" + dto.getSubject().getPatientId())
 				.setDisplay(dto.getSubject().getFullName()));
 
@@ -458,8 +447,8 @@ public class DDHResourcePopulator {
 		medicationRequest.setRequester(new Reference().setReference("Practitioner/" + dto.getRequester().getId())
 				.setDisplay(dto.getRequester().getFullName()));
 
-		medicationRequest.getReasonCode().add(new CodeableConcept(
-				new Coding("http://snomed.info/sct", "11840006", "Traveller's Diarrhea (disorder)")));
+		/*medicationRequest.getReasonCode().add(new CodeableConcept(
+				new Coding("http://snomed.info/sct", "11840006", "Traveller's Diarrhea (disorder)")));*/
 
 		/*
 		 * medicationRequest.getReasonCode().add(new CodeableConcept( new
@@ -506,17 +495,6 @@ public class DDHResourcePopulator {
 		 * dto.getDosage().getMethod().getDisplay())))
 		 */);
 
-		/*
-		 * medicationRequest.addDosageInstruction(new
-		 * Dosage().setText("One tablet at once") .addAdditionalInstruction( new
-		 * CodeableConcept(new Coding("http://snomed.info/sct", "311504000",
-		 * "With or after food"))) .setTiming(new Timing().setRepeat( new
-		 * TimingRepeatComponent().setFrequency(1).setPeriod(1).setPeriodUnit(
-		 * UnitsOfTime.D))) .setRoute(new CodeableConcept(new
-		 * Coding("http://snomed.info/sct", "26643006", "Oral Route"))) .setMethod(new
-		 * CodeableConcept(new Coding("http://snomed.info/sct", "421521009",
-		 * "Swallow"))));
-		 */
 
 		return medicationRequest;
 	}
