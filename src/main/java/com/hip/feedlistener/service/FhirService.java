@@ -143,8 +143,8 @@ public class FhirService {
 
 	private String createDirectory(String rootPath, String... paths) throws IOException {
 
-		System.out.println(rootPath);
-		System.out.println(paths);
+		logger.info(rootPath);
+		logger.info(paths.toString());
 
 		String dirPath = rootPath;
 		for (String dir : paths) {
