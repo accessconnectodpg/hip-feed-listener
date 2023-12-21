@@ -268,6 +268,18 @@ public class DischargeSummaryDdhParser {
 				}
 			}
 		}
+		
+		if (Objects.nonNull(dto.getPrescriptions())) {
+			if (dto.getPrescriptions().size() > 0) {
+				for (PrescriptionDTO obj : dto.getPrescriptions()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Medications");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference("MedicationRequest/" + obj.getId()));
+					sectionList.add(section);
+				}
+			}
+		}
 
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {

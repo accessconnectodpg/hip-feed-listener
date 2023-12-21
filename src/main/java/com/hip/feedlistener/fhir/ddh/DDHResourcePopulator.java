@@ -231,14 +231,10 @@ public class DDHResourcePopulator {
 		diagnosticReport.setSubject(new Reference("Patient/" + dto.getSubjectId()));
 
 		// not present in DDH
-		diagnosticReport.setCode(
-				new CodeableConcept(new Coding("http://loinc.org", "24331-1", "Lipid 1996 panel - Serum or Plasma")));
-
-		/*
-		 * diagnosticReport.setCode(new CodeableConcept( new
-		 * Coding(dto.getCode().getSystem(), dto.getCode().getCode(),
-		 * dto.getCode().getDisplay())));
-		 */
+		diagnosticReport.setCode(new CodeableConcept( new
+		 Coding(dto.getCode().getSystem(), dto.getCode().getCode(),
+		 dto.getCode().getDisplay())));
+		 
 
 		diagnosticReport.getResultsInterpreter()
 				.add(new Reference().setReference("Practitioner/" + dto.getResultInterpreter().getId())
@@ -292,8 +288,8 @@ public class DDHResourcePopulator {
 		documentReference.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference");
 		documentReference.setStatus(DocumentReferenceStatus.CURRENT);
 		documentReference.setDocStatus(ReferredDocumentStatus.FINAL);
-		documentReference
-				.setSubject(new Reference().setReference("Patient/" + patientData.getPatientReferenceNumber()));
+		//documentReference
+			//	.setSubject(new Reference().setReference("Patient/" + patientData.getPatientReferenceNumber()));
 
 		documentReference
 				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "4241000179101", "Laboratory report"))

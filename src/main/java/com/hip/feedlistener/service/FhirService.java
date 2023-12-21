@@ -160,7 +160,8 @@ public class FhirService {
 
 	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
 
-		String pathString = rootPathHiu + "/" + HIU_READ_DIRECTORY + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		//String pathString = rootPathHiu + "/" + HIU_READ_DIRECTORY + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		String pathString = rootPathHiu  + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
 		logger.info("Path string is" + pathString);
 
 		Path filePath = Paths.get(pathString);
