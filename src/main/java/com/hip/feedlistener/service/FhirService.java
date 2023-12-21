@@ -94,7 +94,7 @@ public class FhirService {
 	}
 
 	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
-		
+
 		try {
 
 			List<String> fhirCheckSums = StringUtils.split(fhirData, 500000);
@@ -114,11 +114,12 @@ public class FhirService {
 				ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,
 						HospitalToHipFhir.class);
 
-				logger.info("====Sending data for==== page::" + i + "total Page :: " + totalPage + "for Visit Id" + careContextId);
+				logger.info("====Sending data for==== page::" + i + "total Page :: " + totalPage + "for Visit Id"
+						+ careContextId);
 			}
-			
+
 		} catch (Exception e) {
-			
+
 			e.printStackTrace();
 
 		}
@@ -158,42 +159,23 @@ public class FhirService {
 	}
 
 	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
-
-		// String pathString = rootPathHiu + "/" + HIU_READ_DIRECTORY + "/" + hiuId +
-		// "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		
 		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
-		logger.info("Path string is" + pathString);
+		logger.info("Path string to view the data is " + pathString);
 
 		Path filePath = Paths.get(pathString);
 		String content = "";
-		logger.info("File exists: " + Files.exists(filePath));
 		if (Files.exists(filePath)) {
-
+        logger.info("File exists at: " + filePath.toString());
 			Stream<String> lines;
 			try {
 				lines = Files.lines(filePath);
 				content = lines.collect(Collectors.joining());
 			} catch (IOException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 		}
 
 		return content;
 	}
-
-	/*
-	 * public Resource loadFileResource(String hiuId, String consentId, String
-	 * hiType, String fileName) throws Exception { String pathString = rootPathHiu +
-	 * "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
-	 * Resource resourceObj = null; try { File fObj = new File(pathString); if
-	 * (fObj.exists()) { Path path = Paths.get(pathString); //
-	 * logger.info("Download Path " + path); resourceObj = new
-	 * UrlResource(path.toUri()); if (resourceObj.exists()) { return resourceObj; }
-	 * else { throw new FileNotFoundException("File not found at path" + path); } }
-	 * else { return resourceObj; } } catch (MalformedURLException ex) { throw new
-	 * FileNotFoundException("File not found "); }
-	 * 
-	 * }
-	 */
 }

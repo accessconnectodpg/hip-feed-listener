@@ -53,6 +53,7 @@ public class CoreController {
 		return "success";
 	}
 
+	//This end point is called by HIU to view/store the request data 
 	@GetMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
 	public String readConsent(@PathVariable String hiuId, @PathVariable String consentId, @PathVariable String hiType,
 			@PathVariable String fileName) {
