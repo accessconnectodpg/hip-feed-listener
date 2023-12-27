@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import org.apache.commons.text.StringEscapeUtils;
 
+import org.apache.commons.text.StringEscapeUtils;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.Bundle.BundleType;
@@ -23,9 +23,7 @@ import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
 import org.jsoup.safety.Safelist;
-import org.jsoup.safety.Whitelist;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +34,6 @@ import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
-import com.hip.feedlistener.fhir.hiTypeParser.ResourcePopulator;
 
 public class DischargeSummaryDdhParser {
 
@@ -194,27 +191,9 @@ public class DischargeSummaryDdhParser {
 		// Plain text representation of the concept
 		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-        
-		//For old template 198-201
-		//String dischargeSummary = dto.getDischargesummaries().get(0).getSummary().replaceAll("&nbsp;|<u>|<\\/u>", "");
-		//dischargeSummary = dischargeSummary.replaceAll(">[\\s]+<", "><");
-		//dischargeSummary = dischargeSummary.replaceAll("<br\\s*/?>\\s*", "<br />");
-        //For new template 203-213
-		String dischargeSummaryDiv = Jsoup.clean(dto.getDischargesummaries().get(0).getSummary(), Safelist.basic());
-		dischargeSummaryDiv = StringEscapeUtils.unescapeHtml4(dischargeSummaryDiv);
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("<br />|<br>", "<br/>");
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("&", "and");
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("<label>|</label>", "");
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("<B>", "<b>");
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("</B>", "</b>");
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("(?i)\\s*cellspecing\\s*=\\s*\"[^\"]*\"", "");
-		dischargeSummaryDiv = dischargeSummaryDiv.replaceAll("(?i)\\s*bordercolor\\s*=\\s*\"[^\"]*\"", "");
-		
-         logger.info("Discharge Summary Div element " + dischargeSummaryDiv);
-		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeSummaryDiv.trim() + "</div>");
-         text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Discharhge Summary</div>");
-		
-
+         
+		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dto.getDischargesummaries().get(0).getSummary().trim() + "</div>");
+        text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Discharhge Summary</div>");
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
 		identifier.setSystem("https://ndhm.in/phr");
