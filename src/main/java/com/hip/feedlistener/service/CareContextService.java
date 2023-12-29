@@ -6,18 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import com.ahi.fhir.enums.Gender;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.CareContextIndex;
-import com.hip.feedlistener.rabbit.PatientDataFeedConsumer;
-
-import reactor.core.publisher.Mono;
 
 @Service
 public class CareContextService {

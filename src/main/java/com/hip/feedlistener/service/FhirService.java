@@ -27,7 +27,6 @@ import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.ahi.fhir.utils.StringUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.hip.feedlistener.controller.CoreController;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 
 @Service
@@ -50,7 +49,7 @@ public class FhirService {
 
 	@Autowired
 	private RestTemplate restTemplate;
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(FhirService.class);
 
 	public void pushDataToHip(HipDataReader request) {
@@ -61,15 +60,16 @@ public class FhirService {
 				String pathString = rootPath + "/" + request.getPatientId() + "/" + careContextId + "/"
 						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
 
-				System.out.println(pathString);
+				logger.info("FHIR data path: " + pathString);
 
 				Path filePath = Paths.get(pathString);
-				System.out.println(Files.exists(filePath));
+
 				if (Files.exists(filePath)) {
 
 					Stream<String> lines;
 					try {
 						lines = Files.lines(filePath);
+
 						String content = lines.collect(Collectors.joining());
 
 						Gson gson = new GsonBuilder().create();
@@ -77,13 +77,14 @@ public class FhirService {
 						FhirDataBundle bundle = gson.fromJson(content, FhirDataBundle.class);
 						// JsonElement el = JsonParser.parseString(content);
 						// content = gson.toJson(el);
-						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(),hiType);
+
+						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(), hiType);
+
 					} catch (IOException e) {
-						// TODO Auto-generated catch block
 						e.printStackTrace();
 					}
 				} else {
-					publishDataToHip(request.getTransactionId(), careContextId, "",hiType);
+					publishDataToHip(request.getTransactionId(), careContextId, "", hiType);
 				}
 
 			}
@@ -93,33 +94,32 @@ public class FhirService {
 	}
 
 	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
-		//String url = hipRootUrl + "/" + transactionId + "/" + careContextId;
+
 		try {
 
-			//System.out.println(">>>>>" + fhirData.length());
-			
-			List<String> fhirCheckSums =  StringUtils.split(fhirData, 500000);
+			List<String> fhirCheckSums = StringUtils.split(fhirData, 500000);
 			int totalPage = fhirCheckSums.size();
-			
-			for(int i=0;i<fhirCheckSums.size();i++) {
 
-				HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, 
-						fhirCheckSums.get(i),hiType,i,totalPage);
-	
-				//System.out.println(data);
+			for (int i = 0; i < fhirCheckSums.size(); i++) {
+
+				HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirCheckSums.get(i),
+						hiType, i, totalPage);
+
+				// System.out.println(data);
 				HttpHeaders headers = new HttpHeaders();
 				headers.add("X-HIP-ID", "1234");
 				headers.add("Content-Type", "application/json");
 				HttpEntity<HospitalToHipFhir> entity = new HttpEntity<>(data, headers);
-	
+
 				ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,
 						HospitalToHipFhir.class);
-	
-				System.out.println(careContextId + "====Web hook called==== page::" + i +"total Page :: " + totalPage );
+
+				logger.info("====Sending data for==== page::" + i + "total Page :: " + totalPage + "for Visit Id"
+						+ careContextId);
 			}
-			//System.out.println(response.getBody());
+
 		} catch (Exception e) {
-			// TODO: handle exception
+
 			e.printStackTrace();
 
 		}
@@ -128,7 +128,7 @@ public class FhirService {
 
 	public void pushDataToHiu(HiuDataWriter data) {
 		try {
-			if(Objects.nonNull(data.getDecryptedData())) {
+			if (Objects.nonNull(data.getDecryptedData())) {
 				String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
 						data.getHiType(), "");
 				String writePath = dirPath + "/" + data.getFileName() + ".json";
@@ -144,9 +144,9 @@ public class FhirService {
 
 	private String createDirectory(String rootPath, String... paths) throws IOException {
 
-		System.out.println(rootPath);
-		System.out.println(paths);
-		
+		logger.info(rootPath);
+		logger.info(paths.toString());
+
 		String dirPath = rootPath;
 		for (String dir : paths) {
 			Path p = Paths.get(dirPath);
@@ -159,48 +159,23 @@ public class FhirService {
 	}
 
 	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
-
-		String pathString = rootPathHiu + "/" + HIU_READ_DIRECTORY + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
-		logger.info("Path string is" + pathString);
+		
+		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		logger.info("Path string to view the data is " + pathString);
 
 		Path filePath = Paths.get(pathString);
 		String content = "";
-		logger.info("File exists: " + Files.exists(filePath));
 		if (Files.exists(filePath)) {
-
+        logger.info("File exists at: " + filePath.toString());
 			Stream<String> lines;
 			try {
 				lines = Files.lines(filePath);
 				content = lines.collect(Collectors.joining());
 			} catch (IOException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 		}
 
 		return content;
 	}
-
-	/*public Resource loadFileResource(String hiuId, String consentId, String hiType, String fileName) throws Exception {
-		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
-		Resource resourceObj = null;
-		try {
-			File fObj = new File(pathString);
-			if (fObj.exists()) {
-				Path path = Paths.get(pathString);
-				// logger.info("Download Path " + path);
-				resourceObj = new UrlResource(path.toUri());
-				if (resourceObj.exists()) {
-					return resourceObj;
-				} else {
-					throw new FileNotFoundException("File not found at path" + path);
-				}
-			} else {
-				return resourceObj;
-			}
-		} catch (MalformedURLException ex) {
-			throw new FileNotFoundException("File not found ");
-		}
-
-	}*/
 }

@@ -3,7 +3,6 @@ package com.hip.feedlistener.controller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,24 +31,29 @@ public class CoreController {
 		return "welcome to listner";
 	}
 
+	// This end point is called by HIP to read the health data from hospital location
 	@PostMapping("/${HIP_ID}/read/data")
 	public String readData(@RequestBody HipDataReader data) {
 
-		System.out.println(data);
+		logger.info("Reading data for patient: "+ data.getPatientId());
 
 		this.fhirService.pushDataToHip(data);
+		
 		return "success";
 	}
 
+	// This end point is called by HIU to write the received health data at specific location 
 	@PostMapping("/{hiuId}/write/data")
 	public String writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
 		
-		logger.info(hiuId +" >> "+ data.getHiuId() + " >>" + data.getConsentId() + " >>" + data.getHiType() );
+		logger.info("Writing data for cosnentId for HIU-Id "+ data.getConsentId() + hiuId);
 		
 		this.fhirService.pushDataToHiu(data);
+		
 		return "success";
 	}
 
+	//This end point is called by HIU to view/store the request data 
 	@GetMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
 	public String readConsent(@PathVariable String hiuId, @PathVariable String consentId, @PathVariable String hiType,
 			@PathVariable String fileName) {

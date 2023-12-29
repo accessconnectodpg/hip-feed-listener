@@ -231,9 +231,9 @@ public class ResourcePopulator {
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
 
-		for (String observation : dto.getResults()) {
-			diagnosticReport.addResult(new Reference().setReference("Observation/" + observation));
-		}
+		//for (String observation : dto.getResults()) {
+			diagnosticReport.addResult(new Reference().setReference("Observation/" + dto.getResults()));
+		//}
 
 		if (dto.getMediaList().size() > 0) {
 			for (MediaDTO media : dto.getMediaList()) {
@@ -480,12 +480,12 @@ public class ResourcePopulator {
 				.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
 				.setSystem(dto.getValue().getCode().getUrl()));
 
-		observation.getReferenceRange()
+		/*observation.getReferenceRange()
 				.add(new ObservationReferenceRangeComponent()
 						.setHigh(new Quantity().setValueElement(new DecimalType(dto.getReferenceRange().getValue()))
 								.setCode(dto.getReferenceRange().getCode().getCode())
 								.setUnit(dto.getReferenceRange().getCode().getUnit())
-								.setSystem(dto.getReferenceRange().getCode().getUrl())));
+								.setSystem(dto.getReferenceRange().getCode().getUrl())));*/
 
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
 

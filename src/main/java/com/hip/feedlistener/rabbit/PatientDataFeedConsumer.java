@@ -14,15 +14,13 @@ import org.springframework.stereotype.Service;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
+import com.hip.feedlistener.fhir.ddh.DiagnosticReportDdhParser;
 import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
 import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
-import com.hip.feedlistener.fhir.hiTypeParser.DiagnosticReportFHIRParser;
-import com.hip.feedlistener.fhir.hiTypeParser.DischargeSummaryFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.ImmunizationRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.OPConsultNoteFHIRParser;
-import com.hip.feedlistener.fhir.hiTypeParser.PrescriptionFHIRParser;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -56,25 +54,25 @@ public class PatientDataFeedConsumer {
 		
 		Bundle bundle = null;
 
-		
 		switch (request.getHiType()) {
 			case DIAGNOSTIC_REPORT:
 				//bundle = DiagnosticReportParser.populateDiagnosticReportLabBundle(request);
-				bundle = DiagnosticReportFHIRParser.populateDiagnosticReportBundle(request);
+				//bundle = DiagnosticReportFHIRParser.populateDiagnosticReportBundle(request);
+				bundle = DiagnosticReportDdhParser.populateDiagnosticReportBundle(request);
 				break;
 			case DISCHARGE_SUMMARY:
 				//bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
 				//bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
 				bundle= DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
 				break;
-			case OP_CONSULTATION:
-				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
-				bundle = OPConsultNoteFHIRParser.populateOPConsultNoteBundle(request);
-				break;
 			case PRESCRIPTION:
 				//bundle= PrescriptionParser.populatePrescriptionBundle(request);
 				//bundle= PrescriptionFHIRParser.populatePrescriptionBundle(request);
 				bundle= PrescriptionDdhParser.populatePrescriptionBundle(request);
+				break;
+			case OP_CONSULTATION:
+				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
+				bundle = OPConsultNoteFHIRParser.populateOPConsultNoteBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
 				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
