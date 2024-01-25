@@ -51,7 +51,8 @@ public class DischargeSummaryDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = dischargeSummaryBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		//meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType((dto.getStartDate())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -68,7 +69,9 @@ public class DischargeSummaryDdhParser {
 		dischargeSummaryBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		dischargeSummaryBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
+		//dischargeSummaryBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
+		
+		dischargeSummaryBundle.setTimestampElement(new InstantType((dto.getStartDate())));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = dischargeSummaryBundle.getEntry();

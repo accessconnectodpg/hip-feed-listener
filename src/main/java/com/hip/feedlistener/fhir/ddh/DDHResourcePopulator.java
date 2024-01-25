@@ -308,8 +308,8 @@ public class DDHResourcePopulator {
 		encounter.setId(dto.getVisitId());
 
 		encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
-		System.out.println(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
-		System.out.println(encounter.getStatus());
+		logger.info("EncounterStatus: "+EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase().toString()));
+		logger.info(encounter.getStatus().toString());
 
 		encounter.getMeta().setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
@@ -317,7 +317,8 @@ public class DDHResourcePopulator {
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
 		encounter.setClass_(
-				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter"));
+				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter")
+				.setDisplay("Visit No. "+dto.getVisitId()));
 
 		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 
