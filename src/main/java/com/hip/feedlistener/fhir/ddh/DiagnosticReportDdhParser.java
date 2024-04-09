@@ -35,7 +35,7 @@ public class DiagnosticReportDdhParser {
 		Bundle diagnosticReportBundle = new Bundle();
 
 		// Set logical id of this artifact
-		diagnosticReportBundle.setId(dto.getId());
+		diagnosticReportBundle.setId(dto.getVisitId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = diagnosticReportBundle.getMeta();
@@ -50,7 +50,7 @@ public class DiagnosticReportDdhParser {
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = diagnosticReportBundle.getIdentifier();
-		identifier.setValue(dto.getId());
+		identifier.setValue(dto.getVisitId());
 		identifier.setSystem("http://hip.in");
 
 		// Set Bundle Type
@@ -63,7 +63,7 @@ public class DiagnosticReportDdhParser {
 		List<BundleEntryComponent> listBundleEntries = diagnosticReportBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl(fullUrl + "Composition/" + dto.getId());
+		bundleEntry1.setFullUrl(fullUrl + "Composition/" + dto.getVisitId());
 		bundleEntry1.setResource(populateDiagnosticReportCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
@@ -144,7 +144,7 @@ public class DiagnosticReportDdhParser {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId(dto.getId());
+		composition.setId(dto.getVisitId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();

@@ -36,7 +36,7 @@ public class PrescriptionDdhParser {
 		Bundle prescriptionBundle = new Bundle();
 
 		// Set logical id of this artifact
-		prescriptionBundle.setId(dto.getId());
+		prescriptionBundle.setId(dto.getVisitId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = prescriptionBundle.getMeta();
@@ -51,7 +51,7 @@ public class PrescriptionDdhParser {
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = prescriptionBundle.getIdentifier();
-		identifier.setValue(dto.getId());
+		identifier.setValue(dto.getVisitId());
 		identifier.setSystem("http://hip.in");
 
 		// Set Bundle Type
@@ -64,7 +64,7 @@ public class PrescriptionDdhParser {
 		List<BundleEntryComponent> listBundleEntries = prescriptionBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getId());
+		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getVisitId());
 		bundleEntry1.setResource(populatePrescriptionCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
@@ -130,7 +130,7 @@ public class PrescriptionDdhParser {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId(dto.getId());
+		composition.setId(dto.getVisitId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();

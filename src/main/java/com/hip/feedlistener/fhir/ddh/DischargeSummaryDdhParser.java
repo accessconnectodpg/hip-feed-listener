@@ -46,7 +46,7 @@ public class DischargeSummaryDdhParser {
 		Bundle dischargeSummaryBundle = new Bundle();
 
 		// Set logical id of this artifact
-		dischargeSummaryBundle.setId(dto.getId());
+		dischargeSummaryBundle.setId(dto.getVisitId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = dischargeSummaryBundle.getMeta();
@@ -77,7 +77,7 @@ public class DischargeSummaryDdhParser {
 		List<BundleEntryComponent> listBundleEntries = dischargeSummaryBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getId());
+		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getVisitId());
 		bundleEntry1.setResource(populateDischargeSummaryCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
@@ -180,7 +180,7 @@ public class DischargeSummaryDdhParser {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId(dto.getId());
+		composition.setId(dto.getVisitId());
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();
@@ -200,7 +200,7 @@ public class DischargeSummaryDdhParser {
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
 		identifier.setSystem("https://ndhm.in/phr");
-		identifier.setValue(dto.getId());
+		identifier.setValue(dto.getVisitId());
 
 		// Status can be preliminary | final | amended | entered-in-error
 		composition.setStatus(CompositionStatus.FINAL);
