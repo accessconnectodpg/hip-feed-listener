@@ -38,6 +38,13 @@ public class DischargeSummaryDdhParser {
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 	
 	static String compUUID = null;
+	static String patientUUID=null;
+	static String obsUUID=null;
+	static String diaUUID=null;
+	static String encUUID=null;
+	static String practUUID=null;
+	static String orgUUID=null;
+	
 	static String fullUrl="urn:uuid:";
 
 	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
@@ -85,22 +92,26 @@ public class DischargeSummaryDdhParser {
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 	//	bundleEntry2.setFullUrl(fullUrl+"Patient/" + dto.getPatient().getPatientReferenceNumber());
-		bundleEntry2.setFullUrl(fullUrl+ dto.getPatient().getPatientReferenceNumber());
+		patientUUID= UUID.randomUUID().toString();
+		bundleEntry2.setFullUrl(fullUrl+ patientUUID);
 		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
 		//bundleEntry3.setFullUrl(fullUrl+"Practitioner/" + dto.getDoctor().getId());
-		bundleEntry3.setFullUrl(fullUrl+ dto.getDoctor().getId());
+		practUUID= UUID.randomUUID().toString();
+		bundleEntry3.setFullUrl(fullUrl+ practUUID);
 		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		//bundleEntry4.setFullUrl(fullUrl+"Organization/" + dto.getOrganization().getId());
-		bundleEntry4.setFullUrl(fullUrl+ dto.getOrganization().getId());
+		orgUUID=UUID.randomUUID().toString();
+		bundleEntry4.setFullUrl(fullUrl+ orgUUID);
 		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
 		//bundleEntry5.setFullUrl(fullUrl+"Encounter/" + dto.getVisitId());
-		bundleEntry5.setFullUrl(fullUrl+ dto.getVisitId());
+		encUUID=UUID.randomUUID().toString();
+		bundleEntry5.setFullUrl(fullUrl+ encUUID);
 		bundleEntry5.setResource(DDHResourcePopulator.populateEncounterResource(dto));
 
 		/*BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
@@ -228,7 +239,7 @@ public class DischargeSummaryDdhParser {
 		// about
 		//composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
 
-		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
+		composition.setSubject(new Reference().setReference(fullUrl + patientUUID)
 				.setDisplay("Patient"));
 		
 		// Set Context of the Composition
@@ -243,7 +254,7 @@ public class DischargeSummaryDdhParser {
 		// Set author - Who and/or what authored the composition/DischargeSummary record
 		//composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
 
-		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId())
+		composition.addAuthor(new Reference().setReference(fullUrl + practUUID)
 				.setDisplay("Practitioner"));
 		
 		// Set a Human Readable name/title
