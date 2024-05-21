@@ -13,9 +13,6 @@ import org.hl7.fhir.r4.model.Appointment.ParticipationStatus;
 import org.hl7.fhir.r4.model.Attachment;
 import org.hl7.fhir.r4.model.Base64BinaryType;
 import org.hl7.fhir.r4.model.Binary;
-import org.hl7.fhir.r4.model.CarePlan;
-import org.hl7.fhir.r4.model.CarePlan.CarePlanIntent;
-import org.hl7.fhir.r4.model.CarePlan.CarePlanStatus;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Condition;
@@ -26,25 +23,16 @@ import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.DateType;
 import org.hl7.fhir.r4.model.DecimalType;
 import org.hl7.fhir.r4.model.DiagnosticReport;
-import org.hl7.fhir.r4.model.DiagnosticReport.DiagnosticReportMediaComponent;
 import org.hl7.fhir.r4.model.DiagnosticReport.DiagnosticReportStatus;
 import org.hl7.fhir.r4.model.DocumentReference;
 import org.hl7.fhir.r4.model.DocumentReference.DocumentReferenceContentComponent;
 import org.hl7.fhir.r4.model.DocumentReference.ReferredDocumentStatus;
 import org.hl7.fhir.r4.model.Dosage;
 import org.hl7.fhir.r4.model.Encounter;
-import org.hl7.fhir.r4.model.Encounter.EncounterHospitalizationComponent;
 import org.hl7.fhir.r4.model.Encounter.EncounterStatus;
 import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
 import org.hl7.fhir.r4.model.Enumerations.DocumentReferenceStatus;
-import org.hl7.fhir.r4.model.FamilyMemberHistory;
-import org.hl7.fhir.r4.model.FamilyMemberHistory.FamilyHistoryStatus;
-import org.hl7.fhir.r4.model.FamilyMemberHistory.FamilyMemberHistoryConditionComponent;
 import org.hl7.fhir.r4.model.Identifier;
-import org.hl7.fhir.r4.model.ImagingStudy;
-import org.hl7.fhir.r4.model.ImagingStudy.ImagingStudySeriesComponent;
-import org.hl7.fhir.r4.model.ImagingStudy.ImagingStudySeriesInstanceComponent;
-import org.hl7.fhir.r4.model.ImagingStudy.ImagingStudyStatus;
 import org.hl7.fhir.r4.model.Immunization;
 import org.hl7.fhir.r4.model.Immunization.ImmunizationStatus;
 import org.hl7.fhir.r4.model.ImmunizationRecommendation;
@@ -79,7 +67,6 @@ import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestIntent;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestStatus;
 import org.hl7.fhir.r4.model.Specimen;
 import org.hl7.fhir.r4.model.Specimen.SpecimenCollectionComponent;
-import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.TimeType;
 import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
@@ -94,7 +81,6 @@ import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.Doctor;
 import com.ahi.fhir.model.integrator.ImmunizationDTO;
 import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
-import com.ahi.fhir.model.integrator.MediaDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.OrganizationData;
 import com.ahi.fhir.model.integrator.PatientData;
@@ -102,7 +88,6 @@ import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 import com.ahi.fhir.model.integrator.Telecom;
-import com.hip.feedlistener.rabbit.PatientDataFeedConsumer;
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources
@@ -110,6 +95,7 @@ import com.hip.feedlistener.rabbit.PatientDataFeedConsumer;
 public class DDHResourcePopulator {
 
 	private static final Logger logger = LoggerFactory.getLogger(DDHResourcePopulator.class);
+	static String fullUrl="urn:uuid:";
 
 	// Populate Patient Resource
 	public static Patient populatePatientResource(PatientData dto) {
@@ -125,6 +111,18 @@ public class DDHResourcePopulator {
 		 * dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
 		 * .setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());
 		 */
+		
+		/*List<Identifier> identifiers = new ArrayList<>();
+		Identifier identifier = new Identifier();
+		identifier.setValue(dto.getPatientReferenceNumber());
+		identifier.setType(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v2-0203\"", "MR", "Medical record number")));
+	    identifiers.add(identifier);
+	    
+	    patient.setIdentifier(identifiers);*/
+		
+		patient.getText().setStatusAsString("generated");
+		patient.getText().setDivAsString(
+				"<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Patient Status</div>");
 
 		patient.addName().setText(dto.getFullName());
 
@@ -151,13 +149,21 @@ public class DDHResourcePopulator {
 		 * Coding(dto.getIdentifierType().getSystem(),
 		 * dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
 		 * .setSystem(dto.getSystemUrl()).setValue(dto.getId());
-		 */
-
+		 
+		List<Identifier> identifiers = new ArrayList<>();
+		Identifier identifier = new Identifier();
+		identifier.setValue("official");
+		identifier.setType(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")));
+	    identifiers.add(identifier);
+	    
+		practitioner.setIdentifier(identifiers);*/
+		
 		practitioner.addName().setText(dto.getFullName());
 
-		practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
+		//practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
 
-		practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
+		//practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
+		//practitioner.setName(null)
 
 		return practitioner;
 	}
@@ -172,12 +178,15 @@ public class DDHResourcePopulator {
 				//.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
 		 .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+dto.getSummary().trim()+"</div>");
 
-		condition.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
+		condition.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId())
+				.setDisplay("Patient"));
 
 		
 		  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
 		  dto.getCode().getCode(), dto.getCode().getDisplay()))
 		  .setText(dto.getCode().getText());
+		
+		//condition.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction")));
 		 
 
 		return condition;
@@ -200,16 +209,16 @@ public class DDHResourcePopulator {
 		appointment.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Appointment");
 		appointment.setStatus(AppointmentStatus.BOOKED);
 		appointment.getParticipant().add(new AppointmentParticipantComponent()
-				.setActor(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()))
+				.setActor(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber()))
 				.setStatus(ParticipationStatus.ACCEPTED)
-				.setActor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()))
+				.setActor(new Reference().setReference(fullUrl + dto.getDoctor().getId()))
 				.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType(dto.getStartDate()));
 		appointment.setEndElement(new InstantType(dto.getEndDate()));
 		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				appointment.addReasonReference(
-						new Reference().setReference("Condition/" + dto.getConditions().get(0).getId()));
+						new Reference().setReference(fullUrl + dto.getConditions().get(0).getId()));
 			}
 		}
 		// appointment.addBasedOn(new
@@ -228,7 +237,7 @@ public class DDHResourcePopulator {
 		if (Objects.nonNull(dto.getStatus()))
 			diagnosticReport.setStatus(DiagnosticReportStatus.fromCode(dto.getStatus().toLowerCase()));
 
-		diagnosticReport.setSubject(new Reference("Patient/" + dto.getSubjectId()));
+		diagnosticReport.setSubject(new Reference(fullUrl + dto.getSubjectId()));
 
 		// not present in DDH
 		diagnosticReport.setCode(new CodeableConcept( new
@@ -237,10 +246,10 @@ public class DDHResourcePopulator {
 		 
 
 		diagnosticReport.getResultsInterpreter()
-				.add(new Reference().setReference("Practitioner/" + dto.getResultInterpreter().getId())
+				.add(new Reference().setReference(fullUrl + dto.getResultInterpreter().getId())
 						.setDisplay(dto.getResultInterpreter().getFullName()));
 
-		diagnosticReport.getPerformer().add(new Reference().setReference("Organization/" + dto.getPerformerId()));
+		diagnosticReport.getPerformer().add(new Reference().setReference(fullUrl + dto.getPerformerId()));
 
 		if (Objects.nonNull(dto.getConclusion())) {
 			diagnosticReport.setConclusion(dto.getConclusion());
@@ -251,7 +260,7 @@ public class DDHResourcePopulator {
 		diagnosticReport.setIssued(dto.getIssuedAt());
 
 		for (String observation : dto.getResults()) {
-			diagnosticReport.addResult(new Reference().setReference("Observation/" + observation));
+			diagnosticReport.addResult(new Reference().setReference(fullUrl + observation));
 		}
 
 		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
@@ -318,9 +327,11 @@ public class DDHResourcePopulator {
 
 		encounter.setClass_(
 				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter")
-				.setDisplay("Visit No. "+dto.getVisitId()));
+				.setDisplay("Visit No. "));
 
-		encounter.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
+				.setDisplay("Patient"));
+		
 
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType(dto.getStartDate()))
 				.setEndElement(new DateTimeType(dto.getEndDate())));
@@ -436,12 +447,12 @@ public class DDHResourcePopulator {
 		medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
 				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));
 
-		medicationRequest.setSubject(new Reference().setReference("Patient/" + dto.getSubject().getPatientId())
+		medicationRequest.setSubject(new Reference().setReference(fullUrl + dto.getSubject().getPatientId())
 				.setDisplay(dto.getSubject().getFullName()));
 
 		medicationRequest.setAuthoredOnElement(new DateTimeType(dto.getAuthoredOn()));
 
-		medicationRequest.setRequester(new Reference().setReference("Practitioner/" + dto.getRequester().getId())
+		medicationRequest.setRequester(new Reference().setReference(fullUrl + dto.getRequester().getId())
 				.setDisplay(dto.getRequester().getFullName()));
 
 		/*medicationRequest.getReasonCode().add(new CodeableConcept(
@@ -454,7 +465,7 @@ public class DDHResourcePopulator {
 		 */
 
 		for (String reason : dto.getReasonReference()) {
-			medicationRequest.getReasonReference().add(new Reference().setReference("Condition/" + reason));
+			medicationRequest.getReasonReference().add(new Reference().setReference(fullUrl + reason));
 		}
 		String periodUnit = null;
 		if (dto.getDosage().getPeriodUnit().toLowerCase().equals("day")) {
@@ -505,7 +516,7 @@ public class DDHResourcePopulator {
 		medicationStatement.setStatus(MedicationStatementStatus.COMPLETED);
 		medicationStatement.setMedication(new CodeableConcept(
 				new Coding("http://snomed.info/sct", "134463001", "Telmisartan 20 mg oral tablet")));
-		medicationStatement.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientId()));
+		medicationStatement.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientId()));
 		medicationStatement.setDateAssertedElement(new DateTimeType("2020-02-02T14:58:58.181+05:30"));
 		return medicationStatement;
 	}
@@ -524,7 +535,7 @@ public class DDHResourcePopulator {
 		observation.getReferenceRange().add(
 				new ObservationReferenceRangeComponent().setHigh(new Quantity().setValueElement(new DecimalType("6.3"))
 						.setCode("258813002").setUnit("mmol/L").setSystem("http://snomed.info/sct")));
-		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		observation.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber()));
 		return observation;
 	}
 
@@ -569,9 +580,9 @@ public class DDHResourcePopulator {
 			}
 		}
 
-		observation.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
+		observation.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()));
 
-		observation.addPerformer().setReference("Organization/" + dto.getPerformerId());
+		observation.addPerformer().setReference(fullUrl + dto.getPerformerId());
 
 		return observation;
 	}
@@ -586,7 +597,7 @@ public class DDHResourcePopulator {
 		organization.getIdentifier()
 				.add(new Identifier()
 						.setType(new CodeableConcept(
-								new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "PRN", "Provider number")))
+								new Coding("http://loinc.org", "2571-8", "Triglyceride [Mass/volume] in Serum or Plasma")))
 						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));
 		organization.setName(org.getName());
 		/*

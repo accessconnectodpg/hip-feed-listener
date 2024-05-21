@@ -3,6 +3,7 @@ package com.hip.feedlistener.fhir.ddh;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
@@ -25,13 +26,19 @@ import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
-import com.hip.feedlistener.fhir.hiTypeParser.ResourcePopulator;
 
 public class PrescriptionDdhParser {
+	
+
+	static String compUUID = null;
+	static String fullUrl="urn:uuid:";
+
 
 	public static Bundle populatePrescriptionBundle(CareContextData dto) {
 		
-		String fullUrl="https://ahiresearch.in/";
+		//String fullUrl="https://ahiresearch.in/";
+		
+		
 
 		Bundle prescriptionBundle = new Bundle();
 
@@ -64,23 +71,24 @@ public class PrescriptionDdhParser {
 		List<BundleEntryComponent> listBundleEntries = prescriptionBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl(fullUrl+"Composition/" + dto.getVisitId());
+		compUUID = UUID.randomUUID().toString();
+		bundleEntry1.setFullUrl(fullUrl+compUUID);
 		bundleEntry1.setResource(populatePrescriptionCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl(fullUrl+"Patient/" + dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setFullUrl(fullUrl+ dto.getPatient().getPatientReferenceNumber());
 		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl(fullUrl+"Practitioner/" + dto.getDoctor().getId());
+		bundleEntry3.setFullUrl(fullUrl + dto.getDoctor().getId());
 		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl(fullUrl+"Encounter/" + dto.getVisitId());
+		bundleEntry4.setFullUrl(fullUrl + dto.getVisitId());
 		bundleEntry4.setResource(DDHResourcePopulator.populateEncounterResource(dto));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl(fullUrl+"Organization/" + dto.getOrganization().getId());
+		bundleEntry5.setFullUrl(fullUrl + dto.getOrganization().getId());
 		bundleEntry5.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		listBundleEntries.add(bundleEntry1);
@@ -93,7 +101,7 @@ public class PrescriptionDdhParser {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"Condition/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -104,7 +112,7 @@ public class PrescriptionDdhParser {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"MedicationRequest/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateMedicationRequestResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -115,7 +123,7 @@ public class PrescriptionDdhParser {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"DocumentReference/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -130,7 +138,7 @@ public class PrescriptionDdhParser {
 		Composition composition = new Composition();
 
 		// Set logical id of this artifact
-		composition.setId(dto.getVisitId());
+		composition.setId(compUUID);
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();
@@ -160,16 +168,19 @@ public class PrescriptionDdhParser {
 
 		// Set subject - Who and/or what the composition/DischargeSummary record is
 		// about
-		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
+		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
+				.setDisplay("Patient"));
 
 		// Set Context of the Composition
-		composition.setEncounter(new Reference().setReference("Encounter/" + dto.getVisitId()));
+		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId())
+				.setDisplay("Encounter"));
+
 
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
-		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
+		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
 		composition.setTitle("Prescription record");
@@ -178,7 +189,7 @@ public class PrescriptionDdhParser {
 		composition.setConfidentiality(DocumentConfidentiality.N);
 
 		// Set Custodian - Organization which maintains the composition
-		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
+		composition.setCustodian(new Reference().setReference(fullUrl + dto.getOrganization().getId()));
 
 		// Composition is broken into sections / DischargeSummary record contains single
 		// section to define the relevant
@@ -193,7 +204,7 @@ public class PrescriptionDdhParser {
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
-					section.addEntry(new Reference().setReference("MedicationRequest/" + obj.getId()));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					// sectionList.add(section);
 				}
 			}
@@ -202,7 +213,7 @@ public class PrescriptionDdhParser {
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
-					section.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					// sectionList.add(section);
 				}
 			}
