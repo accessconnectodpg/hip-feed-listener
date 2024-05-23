@@ -327,7 +327,7 @@ public class DDHResourcePopulator {
 
 		encounter.setClass_(
 				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter")
-				.setDisplay("Visit No. "));
+				.setDisplay("inpatient encounter"));
 
 		encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));

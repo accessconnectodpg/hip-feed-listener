@@ -245,7 +245,7 @@ public class DischargeSummaryDdhParser {
 		// Set Context of the Composition
 		//composition.setEncounter(new Reference().setReference("Encounter/" + dto.getVisitId()));
 		
-		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId())
+		composition.setEncounter(new Reference().setReference(fullUrl + encUUID)
 				.setDisplay("Encounter"));
 
 		// Set Time stamp
