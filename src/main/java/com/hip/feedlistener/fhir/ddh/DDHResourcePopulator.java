@@ -105,20 +105,20 @@ public class DDHResourcePopulator {
 		patient.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient");
 
-		/*
-		 * patient.addIdentifier() .setType(new CodeableConcept(new
-		 * Coding(dto.getIdentifierType().getSystem(),
-		 * dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
-		 * .setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());
-		 */
 		
-		/*List<Identifier> identifiers = new ArrayList<>();
+		  /*patient.addIdentifier() .setType(new CodeableConcept(new
+		  Coding(dto.getIdentifierType().getSystem(),
+		  dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
+		  .setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());*/
+		 
+		
+		List<Identifier> identifiers = new ArrayList<>();
 		Identifier identifier = new Identifier();
 		identifier.setValue(dto.getPatientReferenceNumber());
 		identifier.setType(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v2-0203\"", "MR", "Medical record number")));
 	    identifiers.add(identifier);
 	    
-	    patient.setIdentifier(identifiers);*/
+	    patient.setIdentifier(identifiers);
 		
 		patient.getText().setStatusAsString("generated");
 		patient.getText().setDivAsString(
@@ -148,7 +148,7 @@ public class DDHResourcePopulator {
 		 * practitioner.addIdentifier() .setType(new CodeableConcept(new
 		 * Coding(dto.getIdentifierType().getSystem(),
 		 * dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
-		 * .setSystem(dto.getSystemUrl()).setValue(dto.getId());
+		 * .setSystem(dto.getSystemUrl()).setValue(dto.getId());*/
 		 
 		List<Identifier> identifiers = new ArrayList<>();
 		Identifier identifier = new Identifier();
@@ -156,7 +156,7 @@ public class DDHResourcePopulator {
 		identifier.setType(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")));
 	    identifiers.add(identifier);
 	    
-		practitioner.setIdentifier(identifiers);*/
+		practitioner.setIdentifier(identifiers);
 		
 		practitioner.addName().setText(dto.getFullName());
 

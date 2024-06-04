@@ -47,7 +47,7 @@ public class PrescriptionDdhParser {
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = prescriptionBundle.getMeta();
-		meta.setVersionId("1");
+		meta.setVersionId("3");
 		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
