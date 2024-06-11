@@ -38,7 +38,7 @@ public class PrescriptionFHIRParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = prescriptionBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -55,7 +55,7 @@ public class PrescriptionFHIRParser {
 		prescriptionBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		prescriptionBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
+		prescriptionBundle.setTimestampElement(new InstantType(dto.getCreatedAt()));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = prescriptionBundle.getEntry();
@@ -132,7 +132,7 @@ public class PrescriptionFHIRParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/PrescriptionRecord");
 
 		// Set language of the resource content
@@ -163,7 +163,7 @@ public class PrescriptionFHIRParser {
 		composition.setEncounter(new Reference().setReference("Encounter/" + dto.getVisitId()));
 
 		// Set Time stamp
-		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
+		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
 		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));

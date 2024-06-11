@@ -28,7 +28,7 @@ public class DocumentReferenceFHIRParser{
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = documentReferenceBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -45,7 +45,7 @@ public class DocumentReferenceFHIRParser{
 		documentReferenceBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		documentReferenceBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
+		documentReferenceBundle.setTimestampElement(new InstantType(dto.getCreatedAt()));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = documentReferenceBundle.getEntry();

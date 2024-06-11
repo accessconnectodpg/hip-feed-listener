@@ -51,7 +51,7 @@ public class DischargeSummaryFHIRParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = dischargeSummaryBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -68,7 +68,7 @@ public class DischargeSummaryFHIRParser {
 		dischargeSummaryBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		dischargeSummaryBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
+		dischargeSummaryBundle.setTimestampElement(new InstantType(dto.getCreatedAt()));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = dischargeSummaryBundle.getEntry();
@@ -182,7 +182,7 @@ public class DischargeSummaryFHIRParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DischargeSummaryRecord");
 
 		// Set language of the resource content
@@ -225,7 +225,7 @@ public class DischargeSummaryFHIRParser {
 		composition.setEncounter(new Reference().setReference("Encounter/" + dto.getVisitId()));
 
 		// Set Time stamp
-		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
+		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
 		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));

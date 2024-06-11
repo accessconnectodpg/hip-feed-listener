@@ -45,7 +45,7 @@ public class DiagnosticReportDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = diagnosticReportBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -62,7 +62,7 @@ public class DiagnosticReportDdhParser {
 		diagnosticReportBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		diagnosticReportBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
+		diagnosticReportBundle.setTimestampElement(new InstantType(dto.getCreatedAt()));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = diagnosticReportBundle.getEntry();
@@ -155,7 +155,7 @@ public class DiagnosticReportDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportRecord");
 
 		// Set language of the resource content
@@ -181,7 +181,7 @@ public class DiagnosticReportDdhParser {
 
 
 		// Set Time stamp
-		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
+		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/Diagnostic Report
 		// record
@@ -204,7 +204,7 @@ public class DiagnosticReportDdhParser {
 		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
 		SectionComponent section = new SectionComponent();
-		section.setTitle("ABC");
+		section.setTitle("Reports");
 		section.setCode(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
 

@@ -72,8 +72,6 @@ public class DischargeSummaryDdhParser {
 		// Set Bundle Type
 		dischargeSummaryBundle.setType(BundleType.DOCUMENT);
 
-		// Set Time stamp
-		//dischargeSummaryBundle.setTimestampElement(new InstantType(new Date(dto.getCreatedAt())));
 		
 		dischargeSummaryBundle.setTimestampElement(new InstantType((dto.getStartDate())));
 
@@ -112,7 +110,7 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 
-		/*if (Objects.nonNull(dto.getConditions())) {
+		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -121,9 +119,9 @@ public class DischargeSummaryDdhParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}*/
+		}
 
-		/*if (Objects.nonNull(dto.getDiagnosticReports())) {
+		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -154,9 +152,9 @@ public class DischargeSummaryDdhParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}*/
+		}
 
-		/*if (Objects.nonNull(dto.getPrescriptions())) {
+		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -165,7 +163,7 @@ public class DischargeSummaryDdhParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}*/
+		}
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
@@ -190,7 +188,7 @@ public class DischargeSummaryDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DischargeSummaryRecord");
 
 		// Set language of the resource content
@@ -224,7 +222,7 @@ public class DischargeSummaryDdhParser {
 		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
 
 		// Set Time stamp
-		composition.setDateElement(new DateTimeType(new Date(dto.getCreatedAt())));
+		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
 		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));
@@ -245,7 +243,7 @@ public class DischargeSummaryDdhParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		/*if (Objects.nonNull(dto.getConditions())) {
+		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					SectionComponent section = new SectionComponent();
@@ -291,7 +289,7 @@ public class DischargeSummaryDdhParser {
 					sectionList.add(section);
 				}
 			}
-		}*/
+		}
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {

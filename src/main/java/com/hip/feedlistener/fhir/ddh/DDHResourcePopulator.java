@@ -873,7 +873,7 @@ public class DDHResourcePopulator {
 		observation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "29463-7", "Body weight")).setText("BMI"));
 		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		observation.setEffective(new DateTimeType(new Date(dto.getCreatedAt())));
+		observation.setEffective(new DateTimeType(dto.getCreatedAt()));
 		observation.setValue(
 				new Quantity().setValue(16.2).setUnit("kg/m2").setSystem("http://unitsofmeasure.org").setCode("kg/m2"));
 
