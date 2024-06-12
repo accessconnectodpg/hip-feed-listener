@@ -22,23 +22,20 @@ import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 
+import com.ahi.fhir.model.Type;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
 public class PrescriptionDdhParser {
-	
 
 	static String compUUID = null;
-	static String fullUrl="urn:uuid:";
-
+	static String fullUrl = "urn:uuid:";
 
 	public static Bundle populatePrescriptionBundle(CareContextData dto) {
-		
-		//String fullUrl="https://ahiresearch.in/";
-		
-		
+
+		// String fullUrl="https://ahiresearch.in/";
 
 		Bundle prescriptionBundle = new Bundle();
 
@@ -72,11 +69,11 @@ public class PrescriptionDdhParser {
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		compUUID = UUID.randomUUID().toString();
-		bundleEntry1.setFullUrl(fullUrl+compUUID);
+		bundleEntry1.setFullUrl(fullUrl + compUUID);
 		bundleEntry1.setResource(populatePrescriptionCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl(fullUrl+ dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setFullUrl(fullUrl + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
@@ -124,7 +121,8 @@ public class PrescriptionDdhParser {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					bundleEntry
+							.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -164,7 +162,8 @@ public class PrescriptionDdhParser {
 
 		// Kind of composition ("Prescription record ")
 		composition
-				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
+				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record"))
+						.setText("Prescription record"));
 
 		// Set subject - Who and/or what the composition/DischargeSummary record is
 		// about
@@ -172,15 +171,14 @@ public class PrescriptionDdhParser {
 				.setDisplay("Patient"));
 
 		// Set Context of the Composition
-		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId())
-				.setDisplay("Encounter"));
-
+		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
 
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
-		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));
+		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId())
+				.setDisplay("Practitioner"));
 
 		// Set a Human Readable name/title
 		composition.setTitle("Prescription record");
@@ -204,7 +202,8 @@ public class PrescriptionDdhParser {
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId())
+							.setType("MedicationRequest"));
 					// sectionList.add(section);
 				}
 			}
@@ -213,7 +212,8 @@ public class PrescriptionDdhParser {
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId())
+							.setType("Binary"));
 					// sectionList.add(section);
 				}
 			}

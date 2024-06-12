@@ -188,7 +188,7 @@ public class DiagnosticReportDdhParser {
 		composition.addAuthor(new Reference().setReference(fullUrl+ dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
-		composition.setTitle("Diagnostic Report");
+		composition.setTitle("Diagnostic Report- Lab");
 
 		// Set confidentiality as defined by affinity domain
 		composition.setConfidentiality(DocumentConfidentiality.N);
@@ -204,7 +204,7 @@ public class DiagnosticReportDdhParser {
 		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
 		SectionComponent section = new SectionComponent();
-		section.setTitle("Reports");
+		section.setTitle("Hematology report");
 		section.setCode(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
 
