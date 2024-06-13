@@ -110,7 +110,7 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 
-		if (Objects.nonNull(dto.getConditions())) {
+		/*if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -163,7 +163,7 @@ public class DischargeSummaryDdhParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}
+		}*/
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
@@ -243,7 +243,7 @@ public class DischargeSummaryDdhParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		if (Objects.nonNull(dto.getConditions())) {
+		/*if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					SectionComponent section = new SectionComponent();
@@ -289,7 +289,7 @@ public class DischargeSummaryDdhParser {
 					sectionList.add(section);
 				}
 			}
-		}
+		}*/
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {

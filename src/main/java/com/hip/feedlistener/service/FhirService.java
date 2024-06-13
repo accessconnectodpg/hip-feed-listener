@@ -132,6 +132,7 @@ public class FhirService {
 				String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
 						data.getHiType(), "");
 				String writePath = dirPath + "/" + data.getFileName() + ".json";
+				logger.info("Fhir Servive Line 135"+writePath);
 				FileWriter file = new FileWriter(writePath);
 				file.write(data.getDecryptedData());
 				file.close();
@@ -150,10 +151,13 @@ public class FhirService {
 		String dirPath = rootPath;
 		for (String dir : paths) {
 			Path p = Paths.get(dirPath);
+			logger.info("Fhir Service 154"+p.toString());
 			dirPath = dirPath + "/" + dir;
-			if (!Files.exists(p)) {
+
+			logger.info("Fhir Service 157"+dirPath);
+			/*if (!Files.exists(p)) {*/
 				Files.createDirectories(p);
-			}
+			/*}*/
 		}
 		return dirPath;
 	}
