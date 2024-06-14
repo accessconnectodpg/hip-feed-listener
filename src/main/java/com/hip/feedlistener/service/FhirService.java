@@ -57,10 +57,11 @@ public class FhirService {
 		for (String careContextId : request.getCareContexts()) {
 			for (String hiType : request.getHiTypes()) {
 
+				logger.info("HiType for this iteration: " + hiType);
 				String pathString = rootPath + "/" + request.getPatientId() + "/" + careContextId + "/"
 						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
 
-				logger.info("FHIR data path: " + pathString);
+				// logger.info("FHIR data path: " + pathString);
 
 				Path filePath = Paths.get(pathString);
 
@@ -105,7 +106,6 @@ public class FhirService {
 				HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirCheckSums.get(i),
 						hiType, i, totalPage);
 
-				// System.out.println(data);
 				HttpHeaders headers = new HttpHeaders();
 				headers.add("X-HIP-ID", "1234");
 				headers.add("Content-Type", "application/json");
@@ -126,13 +126,15 @@ public class FhirService {
 
 	}
 
+	//This method is responsible for writing the data at hospital location for HIU Raised Consent Request
 	public void pushDataToHiu(HiuDataWriter data) {
 		try {
 			if (Objects.nonNull(data.getDecryptedData())) {
+				logger.info("HiuDataWriter Object: " + data.toString());
 				String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
 						data.getHiType(), "");
 				String writePath = dirPath + "/" + data.getFileName() + ".json";
-				logger.info("Fhir Servive Line 135"+writePath);
+				logger.info("HIU data write location:" + writePath);
 				FileWriter file = new FileWriter(writePath);
 				file.write(data.getDecryptedData());
 				file.close();
@@ -145,32 +147,27 @@ public class FhirService {
 
 	private String createDirectory(String rootPath, String... paths) throws IOException {
 
-		logger.info(rootPath);
-		logger.info(paths.toString());
-
 		String dirPath = rootPath;
 		for (String dir : paths) {
 			Path p = Paths.get(dirPath);
-			logger.info("Fhir Service 154"+p.toString());
 			dirPath = dirPath + "/" + dir;
 
-			logger.info("Fhir Service 157"+dirPath);
-			/*if (!Files.exists(p)) {*/
-				Files.createDirectories(p);
-			/*}*/
+			if (!Files.exists(p)) {
+			Files.createDirectories(p);
+			 }
 		}
 		return dirPath;
 	}
 
 	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
-		
+
 		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
 		logger.info("Path string to view the data is " + pathString);
 
 		Path filePath = Paths.get(pathString);
 		String content = "";
 		if (Files.exists(filePath)) {
-        logger.info("File exists at: " + filePath.toString());
+			logger.info("File exists at: " + filePath.toString());
 			Stream<String> lines;
 			try {
 				lines = Files.lines(filePath);
