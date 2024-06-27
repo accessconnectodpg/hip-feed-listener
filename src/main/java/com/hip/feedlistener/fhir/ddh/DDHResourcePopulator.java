@@ -203,9 +203,9 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Appointment Resource
-	public static Appointment populateAppointmentResource(CareContextData dto) {
+	public static Appointment populateAppointmentResource(CareContextData dto , String id) {
 		Appointment appointment = new Appointment();
-		appointment.setId(dto.getVisitId());
+		appointment.setId(id);
 		appointment.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Appointment");
 		appointment.setStatus(AppointmentStatus.BOOKED);
 		appointment.getParticipant().add(new AppointmentParticipantComponent()
@@ -591,8 +591,8 @@ public class DDHResourcePopulator {
 	public static Organization populateOrganizationResource(OrganizationData org) {
 		Organization organization = new Organization();
 		// organization.setId("Organization-01");
-		// organization.setId(org.getId());
-		organization.setId(org.getName());
+		 organization.setId(org.getId());
+		//organization.setId(org.getName());
 		// organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
 		organization.getIdentifier()
 				.add(new Identifier()

@@ -101,9 +101,9 @@ public class PatientDataFeedConsumer {
 			//logger.info("====Bundle=======" + ctx.newJsonParser().encodeResourceToString(bundle));
 			
 			FhirDataBundle data = FhirDataBundle.builder()
-					.contextId(request.getVisitId())
+					.contextId(request.getContextId())
 					.hiType(request.getHiType())
-					.visitId(request.getVisitId())
+					.visitId(request.getContextId())
 					//.patientId(request.getPatient().getPatientId())
 					.patientId(request.getPatient().getAbhaNumber())
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))

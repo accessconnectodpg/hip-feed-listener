@@ -40,6 +40,7 @@ public class DischargeSummaryDdhParser {
 	
 	static String compUUID = null;
 	static String fullUrl="urn:uuid:";
+	static String appointmentID = null;
 
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 
@@ -84,24 +85,25 @@ public class DischargeSummaryDdhParser {
 		bundleEntry1.setResource(populateDischargeSummaryCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl(fullUrl+"Patient/" + dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setFullUrl(fullUrl + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl(fullUrl+"Practitioner/" + dto.getDoctor().getId());
+		bundleEntry3.setFullUrl(fullUrl + dto.getDoctor().getId());
 		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl(fullUrl+"Organization/" + dto.getOrganization().getId());
+		bundleEntry4.setFullUrl(fullUrl + dto.getOrganization().getId());
 		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		bundleEntry5.setFullUrl(fullUrl+"Encounter/" + dto.getVisitId());
+		bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
 		bundleEntry5.setResource(DDHResourcePopulator.populateEncounterResource(dto));
 
 		BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
-		bundleEntry6.setFullUrl(fullUrl+"Appointment/" + dto.getVisitId());
-		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto));
+		appointmentID = UUID.randomUUID().toString();
+		bundleEntry6.setFullUrl(fullUrl+ appointmentID);
+		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto,appointmentID));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -110,11 +112,11 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 
-		/*if (Objects.nonNull(dto.getConditions())) {
+		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"Condition/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl+ obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -125,7 +127,7 @@ public class DischargeSummaryDdhParser {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"DiagnosticReport/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateDiagonosticReportResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -136,7 +138,7 @@ public class DischargeSummaryDdhParser {
 			if (dto.getObservations().size() > 0) {
 				for (ObservationDTO obj : dto.getObservations()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"Observation/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateObservationResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -147,7 +149,7 @@ public class DischargeSummaryDdhParser {
 			if (dto.getProcedures().size() > 0) {
 				for (ProcedureDTO obj : dto.getProcedures()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"Procedure/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -158,18 +160,18 @@ public class DischargeSummaryDdhParser {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"MedicationRequest/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateMedicationRequestResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}*/
+		}
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+"DocumentReference/" + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -243,7 +245,7 @@ public class DischargeSummaryDdhParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		/*if (Objects.nonNull(dto.getConditions())) {
+		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					SectionComponent section = new SectionComponent();
@@ -289,7 +291,7 @@ public class DischargeSummaryDdhParser {
 					sectionList.add(section);
 				}
 			}
-		}*/
+		}
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
@@ -298,7 +300,7 @@ public class DischargeSummaryDdhParser {
 					section.setTitle("Document Reference");
 					section.setCode(
 							new CodeableConcept(new Coding("http://snomed.info/sct", "373942005", "Discharge summary")))
-							.addEntry(new Reference().setReference("DocumentReference/" + obj.getId()));
+							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					sectionList.add(section);
 				}
 			}
