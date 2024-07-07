@@ -204,7 +204,7 @@ public class DiagnosticReportDdhParser {
 		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
 		SectionComponent section = new SectionComponent();
-		section.setTitle("Hematology report");
+		section.setTitle("Diagnostic Reports");
 		section.setCode(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
 
