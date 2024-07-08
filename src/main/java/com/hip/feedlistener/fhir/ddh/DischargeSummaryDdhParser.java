@@ -1,12 +1,10 @@
 package com.hip.feedlistener.fhir.ddh;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import org.apache.commons.text.StringEscapeUtils;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.Bundle.BundleType;
@@ -23,8 +21,6 @@ import org.hl7.fhir.r4.model.Meta;
 import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,16 +33,16 @@ import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
 public class DischargeSummaryDdhParser {
-	
+
 	static String compUUID = null;
-	static String fullUrl="urn:uuid:";
+	static String fullUrl = "urn:uuid:";
 	static String appointmentID = null;
 
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 
 	public static Bundle populateDischargeSummaryBundle(CareContextData dto) {
-		
-		//String fullUrl="https://ahiresearch.in/";
+
+		// String fullUrl="https://ahiresearch.in/";
 
 		Bundle dischargeSummaryBundle = new Bundle();
 
@@ -56,7 +52,7 @@ public class DischargeSummaryDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = dischargeSummaryBundle.getMeta();
 		meta.setVersionId("2");
-		//meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
+		// meta.setLastUpdatedElement(new InstantType(new Date(dto.getCreatedAt())));
 		meta.setLastUpdatedElement(new InstantType((dto.getStartDate())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
@@ -73,7 +69,6 @@ public class DischargeSummaryDdhParser {
 		// Set Bundle Type
 		dischargeSummaryBundle.setType(BundleType.DOCUMENT);
 
-		
 		dischargeSummaryBundle.setTimestampElement(new InstantType((dto.getStartDate())));
 
 		// Add resources entries for bundle with Full URL
@@ -81,7 +76,7 @@ public class DischargeSummaryDdhParser {
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		compUUID = UUID.randomUUID().toString();
-		bundleEntry1.setFullUrl(fullUrl+compUUID);
+		bundleEntry1.setFullUrl(fullUrl + compUUID);
 		bundleEntry1.setResource(populateDischargeSummaryCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
@@ -102,8 +97,8 @@ public class DischargeSummaryDdhParser {
 
 		BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
 		appointmentID = UUID.randomUUID().toString();
-		bundleEntry6.setFullUrl(fullUrl+ appointmentID);
-		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto,appointmentID));
+		bundleEntry6.setFullUrl(fullUrl + appointmentID);
+		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto, appointmentID));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -116,7 +111,7 @@ public class DischargeSummaryDdhParser {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl+ obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -172,7 +167,8 @@ public class DischargeSummaryDdhParser {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					bundleEntry
+							.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -199,9 +195,10 @@ public class DischargeSummaryDdhParser {
 		// Plain text representation of the concept
 		Narrative text = composition.getText();
 		text.setStatus((NarrativeStatus.GENERATED));
-         
-		//text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dto.getDischargesummaries().get(0).getSummary().trim() + "</div>");
-        text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Discharhge Summary</div>");
+
+		// text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" +
+		// dto.getDischargesummaries().get(0).getSummary().trim() + "</div>");
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Discharhge Summary</div>");
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
 		identifier.setSystem("https://ndhm.in/phr");
@@ -217,8 +214,8 @@ public class DischargeSummaryDdhParser {
 
 		// Set subject - Who and/or what the composition/DischargeSummary record is
 		// about
-		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber()).
-		setDisplay("Patient"));
+		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
+				.setDisplay("Patient"));
 
 		// Set Context of the Composition
 		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
@@ -256,7 +253,7 @@ public class DischargeSummaryDdhParser {
 				}
 			}
 		}
-		
+
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {

@@ -1,6 +1,5 @@
 package com.hip.feedlistener.fhir.ddh;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -22,7 +21,6 @@ import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 
-import com.ahi.fhir.model.Type;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
@@ -177,8 +175,8 @@ public class PrescriptionDdhParser {
 		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
-		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId())
-				.setDisplay("Practitioner"));
+		composition
+				.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()).setDisplay("Practitioner"));
 
 		// Set a Human Readable name/title
 		composition.setTitle("Prescription record");
@@ -202,8 +200,7 @@ public class PrescriptionDdhParser {
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId())
-							.setType("MedicationRequest"));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("MedicationRequest"));
 					// sectionList.add(section);
 				}
 			}
@@ -212,8 +209,7 @@ public class PrescriptionDdhParser {
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId())
-							.setType("Binary"));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("Binary"));
 					// sectionList.add(section);
 				}
 			}

@@ -1,6 +1,5 @@
 package com.hip.feedlistener.fhir.ddh;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -27,15 +26,14 @@ import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
 public class DiagnosticReportDdhParser {
-	
 
 	static String compUUID = null;
-	static String fullUrl="urn:uuid:";
+	static String fullUrl = "urn:uuid:";
 
 	public static Bundle populateDiagnosticReportBundle(CareContextData dto) {
 
 		// dummy URL
-		//String fullUrl = "https://ahiresearch.in/";
+		// String fullUrl = "https://ahiresearch.in/";
 
 		Bundle diagnosticReportBundle = new Bundle();
 
@@ -69,38 +67,39 @@ public class DiagnosticReportDdhParser {
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
 		compUUID = UUID.randomUUID().toString();
-		bundleEntry1.setFullUrl(fullUrl+compUUID);
+		bundleEntry1.setFullUrl(fullUrl + compUUID);
 		bundleEntry1.setResource(populateDiagnosticReportCompositionResource(dto));
 
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl(fullUrl  + dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setFullUrl(fullUrl + dto.getPatient().getPatientReferenceNumber());
 		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl(fullUrl  + dto.getDoctor().getId());
+		bundleEntry3.setFullUrl(fullUrl + dto.getDoctor().getId());
 		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl(fullUrl + dto.getOrganization().getId());
 		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
-		
-		/*BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-		//bundleEntry.setFullUrl(fullUrl + "Media/" + obj.getId());
-		bundleEntry5.setFullUrl(fullUrl + "Media/Media-01");
-		bundleEntry5.setResource(DDHResourcePopulator.populateMediaResource());*/
-		
+
+		/*
+		 * BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+		 * //bundleEntry.setFullUrl(fullUrl + "Media/" + obj.getId());
+		 * bundleEntry5.setFullUrl(fullUrl + "Media/Media-01");
+		 * bundleEntry5.setResource(DDHResourcePopulator.populateMediaResource());
+		 */
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
-		//listBundleEntries.add(bundleEntry5);
+		// listBundleEntries.add(bundleEntry5);
 
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl +obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateDiagonosticReportResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
@@ -111,30 +110,30 @@ public class DiagnosticReportDdhParser {
 			if (dto.getObservations().size() > 0) {
 				for (ObservationDTO obj : dto.getObservations()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl +  obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateObservationResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
 		}
-		
+
 		if (Objects.nonNull(dto.getMedia())) {
 			if (dto.getMedia().size() > 0) {
 				for (MediaDTO obj : dto.getMedia()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					//bundleEntry.setFullUrl(fullUrl + "Media/" + obj.getId());
+					// bundleEntry.setFullUrl(fullUrl + "Media/" + obj.getId());
 					bundleEntry.setFullUrl(fullUrl + "Media/Media-01");
-					//bundleEntry.setResource(DDHResourcePopulator.populateMediaResource(obj));
+					// bundleEntry.setResource(DDHResourcePopulator.populateMediaResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
 		}
-		
+
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl  + obj.getId());
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry
 							.setResource(DDHResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
@@ -179,13 +178,12 @@ public class DiagnosticReportDdhParser {
 		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
 
-
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/Diagnostic Report
 		// record
-		composition.addAuthor(new Reference().setReference(fullUrl+ dto.getDoctor().getId()));
+		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
 		composition.setTitle("Diagnostic Report- Lab");
@@ -204,15 +202,14 @@ public class DiagnosticReportDdhParser {
 		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
 		SectionComponent section = new SectionComponent();
-		section.setTitle("Diagnostic Reports");
+		section.setTitle("Lab Reports");
 		section.setCode(
 				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
 
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId())
-							.setType("DiagnosticReport"));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("DiagnosticReport"));
 				}
 			}
 		}
@@ -220,8 +217,7 @@ public class DiagnosticReportDdhParser {
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId())
-							.setType("DocumentReference"));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("DocumentReference"));
 				}
 			}
 		}
