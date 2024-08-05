@@ -36,7 +36,7 @@ public class CareContextService {
 				.abhaId(data.getPatient().getHealthId())
 				.abhaNumber(data.getPatient().getHealthId())
 				.patientReferenceNumber(data.getPatient().getPatientReferenceNumber())
-				.careContextReferenceNumber(data.getVisitId()).careContextDisplay(data.getTitle())
+				.careContextReferenceNumber(data.getContextId()).careContextDisplay(data.getTitle())
 				.patientFirstName(data.getPatient().getGivenName()).patientMiddleName(data.getPatient().getMiddleName())
 				.patientLastName(data.getPatient().getFamilyName()).birthDate(data.getPatient().getBirthDate())
 				//.gender(Gender.valueOf(data.getPatient().getGender()))

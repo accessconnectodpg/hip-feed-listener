@@ -16,6 +16,7 @@ import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.ddh.DiagnosticReportDdhParser;
 import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
+import com.hip.feedlistener.fhir.ddh.OPConsultNoteDdhParser;
 import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
@@ -56,23 +57,16 @@ public class PatientDataFeedConsumer {
 
 		switch (request.getHiType()) {
 			case DIAGNOSTIC_REPORT:
-				//bundle = DiagnosticReportParser.populateDiagnosticReportLabBundle(request);
-				//bundle = DiagnosticReportFHIRParser.populateDiagnosticReportBundle(request);
 				bundle = DiagnosticReportDdhParser.populateDiagnosticReportBundle(request);
 				break;
 			case DISCHARGE_SUMMARY:
-				//bundle = DischargeSummaryParser.populateDischargeSummaryBundle(request);
-				//bundle= DischargeSummaryFHIRParser.populateDischargeSummaryBundle(request);
 				bundle= DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
 				break;
 			case PRESCRIPTION:
-				//bundle= PrescriptionParser.populatePrescriptionBundle(request);
-				//bundle= PrescriptionFHIRParser.populatePrescriptionBundle(request);
 				bundle= PrescriptionDdhParser.populatePrescriptionBundle(request);
 				break;
 			case OP_CONSULTATION:
-				//bundle= OPConsultNoteParser.populateOPConsultNoteBundle(request);
-				bundle = OPConsultNoteFHIRParser.populateOPConsultNoteBundle(request);
+				bundle = OPConsultNoteDdhParser.populateOPConsultNoteBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
 				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
