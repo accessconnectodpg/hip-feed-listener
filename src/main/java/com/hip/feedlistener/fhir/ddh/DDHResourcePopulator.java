@@ -182,9 +182,9 @@ public class DDHResourcePopulator {
 				.setDisplay("Patient"));
 
 		
-		  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
+		/*  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
 		  dto.getCode().getCode(), dto.getCode().getDisplay()))
-		  .setText(dto.getCode().getText());
+		  .setText(dto.getCode().getText());*/
 		
 		//condition.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction")));
 		 
@@ -240,9 +240,9 @@ public class DDHResourcePopulator {
 		diagnosticReport.setSubject(new Reference(fullUrl + dto.getSubjectId()));
 
 		// not present in DDH
-		diagnosticReport.setCode(new CodeableConcept( new
+		/*diagnosticReport.setCode(new CodeableConcept( new
 		 Coding(dto.getCode().getSystem(), dto.getCode().getCode(),
-		 dto.getCode().getDisplay())));
+		 dto.getCode().getDisplay())));*/
 		 
 
 		diagnosticReport.getResultsInterpreter()
@@ -444,8 +444,8 @@ public class DDHResourcePopulator {
 		medicationRequest.setStatus(MedicationRequestStatus.fromCode(dto.getStatus()));
 		medicationRequest.setIntent(MedicationRequestIntent.fromCode(dto.getIntent()));
 
-		medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
-				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));
+		/*medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
+				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));*/
 
 		medicationRequest.setSubject(new Reference().setReference(fullUrl + dto.getSubject().getPatientId())
 				.setDisplay(dto.getSubject().getFullName()));
@@ -494,8 +494,8 @@ public class DDHResourcePopulator {
 				.setTiming(new Timing().setRepeat(new TimingRepeatComponent()
 						.setFrequency(dto.getDosage().getFrequency()).setPeriod(dto.getDosage().getPeriod())
 						.setPeriodUnit(UnitsOfTime.fromCode(periodUnit))))
-				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
-						dto.getDosage().getRoute().getCode(), dto.getDosage().getRoute().getDisplay() + " Route")))
+				/*.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
+						dto.getDosage().getRoute().getCode(), dto.getDosage().getRoute().getDisplay() + " Route")))*/
 
 		/*
 		 * .setMethod(new CodeableConcept(new Coding("https://ahiresearch.in",
@@ -548,7 +548,7 @@ public class DDHResourcePopulator {
 
 		observation.setStatus(ObservationStatus.fromCode(dto.getStatus()));
 
-		observation.setCode(new CodeableConcept(
+		/*observation.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
 				.setText(dto.getCode().getText()));
 
@@ -556,7 +556,7 @@ public class DDHResourcePopulator {
 			observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
 					.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
 					.setSystem(dto.getValue().getCode().getUrl()));
-		}
+		}*/
 
 		if (dto.getReferenceRange() != null) {
 			// For high value range
