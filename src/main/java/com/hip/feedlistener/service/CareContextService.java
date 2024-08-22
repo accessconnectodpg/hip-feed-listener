@@ -16,8 +16,7 @@ import com.ahi.fhir.model.request.CareContextIndex;
 @Service
 public class CareContextService {
 
-	@Value("${HIP_ID}")
-	private String HIP_ID;
+	
 	
 	@Value("${ahi_rootUrl}")
 	private String ahiRootUrl;
@@ -32,7 +31,7 @@ public class CareContextService {
 	
 	public void indexCareContext(CareContextData data) {
 
-		CareContextIndex entity = CareContextIndex.builder().hipId(HIP_ID)
+		CareContextIndex entity = CareContextIndex.builder().hipId(data.getHipId())
 				.abhaId(data.getPatient().getHealthId())
 				.abhaNumber(data.getPatient().getHealthId())
 				.patientReferenceNumber(data.getPatient().getPatientReferenceNumber())

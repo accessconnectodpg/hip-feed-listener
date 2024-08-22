@@ -101,6 +101,7 @@ public class PatientDataFeedConsumer {
 					//.patientId(request.getPatient().getPatientId())
 					.patientId(request.getPatient().getAbhaNumber())
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
+					.hipId(request.getHipId())
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 		
