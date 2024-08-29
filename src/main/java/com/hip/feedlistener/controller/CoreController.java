@@ -32,8 +32,8 @@ public class CoreController {
 	}
 
 	// This end point is called by HIP to read the health data from hospital location
-	@PostMapping("/${HIP_ID}/read/data")
-	public String readData(@RequestBody HipDataReader data) {
+	@PostMapping("/{hipId}/read/data")
+	public String readData(@PathVariable String hipId,@RequestBody HipDataReader data) {
 
 		logger.info("Reading data for patient: "+ data.getPatientId());
 

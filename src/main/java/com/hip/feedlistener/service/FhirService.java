@@ -61,7 +61,7 @@ public class FhirService {
 				String pathString = rootPath + "/" + request.getPatientId() + "/" + careContextId + "/"
 						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
 
-				// logger.info("FHIR data path: " + pathString);
+				 logger.info("FHIR data path: " + pathString);
 
 				Path filePath = Paths.get(pathString);
 
