@@ -52,13 +52,13 @@ public class FhirService {
 
 	private static final Logger logger = LoggerFactory.getLogger(FhirService.class);
 
-	public void pushDataToHip(HipDataReader request) {
+	public void pushDataToHip(String hipId,HipDataReader request) {
 
 		for (String careContextId : request.getCareContexts()) {
 			for (String hiType : request.getHiTypes()) {
 
 				logger.info("HiType for this iteration: " + hiType);
-				String pathString = rootPath + "/" + request.getPatientId() + "/" + careContextId + "/"
+				String pathString = rootPath + "/" +hipId + "/"+ request.getPatientId() + "/" + careContextId + "/"
 						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
 
 				// logger.info("FHIR data path: " + pathString);
