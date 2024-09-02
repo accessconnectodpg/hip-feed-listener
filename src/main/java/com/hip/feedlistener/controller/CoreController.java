@@ -35,9 +35,9 @@ public class CoreController {
 	@PostMapping("/{hipId}/read/data")
 	public String readData(@PathVariable String hipId,@RequestBody HipDataReader data) {
 
-		logger.info("Reading data for patient: "+ data.getPatientId());
+		logger.info("HIP ID :"+hipId+"Reading data for patient: "+ data.getPatientId());
 
-		this.fhirService.pushDataToHip(data);
+		this.fhirService.pushDataToHip(hipId,data);
 		
 		return "success";
 	}

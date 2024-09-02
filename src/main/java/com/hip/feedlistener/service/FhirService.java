@@ -52,21 +52,22 @@ public class FhirService {
 
 	private static final Logger logger = LoggerFactory.getLogger(FhirService.class);
 
-	public void pushDataToHip(HipDataReader request) {
+	public void pushDataToHip(String hipId,HipDataReader request) {
 
 		for (String careContextId : request.getCareContexts()) {
 			for (String hiType : request.getHiTypes()) {
-
+                logger.info("HIP ID:"+hipId);
 				logger.info("HiType for this iteration: " + hiType);
-				String pathString = rootPath + "/" + request.getPatientId() + "/" + careContextId + "/"
+				logger.info("Root Path:"+rootPath);
+				String pathString = rootPath + "/" +hipId + "/"+  request.getPatientId() + "/" + careContextId + "/"
 						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
 
 				 logger.info("FHIR data path: " + pathString);
 
 				Path filePath = Paths.get(pathString);
-
+                logger.info("FILE PATH"+filePath.toString());
 				if (Files.exists(filePath)) {
-
+                logger.info("Inside If");
 					Stream<String> lines;
 					try {
 						lines = Files.lines(filePath);
@@ -97,7 +98,7 @@ public class FhirService {
 	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
 
 		try {
-
+             logger.info("PUBLISH TO HIP METHOD");
 			List<String> fhirCheckSums = StringUtils.split(fhirData, 500000);
 			int totalPage = fhirCheckSums.size();
 
@@ -133,7 +134,7 @@ public class FhirService {
 				logger.info("HiuDataWriter Object: " + data.toString());
 				String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
 						data.getHiType(), "");
-				String writePath = dirPath + "/" + data.getFileName() + ".json";
+				String writePath = dirPath +  data.getFileName() + ".json";
 				logger.info("HIU data write location:" + writePath);
 				FileWriter file = new FileWriter(writePath);
 				file.write(data.getDecryptedData());
