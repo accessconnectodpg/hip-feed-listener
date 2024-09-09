@@ -42,7 +42,8 @@ public class FhirWriter {
 			JsonElement el = JsonParser.parseString(jsonData);
 			jsonData = gson.toJson(el);
 			
-			String dirPath = createDirectory(dataBundle.getPatientId(), dataBundle.getVisitId(), dataBundle.getHiType().name(), dataBundle.getContextId());
+			String dirPath = createDirectory(dataBundle.getPatientId(), dataBundle.getVisitId(), dataBundle.getHiType().name(), dataBundle.getContextId()
+					,dataBundle.getHipId());
 			filePath = writeFhirToPath(dirPath, dataBundle.getVisitId()+".json", jsonData);
 			
 			System.out.println("=========FHIR data written at location=====");
@@ -58,10 +59,10 @@ public class FhirWriter {
 
 	}
 
-	private String createDirectory(String patientId,String visitId, String hiType,String carContextId) throws Exception {
+	private String createDirectory(String patientId,String visitId, String hiType,String carContextId,String hipId) throws Exception {
 
 		List<String> directoryList = new ArrayList<>();
-		
+		directoryList.add(hipId);
 		directoryList.add(patientId);
 		directoryList.add(visitId);
 		directoryList.add(hiType);

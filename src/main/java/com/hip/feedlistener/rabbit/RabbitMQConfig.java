@@ -39,6 +39,13 @@ public class RabbitMQConfig {
 	@Value("${rabbitmq.link.status.update.routing.key}")
 	private String linkStatusUpdateRoutingKey;
 
+	
+	@Value("${rabbitmq.fhir.data.delete.queue}")
+    private String hiuDeleteQueue;
+
+    @Value("${rabbitmq.fhir.data.delete.routing.key}")
+    private String hiuDeleteRoutingKey;
+    
 	@Bean
 	public Queue patientDataRequestQueue() {
 		return new Queue(patientDataRequestQueue);
@@ -59,6 +66,10 @@ public class RabbitMQConfig {
 		return new Queue(linkStatusUpdateQueue);
 	}
 	
+	@Bean
+    public Queue hiuDeleteQueue(){
+        return new Queue(hiuDeleteQueue);
+    }
 
 	@Bean
 	public TopicExchange exchange() {
@@ -84,6 +95,14 @@ public class RabbitMQConfig {
 	public Binding readFlagUpdateBinding() {
 		return BindingBuilder.bind(readFlagUpdateQueue()).to(exchange()).with(readFlagUpdateRoutingKey);
 	}
+	
+	@Bean
+	public Binding fhirDataDeleteBinding(){
+	        return BindingBuilder
+	                .bind(hiuDeleteQueue())
+	                .to(exchange())
+	                .with(hiuDeleteRoutingKey);
+	    }
 
 	@Bean
 	public MessageConverter converter() {

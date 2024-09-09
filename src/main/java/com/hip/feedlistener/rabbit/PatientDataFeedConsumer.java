@@ -101,14 +101,15 @@ public class PatientDataFeedConsumer {
 					//.patientId(request.getPatient().getPatientId())
 					.patientId(request.getPatient().getAbhaNumber())
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
+					.hipId(request.getHipId())
 					.build();
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 		
 		}
 		
 		// Data indexing on HIP wrapper module
-		logger.info("================Data indexing on HIP wrapper module=================");
-		careContextService.indexCareContext(request);
+		//logger.info("================Data indexing on HIP wrapper module=================");
+		//careContextService.indexCareContext(request);
 		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
 		
 	}
