@@ -25,6 +25,8 @@ import org.hl7.fhir.r4.model.Reference;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
+import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
+import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
@@ -109,6 +111,28 @@ public class OPConsultNoteDdhParser {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
+			}
+		}
+		
+		if (Objects.nonNull(dto.getDiagnosticReports())) {
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateDiagonosticReportResource(obj));
+					listBundleEntries.add(bundleEntry);
+				}
+			}
+		}
+		
+		if (Objects.nonNull(dto.getObservations())) {
+			if (dto.getObservations().size() > 0) {
+				for (ObservationDTO obj : dto.getObservations()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
+					bundleEntry.setResource(DDHResourcePopulator.populateObservationResource(obj));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -241,12 +265,27 @@ public class OPConsultNoteDdhParser {
 				}
 			}
 		}
+		
+	
+
 
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					SectionComponent section = new SectionComponent();
 					section.setTitle("Medications");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+					sectionList.add(section);
+				}
+			}
+		}
+		
+		if (Objects.nonNull(dto.getDiagnosticReports())) {
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Investigations");
 					section.setCode(new CodeableConcept(new Coding()))
 							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					sectionList.add(section);
