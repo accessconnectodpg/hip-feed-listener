@@ -2,6 +2,7 @@ package com.hip.feedlistener.service;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -28,6 +29,7 @@ import com.ahi.fhir.utils.StringUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
+import com.hip.feedlistener.rabbit.DataFlowDelete;
 
 @Service
 public class FhirService {
@@ -180,4 +182,28 @@ public class FhirService {
 
 		return content;
 	}
+	
+	public void deleteFolder(DataFlowDelete data) throws IOException {
+
+		String deletePath = hiuRootUrl + "/" + HIU_READ_DIRECTORY + "/" + data.getHiuId() + "/" + data.getConsentId();
+		Path path = Paths.get(deletePath);
+
+		if (Files.exists(path)) {
+		logger.info("Deleting the data for expired consent now");
+		deleteRecursive(path);
+
+		}
+		}
+
+		private void deleteRecursive(Path path) throws IOException {
+		// Check if the path is a directory
+		if (Files.isDirectory(path)) {
+		try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
+		for (Path subPath : directoryStream) {
+		deleteRecursive(subPath); // Recursive call to handle subdirectories
+		}
+		}
+		}
+		Files.delete(path); // Delete the file or empty directory
+		}
 }
