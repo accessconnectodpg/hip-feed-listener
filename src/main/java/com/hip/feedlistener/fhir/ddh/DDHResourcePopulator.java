@@ -69,6 +69,7 @@ import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestIntent;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestStatus;
 import org.hl7.fhir.r4.model.Specimen;
 import org.hl7.fhir.r4.model.Specimen.SpecimenCollectionComponent;
+import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.TimeType;
 import org.hl7.fhir.r4.model.Timing;
 import org.hl7.fhir.r4.model.Timing.TimingRepeatComponent;
@@ -90,6 +91,7 @@ import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 import com.ahi.fhir.model.integrator.Telecom;
+import com.ahi.fhir.model.integrator.VitalsDTO;
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources
@@ -1174,6 +1176,85 @@ public class DDHResourcePopulator {
 	    dischargeObservation.setValue(new DateTimeType(dto.getEndDate()));
 
 	    return dischargeObservation;
+	}
+
+	public static Resource populateVitalResource(CareContextData dto, String vitalId) {
+		Observation observation = new Observation();
+		observation.setId(vitalId);
+		
+		List<VitalsDTO> vitalsList = dto.getVitals(); 
+		 StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+		    narrative.append("<h3>Vital Signs</h3><ul>");
+		    
+		    for (VitalsDTO vital : vitalsList) {
+		        String vitalName = vital.getVitalCode(); // e.g., "Heart Rate"
+		        String vitalValue = vital.getVitalValue(); // e.g., "72"
+		        String unit = vital.getUnit(); // e.g., "bpm"
+		        
+		        observation.addComponent(new Observation.ObservationComponentComponent()
+		                .setCode(new CodeableConcept().setText(vitalName))
+		                .setValue(new Quantity()
+		                    .setValue(Double.parseDouble(vitalValue)) // Convert to double
+		                    .setUnit(unit))); // Set unit
+
+		            // Build narrative for the vital sign
+		            narrative.append("<li>").append(vitalName).append(": ").append(vitalValue).append(" ").append(unit).append("</li>");
+		        }
+		    
+		    narrative.append("</ul></div>");
+		    
+		    // Set the narrative text
+		    observation.getText().setStatus(NarrativeStatus.GENERATED)
+		        .setDivAsString(narrative.toString());
+
+		    return observation;
+	}
+
+	public static Resource populateAdviceResource(CareContextData dto, String adviceId) {
+		
+		String advice="Take rest for 1 week";
+		 Observation observation = new Observation();
+		    observation.setId(adviceId); // Generate a unique ID for the observation
+		    observation.setStatus(Observation.ObservationStatus.FINAL);
+		    observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))); // Replace with appropriate LOINC code
+
+		    observation.addComponent(new Observation.ObservationComponentComponent()
+		            .setCode(new CodeableConcept().setText("Discharge Advice"))
+		            .setValue(new StringType(advice)));
+		    
+		    observation.getText().setStatus(NarrativeStatus.GENERATED)
+	        .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + advice + "</div>");
+
+	    return observation;
+		
+	}
+
+	public static Resource populateExaminationResource(CareContextData dto, String examinationId) {
+		 Observation observation = new Observation();
+		    observation.setId(examinationId);
+		    List<String> physicalExaminations = dto.getPhysicalExaminations(); // Example method
+		    
+		    // Create a narrative to hold all physical examination findings
+		    StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+		    narrative.append("<h3>Physical Examination Findings</h3><ul>");
+		 // Loop through each physical examination finding
+		    for (String finding : physicalExaminations) {
+		        // Create a CodeableConcept for the observation
+		        observation.addComponent(new Observation.ObservationComponentComponent()
+		            .setCode(new CodeableConcept().setText("Physical Examination"))
+		            .setValue(new StringType(finding))); // Set the finding as a string
+
+		        // Build narrative for the physical examination finding
+		        narrative.append("<li>").append(finding).append("</li>");
+		    }
+
+		    narrative.append("</ul></div>");
+
+		    // Set the narrative text
+		    observation.getText().setStatus(NarrativeStatus.GENERATED)
+		        .setDivAsString(narrative.toString());
+
+		    return observation;
 	}
 
 }

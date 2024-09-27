@@ -38,8 +38,10 @@ public class DischargeSummaryDdhParser {
 	static String fullUrl = "urn:uuid:";
 	static String appointmentID = null;
 	static String admissionId = UUID.randomUUID().toString();
-	static String dischargeID = UUID.randomUUID().toString();
+	static String dischargeId = UUID.randomUUID().toString();
 	static String conditionId= UUID.randomUUID().toString();
+	static String adviceId= UUID.randomUUID().toString();
+	static String examinationId= UUID.randomUUID().toString();
 
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 
@@ -115,6 +117,13 @@ public class DischargeSummaryDdhParser {
 		bundleEntry9.setFullUrl(fullUrl + conditionId);
 		bundleEntry9.setResource(DDHResourcePopulator.populateConditionResource(dto.getConditions().get(0),conditionId));
 		
+		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
+		bundleEntry10.setFullUrl(fullUrl + adviceId);
+		bundleEntry10.setResource(DDHResourcePopulator.populateAdviceResource(dto, adviceId));
+		
+		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
+		bundleEntry10.setFullUrl(fullUrl + examinationId);
+		bundleEntry10.setResource(DDHResourcePopulator.populateAdviceResource(dto, examinationId));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -123,6 +132,10 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 		listBundleEntries.add(bundleEntry7);
+		listBundleEntries.add(bundleEntry8);
+		listBundleEntries.add(bundleEntry9);
+		listBundleEntries.add(bundleEntry10);
+		listBundleEntries.add(bundleEntry11);
 
 		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
@@ -341,6 +354,14 @@ public class DischargeSummaryDdhParser {
 			section.setTitle("Presenting Problems");
 			section.setCode(new CodeableConcept(new Coding()))
 			.addEntry((new Reference().setReference(fullUrl + conditionId)));
+			sectionList.add(section);
+		}
+		
+		if(dto.getStartDate()!=null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Advice on Discharge");
+			section.setCode(new CodeableConcept(new Coding()))
+			.addEntry((new Reference().setReference(fullUrl + adviceId)));
 			sectionList.add(section);
 		}
 

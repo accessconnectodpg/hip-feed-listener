@@ -36,6 +36,7 @@ public class OPConsultNoteDdhParser {
 	static String compUUID = null;
 	static String fullUrl = "urn:uuid:";
 	static String appointmentID = null;
+	static String vitalId = UUID.randomUUID().toString();
 
 	public static Bundle populateOPConsultNoteBundle(CareContextData dto) {
 
@@ -97,6 +98,10 @@ public class OPConsultNoteDdhParser {
 		appointmentID = UUID.randomUUID().toString();
 		bundleEntry6.setFullUrl(fullUrl + appointmentID);
 		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto, appointmentID));
+		
+		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
+		bundleEntry7.setFullUrl(fullUrl + vitalId);
+		bundleEntry7.setResource(DDHResourcePopulator.populateVitalResource(dto, vitalId));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -104,6 +109,7 @@ public class OPConsultNoteDdhParser {
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
+		listBundleEntries.add(bundleEntry7);
 
 		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
@@ -330,8 +336,15 @@ public class OPConsultNoteDdhParser {
 			}
 		}
 
+		if(Objects.nonNull(dto.getReport().getContents())) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Vital Signs");
+			section.setCode(new CodeableConcept(
+					new Coding()))
+					.addEntry(new Reference().setReference(fullUrl + vitalId));
+			sectionList.add(section);
+		}
 		composition.setSection(sectionList);
-
 		return composition;
 	}
 
