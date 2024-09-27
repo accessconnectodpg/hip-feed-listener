@@ -100,7 +100,7 @@ import com.ahi.fhir.model.integrator.VitalsDTO;
 public class DDHResourcePopulator {
 
 	private static final Logger logger = LoggerFactory.getLogger(DDHResourcePopulator.class);
-	static String fullUrl="urn:uuid:";
+	static String fullUrl = "urn:uuid:";
 
 	// Populate Patient Resource
 	public static Patient populatePatientResource(PatientData dto) {
@@ -110,24 +110,25 @@ public class DDHResourcePopulator {
 		patient.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient");
 
-		
-		  /*patient.addIdentifier() .setType(new CodeableConcept(new
-		  Coding(dto.getIdentifierType().getSystem(),
-		  dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
-		  .setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());*/
-		 
-		
+		/*
+		 * patient.addIdentifier() .setType(new CodeableConcept(new
+		 * Coding(dto.getIdentifierType().getSystem(),
+		 * dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
+		 * .setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());
+		 */
+
 		List<Identifier> identifiers = new ArrayList<>();
 		Identifier identifier = new Identifier();
 		identifier.setValue(dto.getPatientReferenceNumber());
-		identifier.setType(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v2-0203\"", "MR", "Medical record number")));
-	    identifiers.add(identifier);
-	    
-	    patient.setIdentifier(identifiers);
-		
+		identifier.setType(new CodeableConcept(
+				new Coding("http://terminology.hl7.org/CodeSystem/v2-0203\"", "MR", "Medical record number")));
+		identifiers.add(identifier);
+
+		patient.setIdentifier(identifiers);
+
 		patient.getText().setStatusAsString("generated");
-		patient.getText().setDivAsString(
-				"<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Patient Status</div>");
+		patient.getText()
+				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Patient Status</div>");
 
 		patient.addName().setText(dto.getFullName());
 
@@ -153,22 +154,24 @@ public class DDHResourcePopulator {
 		 * practitioner.addIdentifier() .setType(new CodeableConcept(new
 		 * Coding(dto.getIdentifierType().getSystem(),
 		 * dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
-		 * .setSystem(dto.getSystemUrl()).setValue(dto.getId());*/
-		 
+		 * .setSystem(dto.getSystemUrl()).setValue(dto.getId());
+		 */
+
 		List<Identifier> identifiers = new ArrayList<>();
 		Identifier identifier = new Identifier();
 		identifier.setValue("official");
-		identifier.setType(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")));
-	    identifiers.add(identifier);
-	    
+		identifier.setType(new CodeableConcept(
+				new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MD", "Medical License number")));
+		identifiers.add(identifier);
+
 		practitioner.setIdentifier(identifiers);
-		
+
 		practitioner.addName().setText(dto.getFullName());
 
-		//practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
+		// practitioner.addName().getPrefix().add(new StringType(dto.getPrefix()));
 
-		//practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
-		//practitioner.setName(null)
+		// practitioner.addName().getSuffix().add(new StringType(dto.getSuffix()));
+		// practitioner.setName(null)
 
 		return practitioner;
 	}
@@ -178,23 +181,32 @@ public class DDHResourcePopulator {
 		Condition condition = new Condition();
 		condition.setId(id);
 		condition.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition");
-		
-		condition.setClinicalStatus(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/condition-clinical", "active", "Active")));
 
-		/*condition.getText().setStatus(NarrativeStatus.GENERATED)
-				//.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
-		 .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+dto.getSummary().trim()+"</div>");*/
+		condition.setClinicalStatus(new CodeableConcept(
+				new Coding("http://terminology.hl7.org/CodeSystem/condition-clinical", "active", "Active")));
 
-		condition.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId())
-				.setDisplay("Patient"));
+		/*
+		 * condition.getText().setStatus(NarrativeStatus.GENERATED) //.
+		 * setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>"
+		 * );
+		 * .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().
+		 * trim() +" "+dto.getSummary().trim()+"</div>");
+		 */
+
+		condition.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()).setDisplay("Patient"));
 
 		
-		 /* condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
-		  dto.getCode().getCode(), dto.getCode().getDisplay()))
-		  .setText(dto.getCode().getText());*/
-		
-		condition.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction")));
+		  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
+		 dto.getCode().getCode(), dto.getCode().getDisplay()))
+		 .setText(dto.getCode().getText());
 		 
+		
+		if (dto.getRecordedDate() != null) {
+	        condition.setRecordedDate(dto.getRecordedDate()); // Assuming dto.getRecordedDate() returns a Date
+	    }
+
+		/*condition.setCode(
+				new CodeableConcept(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction")));*/
 
 		return condition;
 	}
@@ -210,22 +222,23 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Appointment Resource
-	public static Appointment populateAppointmentResource(CareContextData dto , String id) {
+	public static Appointment populateAppointmentResource(CareContextData dto, String id) {
 		Appointment appointment = new Appointment();
 		appointment.setId(id);
 		appointment.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Appointment");
 		appointment.setStatus(AppointmentStatus.BOOKED);
-		appointment.getParticipant().add(new AppointmentParticipantComponent()
-				.setActor(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber()))
-				.setStatus(ParticipationStatus.ACCEPTED)
-				.setActor(new Reference().setReference(fullUrl + dto.getDoctor().getId()))
-				.setStatus(ParticipationStatus.ACCEPTED));
+		appointment.getParticipant()
+				.add(new AppointmentParticipantComponent()
+						.setActor(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber()))
+						.setStatus(ParticipationStatus.ACCEPTED)
+						.setActor(new Reference().setReference(fullUrl + dto.getDoctor().getId()))
+						.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType(dto.getStartDate()));
 		appointment.setEndElement(new InstantType(dto.getEndDate()));
 		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
-				appointment.addReasonReference(
-						new Reference().setReference(fullUrl + dto.getConditions().get(0).getId()));
+				appointment
+						.addReasonReference(new Reference().setReference(fullUrl + dto.getConditions().get(0).getId()));
 			}
 		}
 		// appointment.addBasedOn(new
@@ -247,10 +260,8 @@ public class DDHResourcePopulator {
 		diagnosticReport.setSubject(new Reference(fullUrl + dto.getSubjectId()));
 
 		// not present in DDH
-		diagnosticReport.setCode(new CodeableConcept( new
-		 Coding(dto.getCode().getSystem(), dto.getCode().getCode(),
-		 dto.getCode().getDisplay())));
-		 
+		diagnosticReport.setCode(new CodeableConcept(
+				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay())));
 
 		diagnosticReport.getResultsInterpreter()
 				.add(new Reference().setReference(fullUrl + dto.getResultInterpreter().getId())
@@ -271,8 +282,10 @@ public class DDHResourcePopulator {
 		}
 
 		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
-		/*diagnosticReport.getMedia()
-				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));*/
+		/*
+		 * diagnosticReport.getMedia() .add(new DiagnosticReportMediaComponent(new
+		 * Reference().setReference("Media/Media-01")));
+		 */
 
 		return diagnosticReport;
 	}
@@ -304,8 +317,9 @@ public class DDHResourcePopulator {
 		documentReference.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentReference");
 		documentReference.setStatus(DocumentReferenceStatus.CURRENT);
 		documentReference.setDocStatus(ReferredDocumentStatus.FINAL);
-		//documentReference
-			//	.setSubject(new Reference().setReference("Patient/" + patientData.getPatientReferenceNumber()));
+		// documentReference
+		// .setSubject(new Reference().setReference("Patient/" +
+		// patientData.getPatientReferenceNumber()));
 
 		documentReference
 				.setType(new CodeableConcept(new Coding("http://snomed.info/sct", "4241000179101", "Laboratory report"))
@@ -324,7 +338,7 @@ public class DDHResourcePopulator {
 		encounter.setId(dto.getVisitId());
 
 		encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
-		logger.info("EncounterStatus: "+EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase().toString()));
+		logger.info("EncounterStatus: " + EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase().toString()));
 		logger.info(encounter.getStatus().toString());
 
 		encounter.getMeta().setLastUpdatedElement(new InstantType(new Date()))
@@ -332,19 +346,18 @@ public class DDHResourcePopulator {
 
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		if(dto.getDischargesummaries()==null || dto.getDischargesummaries().isEmpty()) {
-			 encounter.setClass_(
-				        new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
-				        .setDisplay("Outpatient Encounter"));
-		}else {
+		if (dto.getDischargesummaries() == null || dto.getDischargesummaries().isEmpty()) {
+			encounter.setClass_(
+					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
+							.setDisplay("Outpatient Encounter"));
+		} else {
 			encounter.setClass_(
 					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "Inpatient Encounter")
-					.setDisplay("Inpatient Encounter"));
+							.setDisplay("Inpatient Encounter"));
 		}
 
 		encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
-		
 
 		encounter.setPeriod(new Period().setStartElement(new DateTimeType(dto.getStartDate()))
 				.setEndElement(new DateTimeType(dto.getEndDate())));
@@ -468,8 +481,11 @@ public class DDHResourcePopulator {
 		medicationRequest.setRequester(new Reference().setReference(fullUrl + dto.getRequester().getId())
 				.setDisplay(dto.getRequester().getFullName()));
 
-		/*medicationRequest.getReasonCode().add(new CodeableConcept(
-				new Coding("http://snomed.info/sct", "11840006", "Traveller's Diarrhea (disorder)")));*/
+		/*
+		 * medicationRequest.getReasonCode().add(new CodeableConcept( new
+		 * Coding("http://snomed.info/sct", "11840006",
+		 * "Traveller's Diarrhea (disorder)")));
+		 */
 
 		/*
 		 * medicationRequest.getReasonCode().add(new CodeableConcept( new
@@ -515,7 +531,6 @@ public class DDHResourcePopulator {
 		 * dto.getDosage().getMethod().getCode(),
 		 * dto.getDosage().getMethod().getDisplay())))
 		 */);
-
 
 		return medicationRequest;
 	}
@@ -604,14 +619,13 @@ public class DDHResourcePopulator {
 	public static Organization populateOrganizationResource(OrganizationData org) {
 		Organization organization = new Organization();
 		// organization.setId("Organization-01");
-		 organization.setId(org.getId());
-		//organization.setId(org.getName());
+		organization.setId(org.getId());
+		// organization.setId(org.getName());
 		// organization.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization");
-		organization.getIdentifier()
-				.add(new Identifier()
-						.setType(new CodeableConcept(
-								new Coding("http://loinc.org", "2571-8", "Triglyceride [Mass/volume] in Serum or Plasma")))
-						.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));
+		organization.getIdentifier().add(new Identifier()
+				.setType(new CodeableConcept(
+						new Coding("http://loinc.org", "2571-8", "Triglyceride [Mass/volume] in Serum or Plasma")))
+				.setSystem("https://facility.ndhm.gov.in").setValue("4567878"));
 		organization.setName(org.getName());
 		/*
 		 * List<ContactPoint> list = new ArrayList<ContactPoint>(); ContactPoint
@@ -1154,112 +1168,127 @@ public class DDHResourcePopulator {
 	public static Resource populateAdmissionDateResource(CareContextData dto, String admissionId) {
 		Observation observation = new Observation();
 		observation.setId(admissionId);
-		
-	    Observation admissionObservation = new Observation();
-	    admissionObservation.setId(admissionId);
-	    admissionObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-admission", 
-	    		new DateTimeType(dto.getStartDate())));
-	    admissionObservation.setCode(new CodeableConcept(new Coding("http://loinc.org", "11883-8", "Date of Admission")));
-	    admissionObservation.setValue(new DateTimeType(dto.getStartDate()));
-	    return admissionObservation;
+
+		Observation admissionObservation = new Observation();
+		admissionObservation.setId(admissionId);
+		admissionObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-admission",
+				new DateTimeType(dto.getStartDate())));
+		admissionObservation
+				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11883-8", "Date of Admission")));
+		admissionObservation.setValue(new DateTimeType(dto.getStartDate()));
+		return admissionObservation;
 	}
 
-	public static Resource populateDischargeDateResource(CareContextData dto,String dischargeId) {
+	public static Resource populateDischargeDateResource(CareContextData dto, String dischargeId) {
 		Observation observation = new Observation();
 		observation.setId(dischargeId);
-	    
-	    // Create an Observation for Date of Discharge
-	    Observation dischargeObservation = new Observation();
-	    dischargeObservation.setId(dischargeId);
-	    dischargeObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-discharge", 
-	    		new DateTimeType(dto.getEndDate())));
-	    dischargeObservation.setCode(new CodeableConcept(new Coding("http://loinc.org", "11768-0", "Date of Discharge")));
-	    dischargeObservation.setValue(new DateTimeType(dto.getEndDate()));
 
-	    return dischargeObservation;
+		// Create an Observation for Date of Discharge
+		Observation dischargeObservation = new Observation();
+		dischargeObservation.setId(dischargeId);
+		dischargeObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-discharge",
+				new DateTimeType(dto.getEndDate())));
+		dischargeObservation
+				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11768-0", "Date of Discharge")));
+		dischargeObservation.setValue(new DateTimeType(dto.getEndDate()));
+
+		return dischargeObservation;
 	}
 
 	public static Resource populateVitalResource(CareContextData dto, String vitalId) {
 		Observation observation = new Observation();
 		observation.setId(vitalId);
-		
-		List<VitalsDTO> vitalsList = dto.getVitals(); 
-		 StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
-		    narrative.append("<h3>Vital Signs</h3><ul>");
-		    
-		    for (VitalsDTO vital : vitalsList) {
-		        String vitalName = vital.getVitalCode(); // e.g., "Heart Rate"
-		        String vitalValue = vital.getVitalValue(); // e.g., "72"
-		        String unit = vital.getUnit(); // e.g., "bpm"
-		        
-		        observation.addComponent(new Observation.ObservationComponentComponent()
-		                .setCode(new CodeableConcept().setText(vitalName))
-		                .setValue(new Quantity()
-		                    .setValue(Double.parseDouble(vitalValue)) // Convert to double
-		                    .setUnit(unit))); // Set unit
 
-		            // Build narrative for the vital sign
-		            narrative.append("<li>").append(vitalName).append(": ").append(vitalValue).append(" ").append(unit).append("</li>");
-		        }
-		    
-		    narrative.append("</ul></div>");
-		    
-		    // Set the narrative text
-		    observation.getText().setStatus(NarrativeStatus.GENERATED)
-		        .setDivAsString(narrative.toString());
+		List<VitalsDTO> vitalsList = dto.getVitals();
+		StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+		narrative.append("<h3>Vital Signs</h3><ul>");
 
-		    return observation;
+		for (VitalsDTO vital : vitalsList) {
+			String vitalName = vital.getVitalCode(); // e.g., "Heart Rate"
+			String vitalValue = vital.getVitalValue(); // e.g., "72"
+			String unit = vital.getUnit(); // e.g., "bpm"
+
+			observation.addComponent(
+					new Observation.ObservationComponentComponent().setCode(new CodeableConcept().setText(vitalName))
+							.setValue(new Quantity().setValue(Double.parseDouble(vitalValue)) // Convert to double
+									.setUnit(unit))); // Set unit
+
+			// Build narrative for the vital sign
+			narrative.append("<li>").append(vitalName).append(": ").append(vitalValue).append(" ").append(unit)
+					.append("</li>");
+		}
+
+		narrative.append("</ul></div>");
+
+		// Set the narrative text
+		observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
+
+		return observation;
 	}
 
 	public static Resource populateAdviceResource(CareContextData dto, String adviceId) {
-		
-		String advice="Take rest for 1 week";
-		 Observation observation = new Observation();
-		    observation.setId(adviceId); // Generate a unique ID for the observation
-		    observation.setStatus(Observation.ObservationStatus.FINAL);
-		    observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))); // Replace with appropriate LOINC code
 
-		    observation.addComponent(new Observation.ObservationComponentComponent()
-		            .setCode(new CodeableConcept().setText(advice))
-		            .setValue(new StringType(advice)));
-		    
-		    observation.getText().setStatus(NarrativeStatus.GENERATED)
-	        .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + advice + "</div>");
+		String advice = "Take rest for 1 week";
+		Observation observation = new Observation();
+		observation.setId(adviceId); // Generate a unique ID for the observation
+		observation.setStatus(Observation.ObservationStatus.FINAL);
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))); // Replace
+																													// with
+																													// appropriate
+																													// LOINC
+																													// code
 
-	    return observation;
-		
+		observation.addComponent(new Observation.ObservationComponentComponent()
+				.setCode(new CodeableConcept().setText(advice)).setValue(new StringType(advice)));
+
+		observation.getText().setStatus(NarrativeStatus.GENERATED)
+				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + advice + "</div>");
+
+		return observation;
+
 	}
 
 	public static Resource populateExaminationResource(CareContextData dto, String examinationId) {
-		 Observation observation = new Observation();
-		    observation.setId(examinationId);
-		    List<String> physicalExaminations = new ArrayList<>();
-		    for(PhysicalExamsDTO phy :  dto.getPhysicalExams()) {
-		    	physicalExaminations.add(phy.getPhysicalExamSummary());
-		    }
-		     
-		    
-		    // Create a narrative to hold all physical examination findings
-		    StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
-		    narrative.append("<h3>Physical Examination Findings</h3><ul>");
-		 // Loop through each physical examination finding
-		    for (String finding : physicalExaminations) {
-		        // Create a CodeableConcept for the observation
-		        observation.addComponent(new Observation.ObservationComponentComponent()
-		            .setCode(new CodeableConcept().setText("Physical Examination"))
-		            .setValue(new StringType(finding))); // Set the finding as a string
+		Observation observation = new Observation();
+		observation.setId(examinationId);
+		observation.setStatus(Observation.ObservationStatus.FINAL); // Set observation status
 
-		        // Build narrative for the physical examination finding
-		        narrative.append("<li>").append(finding).append("</li>");
-		    }
+		StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+		narrative.append("<h3>Physical Examination Findings</h3><ul>");
+		if (dto.getPhysicalExams() != null && !dto.getPhysicalExams().isEmpty()) {
+		String examSummary= dto.getPhysicalExams().get(0).getPhysicalExamSummary();
+		observation.addComponent(new Observation.ObservationComponentComponent()
+				.setCode(new CodeableConcept().setText(examSummary))
+				.setValue(new StringType(examSummary))); // Set the finding as a string
+		
+		 // Append the finding to the narrative
+        narrative.append("<li>").append(examSummary).append("</li>");
+		}
 
-		    narrative.append("</ul></div>");
+		// Ensure the physical exams are not null and contain data
+		/*if (dto.getPhysicalExams() != null && !dto.getPhysicalExams().isEmpty()) {
+			for (PhysicalExamsDTO phy : dto.getPhysicalExams()) {
+				String finding = phy.getPhysicalExamSummary();
+				if (finding != null && !finding.isEmpty()) {
+					// Add finding to components
+					observation.addComponent(new Observation.ObservationComponentComponent()
+							.setCode(new CodeableConcept().setText("Physical Examination"))
+							.setValue(new StringType(finding))); // Set the finding as a string
 
-		    // Set the narrative text
-		    observation.getText().setStatus(NarrativeStatus.GENERATED)
-		        .setDivAsString(narrative.toString());
+					// Build narrative for the physical examination finding
+					narrative.append("<li>").append(finding).append("</li>");
+				}
+			}*/
+		 else {
+			// Handle case where there are no physical exams
+			narrative.append("<li>No physical examination findings available.</li>");
+		}
+		narrative.append("</ul></div>");
 
-		    return observation;
+		// Set the narrative text
+		observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
+
+		return observation;
 	}
 
 }
