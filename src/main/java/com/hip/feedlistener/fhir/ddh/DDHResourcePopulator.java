@@ -3,7 +3,9 @@ package com.hip.feedlistener.fhir.ddh;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import org.hl7.fhir.r4.model.AllergyIntolerance;
 import org.hl7.fhir.r4.model.Appointment;
@@ -463,7 +465,10 @@ public class DDHResourcePopulator {
 	public static MedicationRequest populateMedicationRequestResource(PrescriptionDTO dto) {
 		logger.info("MedicationRequestResource: " + dto.getDosage().toString());
 		MedicationRequest medicationRequest = new MedicationRequest();
+		//String id=UUID.randomUUID().toString();
 		medicationRequest.setId(dto.getId());
+		
+		//medicationRequest.setId(id);
 
 		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest");
 
@@ -496,7 +501,18 @@ public class DDHResourcePopulator {
 		for (String reason : dto.getReasonReference()) {
 			medicationRequest.getReasonReference().add(new Reference().setReference(fullUrl + reason));
 		}
-		String periodUnit = null;
+		
+		Map<String, String> periodMapping = Map.of(
+			    "day", "d",
+			    "month", "mo",
+			    "week", "wk",
+			    "hour", "h",
+			    "year", "a",
+			    "to continue", "a"
+			);
+		String periodUnit = periodMapping.get(dto.getDosage().getPeriodUnit().toLowerCase());
+		
+		/*String periodUnit = null;
 		if (dto.getDosage().getPeriodUnit().toLowerCase().equals("day")) {
 			periodUnit = "d";
 		} else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("month")) {
@@ -509,7 +525,7 @@ public class DDHResourcePopulator {
 			periodUnit = "a";
 		} else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("to continue")) {
 			periodUnit = "a";
-		}
+		}*/
 
 		logger.info("=====Period Unit value: " + periodUnit);
 		logger.info("Dosage Text = " + dto.getDosage().getText());

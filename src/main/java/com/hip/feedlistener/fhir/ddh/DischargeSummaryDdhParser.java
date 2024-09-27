@@ -288,9 +288,7 @@ public class DischargeSummaryDdhParser {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Medications");
-					section.setCode(new CodeableConcept(new Coding()))
-							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("MedicationRequest"));
 					sectionList.add(section);
 				}
 			}
