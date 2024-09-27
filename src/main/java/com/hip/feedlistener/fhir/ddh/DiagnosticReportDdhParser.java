@@ -43,7 +43,7 @@ public class DiagnosticReportDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = diagnosticReportBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
+		meta.setLastUpdatedElement(new InstantType(dto.getStartDate()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -60,7 +60,7 @@ public class DiagnosticReportDdhParser {
 		diagnosticReportBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		diagnosticReportBundle.setTimestampElement(new InstantType(dto.getCreatedAt()));
+		diagnosticReportBundle.setTimestampElement(new InstantType(dto.getStartDate()));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = diagnosticReportBundle.getEntry();

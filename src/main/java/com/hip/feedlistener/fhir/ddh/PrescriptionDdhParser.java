@@ -97,7 +97,7 @@ public class PrescriptionDdhParser {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
+					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, dto.getId()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}

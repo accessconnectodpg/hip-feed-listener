@@ -37,6 +37,9 @@ public class DischargeSummaryDdhParser {
 	static String compUUID = null;
 	static String fullUrl = "urn:uuid:";
 	static String appointmentID = null;
+	static String admissionId = UUID.randomUUID().toString();
+	static String dischargeID = UUID.randomUUID().toString();
+	static String conditionId= UUID.randomUUID().toString();
 
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 
@@ -99,6 +102,19 @@ public class DischargeSummaryDdhParser {
 		appointmentID = UUID.randomUUID().toString();
 		bundleEntry6.setFullUrl(fullUrl + appointmentID);
 		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto, appointmentID));
+		
+		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
+		bundleEntry7.setFullUrl(fullUrl + admissionId);
+		bundleEntry7.setResource(DDHResourcePopulator.populateAdmissionDateResource(dto, admissionId));
+		
+		BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
+		bundleEntry8.setFullUrl(fullUrl + dischargeID);
+		bundleEntry8.setResource(DDHResourcePopulator.populateDischargeDateResource(dto, dischargeID));
+		
+		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
+		bundleEntry9.setFullUrl(fullUrl + conditionId);
+		bundleEntry9.setResource(DDHResourcePopulator.populateConditionResource(dto.getConditions().get(0),conditionId));
+		
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -106,13 +122,14 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
+		listBundleEntries.add(bundleEntry7);
 
 		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
+					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, dto.getId()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -301,6 +318,30 @@ public class DischargeSummaryDdhParser {
 					sectionList.add(section);
 				}
 			}
+		}
+		
+		if(dto.getStartDate()!=null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Admission Date");
+			section.setCode(new CodeableConcept(new Coding()))
+			.addEntry((new Reference().setReference(fullUrl + admissionId)));
+			sectionList.add(section);
+		}
+		
+		if(dto.getEndDate()!=null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Discharge Date");
+			section.setCode(new CodeableConcept(new Coding()))
+			.addEntry((new Reference().setReference(fullUrl + dischargeID)));
+			sectionList.add(section);
+		}
+		
+		if(dto.getConditions().get(0)!=null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Presenting Problems");
+			section.setCode(new CodeableConcept(new Coding()))
+			.addEntry((new Reference().setReference(fullUrl + conditionId)));
+			sectionList.add(section);
 		}
 
 		composition.setSection(sectionList);

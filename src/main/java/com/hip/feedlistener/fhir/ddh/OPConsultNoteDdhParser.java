@@ -50,7 +50,7 @@ public class OPConsultNoteDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = opConsultNoteBundle.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
+		meta.setLastUpdatedElement(new InstantType(dto.getStartDate()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		// Set Confidentiality as defined by affinity domain
@@ -67,7 +67,7 @@ public class OPConsultNoteDdhParser {
 		opConsultNoteBundle.setType(BundleType.DOCUMENT);
 
 		// Set Time stamp
-		opConsultNoteBundle.setTimestampElement(new InstantType(dto.getCreatedAt()));
+		opConsultNoteBundle.setTimestampElement(new InstantType(dto.getStartDate()));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = opConsultNoteBundle.getEntry();
@@ -110,7 +110,7 @@ public class OPConsultNoteDdhParser {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
+					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, dto.getId()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}

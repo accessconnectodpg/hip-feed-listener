@@ -32,6 +32,7 @@ import org.hl7.fhir.r4.model.Encounter;
 import org.hl7.fhir.r4.model.Encounter.EncounterStatus;
 import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
 import org.hl7.fhir.r4.model.Enumerations.DocumentReferenceStatus;
+import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.Immunization;
 import org.hl7.fhir.r4.model.Immunization.ImmunizationStatus;
@@ -62,6 +63,7 @@ import org.hl7.fhir.r4.model.Procedure;
 import org.hl7.fhir.r4.model.Procedure.ProcedureStatus;
 import org.hl7.fhir.r4.model.Quantity;
 import org.hl7.fhir.r4.model.Reference;
+import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.ServiceRequest;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestIntent;
 import org.hl7.fhir.r4.model.ServiceRequest.ServiceRequestStatus;
@@ -169,24 +171,26 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Condition Resource
-	public static Condition populateConditionResource(ConditionDTO dto) {
+	public static Condition populateConditionResource(ConditionDTO dto, String id) {
 		Condition condition = new Condition();
-		condition.setId(dto.getId());
+		condition.setId(id);
 		condition.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition");
+		
+		condition.setClinicalStatus(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/condition-clinical", "active", "Active")));
 
-		condition.getText().setStatus(NarrativeStatus.GENERATED)
+		/*condition.getText().setStatus(NarrativeStatus.GENERATED)
 				//.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>");
-		 .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+dto.getSummary().trim()+"</div>");
+		 .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().trim() +" "+dto.getSummary().trim()+"</div>");*/
 
 		condition.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId())
 				.setDisplay("Patient"));
 
 		
-		  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
+		 /* condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
 		  dto.getCode().getCode(), dto.getCode().getDisplay()))
-		  .setText(dto.getCode().getText());
+		  .setText(dto.getCode().getText());*/
 		
-		//condition.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction")));
+		condition.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction")));
 		 
 
 		return condition;
@@ -325,9 +329,15 @@ public class DDHResourcePopulator {
 
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		encounter.setClass_(
-				new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "inpatient encounter")
-				.setDisplay("inpatient encounter"));
+		if(dto.getDischargesummaries()==null || dto.getDischargesummaries().isEmpty()) {
+			 encounter.setClass_(
+				        new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
+				        .setDisplay("Outpatient Encounter"));
+		}else {
+			encounter.setClass_(
+					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "Inpatient Encounter")
+					.setDisplay("Inpatient Encounter"));
+		}
 
 		encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
@@ -1136,6 +1146,34 @@ public class DDHResourcePopulator {
 		componentList.add(component1);
 
 		return observation;
+	}
+
+	public static Resource populateAdmissionDateResource(CareContextData dto, String admissionId) {
+		Observation observation = new Observation();
+		observation.setId(admissionId);
+		
+	    Observation admissionObservation = new Observation();
+	    admissionObservation.setId(admissionId);
+	    admissionObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-admission", 
+	    		new DateTimeType(dto.getStartDate())));
+	    admissionObservation.setCode(new CodeableConcept(new Coding("http://loinc.org", "11883-8", "Date of Admission")));
+	    admissionObservation.setValue(new DateTimeType(dto.getStartDate()));
+	    return admissionObservation;
+	}
+
+	public static Resource populateDischargeDateResource(CareContextData dto,String dischargeId) {
+		Observation observation = new Observation();
+		observation.setId(dischargeId);
+	    
+	    // Create an Observation for Date of Discharge
+	    Observation dischargeObservation = new Observation();
+	    dischargeObservation.setId(dischargeId);
+	    dischargeObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-discharge", 
+	    		new DateTimeType(dto.getEndDate())));
+	    dischargeObservation.setCode(new CodeableConcept(new Coding("http://loinc.org", "11768-0", "Date of Discharge")));
+	    dischargeObservation.setValue(new DateTimeType(dto.getEndDate()));
+
+	    return dischargeObservation;
 	}
 
 }
