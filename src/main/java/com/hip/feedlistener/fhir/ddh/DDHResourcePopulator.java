@@ -1246,16 +1246,13 @@ public class DDHResourcePopulator {
 
 		String advice = "Take rest for 1 week";
 		Observation observation = new Observation();
-		observation.setId(adviceId); // Generate a unique ID for the observation
+		observation.setId(adviceId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))); // Replace
-																													// with
-																													// appropriate
-																													// LOINC
-																													// code
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))); 
+		observation.setValue(new StringType(advice));
 
-		observation.addComponent(new Observation.ObservationComponentComponent()
-				.setCode(new CodeableConcept().setText(advice)).setValue(new StringType(advice)));
+		/*observation.addComponent(new Observation.ObservationComponentComponent()
+				.setCode(new CodeableConcept().setText("Advice")).setValue(new StringType(advice)));*/
 
 		observation.getText().setStatus(NarrativeStatus.GENERATED)
 				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + advice + "</div>");
@@ -1273,28 +1270,14 @@ public class DDHResourcePopulator {
 		narrative.append("<h3>Physical Examination Findings</h3><ul>");
 		if (dto.getPhysicalExams() != null && !dto.getPhysicalExams().isEmpty()) {
 		String examSummary= dto.getPhysicalExams().get(0).getPhysicalExamSummary();
-		observation.addComponent(new Observation.ObservationComponentComponent()
+		/*observation.addComponent(new Observation.ObservationComponentComponent()
 				.setCode(new CodeableConcept().setText(examSummary))
-				.setValue(new StringType(examSummary))); // Set the finding as a string
+				.setValue(new StringType(examSummary))); // Set the finding as a string*/
+		observation.setValue(new StringType(examSummary));
 		
 		 // Append the finding to the narrative
         narrative.append("<li>").append(examSummary).append("</li>");
 		}
-
-		// Ensure the physical exams are not null and contain data
-		/*if (dto.getPhysicalExams() != null && !dto.getPhysicalExams().isEmpty()) {
-			for (PhysicalExamsDTO phy : dto.getPhysicalExams()) {
-				String finding = phy.getPhysicalExamSummary();
-				if (finding != null && !finding.isEmpty()) {
-					// Add finding to components
-					observation.addComponent(new Observation.ObservationComponentComponent()
-							.setCode(new CodeableConcept().setText("Physical Examination"))
-							.setValue(new StringType(finding))); // Set the finding as a string
-
-					// Build narrative for the physical examination finding
-					narrative.append("<li>").append(finding).append("</li>");
-				}
-			}*/
 		 else {
 			// Handle case where there are no physical exams
 			narrative.append("<li>No physical examination findings available.</li>");
@@ -1303,6 +1286,7 @@ public class DDHResourcePopulator {
 
 		// Set the narrative text
 		observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
+		System.out.println("Observation Narrative: " + narrative.toString());
 
 		return observation;
 	}
