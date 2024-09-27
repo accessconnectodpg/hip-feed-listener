@@ -87,6 +87,7 @@ import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.OrganizationData;
 import com.ahi.fhir.model.integrator.PatientData;
+import com.ahi.fhir.model.integrator.PhysicalExamsDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
@@ -1219,7 +1220,7 @@ public class DDHResourcePopulator {
 		    observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))); // Replace with appropriate LOINC code
 
 		    observation.addComponent(new Observation.ObservationComponentComponent()
-		            .setCode(new CodeableConcept().setText("Discharge Advice"))
+		            .setCode(new CodeableConcept().setText(advice))
 		            .setValue(new StringType(advice)));
 		    
 		    observation.getText().setStatus(NarrativeStatus.GENERATED)
@@ -1232,7 +1233,11 @@ public class DDHResourcePopulator {
 	public static Resource populateExaminationResource(CareContextData dto, String examinationId) {
 		 Observation observation = new Observation();
 		    observation.setId(examinationId);
-		    List<String> physicalExaminations = dto.getPhysicalExaminations(); // Example method
+		    List<String> physicalExaminations = new ArrayList<>();
+		    for(PhysicalExamsDTO phy :  dto.getPhysicalExams()) {
+		    	physicalExaminations.add(phy.getPhysicalExamSummary());
+		    }
+		     
 		    
 		    // Create a narrative to hold all physical examination findings
 		    StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");

@@ -110,8 +110,8 @@ public class DischargeSummaryDdhParser {
 		bundleEntry7.setResource(DDHResourcePopulator.populateAdmissionDateResource(dto, admissionId));
 		
 		BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
-		bundleEntry8.setFullUrl(fullUrl + dischargeID);
-		bundleEntry8.setResource(DDHResourcePopulator.populateDischargeDateResource(dto, dischargeID));
+		bundleEntry8.setFullUrl(fullUrl + dischargeId);
+		bundleEntry8.setResource(DDHResourcePopulator.populateDischargeDateResource(dto, dischargeId));
 		
 		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
 		bundleEntry9.setFullUrl(fullUrl + conditionId);
@@ -122,8 +122,8 @@ public class DischargeSummaryDdhParser {
 		bundleEntry10.setResource(DDHResourcePopulator.populateAdviceResource(dto, adviceId));
 		
 		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
-		bundleEntry10.setFullUrl(fullUrl + examinationId);
-		bundleEntry10.setResource(DDHResourcePopulator.populateAdviceResource(dto, examinationId));
+		bundleEntry11.setFullUrl(fullUrl + examinationId);
+		bundleEntry11.setResource(DDHResourcePopulator.populateExaminationResource(dto, examinationId));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -345,7 +345,7 @@ public class DischargeSummaryDdhParser {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Discharge Date");
 			section.setCode(new CodeableConcept(new Coding()))
-			.addEntry((new Reference().setReference(fullUrl + dischargeID)));
+			.addEntry((new Reference().setReference(fullUrl + dischargeId)));
 			sectionList.add(section);
 		}
 		
@@ -362,6 +362,14 @@ public class DischargeSummaryDdhParser {
 			section.setTitle("Advice on Discharge");
 			section.setCode(new CodeableConcept(new Coding()))
 			.addEntry((new Reference().setReference(fullUrl + adviceId)));
+			sectionList.add(section);
+		}
+		
+		if(dto.getPhysicalExams()!=null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Physical Examinations");
+			section.setCode(new CodeableConcept(new Coding()))
+			.addEntry((new Reference().setReference(fullUrl + examinationId)));
 			sectionList.add(section);
 		}
 
