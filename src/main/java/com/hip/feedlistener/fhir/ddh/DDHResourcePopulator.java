@@ -348,7 +348,7 @@ public class DDHResourcePopulator {
 
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		if (dto.getDischargesummaries() == null || dto.getDischargesummaries().isEmpty()) {
+		if (dto.getEndDate() == null ) {
 			encounter.setClass_(
 					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
 							.setDisplay("Outpatient Encounter"));
@@ -1244,7 +1244,7 @@ public class DDHResourcePopulator {
 
 	public static Resource populateAdviceResource(CareContextData dto, String adviceId) {
 
-		String advice = "Take rest for 1 week";
+		String advice = "Continue taking all regular medications as prescribed, Follow the diet plan as per the provided diet chart, Maintain a healthy lifestyle and monitor your health regularly.";
 		Observation observation = new Observation();
 		observation.setId(adviceId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);

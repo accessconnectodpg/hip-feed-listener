@@ -298,9 +298,10 @@ public class DischargeSummaryDdhParser {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Investigations");
+					section.setTitle("Investigations: "+obj.getCode().getText());
 					section.setCode(new CodeableConcept(new Coding()))
-							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+							.addEntry(new Reference().setReference(fullUrl + obj.getId())
+									.setDisplay(obj.getCode().getText()));
 					sectionList.add(section);
 				}
 			}
