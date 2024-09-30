@@ -39,9 +39,12 @@ public class DischargeSummaryDdhParser {
 	static String appointmentID = null;
 	static String admissionId = UUID.randomUUID().toString();
 	static String dischargeId = UUID.randomUUID().toString();
-	static String conditionId= UUID.randomUUID().toString();
-	static String adviceId= UUID.randomUUID().toString();
-	static String examinationId= UUID.randomUUID().toString();
+	static String conditionId = UUID.randomUUID().toString();
+	static String adviceId = UUID.randomUUID().toString();
+	static String examinationId = UUID.randomUUID().toString();
+	static String medicationId1 = UUID.randomUUID().toString();
+	static String medicationId2 = UUID.randomUUID().toString();
+	static String medicationId3 = UUID.randomUUID().toString();
 
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 
@@ -104,23 +107,24 @@ public class DischargeSummaryDdhParser {
 		appointmentID = UUID.randomUUID().toString();
 		bundleEntry6.setFullUrl(fullUrl + appointmentID);
 		bundleEntry6.setResource(DDHResourcePopulator.populateAppointmentResource(dto, appointmentID));
-		
+
 		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
 		bundleEntry7.setFullUrl(fullUrl + admissionId);
 		bundleEntry7.setResource(DDHResourcePopulator.populateAdmissionDateResource(dto, admissionId));
-		
+
 		BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
 		bundleEntry8.setFullUrl(fullUrl + dischargeId);
 		bundleEntry8.setResource(DDHResourcePopulator.populateDischargeDateResource(dto, dischargeId));
-		
+
 		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
 		bundleEntry9.setFullUrl(fullUrl + conditionId);
-		bundleEntry9.setResource(DDHResourcePopulator.populateConditionResource(dto.getConditions().get(0),conditionId));
-		
+		bundleEntry9
+				.setResource(DDHResourcePopulator.populateConditionResource(dto.getConditions().get(0), conditionId));
+
 		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
 		bundleEntry10.setFullUrl(fullUrl + adviceId);
 		bundleEntry10.setResource(DDHResourcePopulator.populateAdviceResource(dto, adviceId));
-		
+
 		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 		bundleEntry11.setFullUrl(fullUrl + examinationId);
 		bundleEntry11.setResource(DDHResourcePopulator.populateExaminationResource(dto, examinationId));
@@ -136,6 +140,30 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry9);
 		listBundleEntries.add(bundleEntry10);
 		listBundleEntries.add(bundleEntry11);
+
+		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().get(0) != null) {
+			BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
+			bundleEntry12.setFullUrl(fullUrl + medicationId1);
+			bundleEntry12.setResource(
+					DDHResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(0), medicationId1));
+			listBundleEntries.add(bundleEntry12);
+		}
+
+		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().get(1) != null) {
+			BundleEntryComponent bundleEntry13 = new BundleEntryComponent();
+			bundleEntry13.setFullUrl(fullUrl + medicationId2);
+			bundleEntry13.setResource(
+					DDHResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(1), medicationId2));
+			listBundleEntries.add(bundleEntry13);
+		}
+		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().get(2) != null) {
+			BundleEntryComponent bundleEntry14 = new BundleEntryComponent();
+			bundleEntry14.setFullUrl(fullUrl + medicationId3);
+			bundleEntry14.setResource(
+					DDHResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(2), medicationId3));
+			listBundleEntries.add(bundleEntry14);
+
+		}
 
 		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
@@ -181,7 +209,7 @@ public class DischargeSummaryDdhParser {
 			}
 		}
 
-		if (Objects.nonNull(dto.getPrescriptions())) {
+		/*if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -190,7 +218,7 @@ public class DischargeSummaryDdhParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}
+		}*/
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
@@ -284,24 +312,21 @@ public class DischargeSummaryDdhParser {
 			}
 		}
 
-		if (Objects.nonNull(dto.getPrescriptions())) {
-			if (dto.getPrescriptions().size() > 0) {
-				for (PrescriptionDTO obj : dto.getPrescriptions()) {
-					SectionComponent section = new SectionComponent();
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("MedicationRequest"));
-					sectionList.add(section);
-				}
-			}
-		}
+		/*
+		 * if (Objects.nonNull(dto.getPrescriptions())) { if
+		 * (dto.getPrescriptions().size() > 0) { for (PrescriptionDTO obj :
+		 * dto.getPrescriptions()) { SectionComponent section = new SectionComponent();
+		 * section.addEntry(new Reference().setReference(fullUrl +
+		 * obj.getId()).setType("MedicationRequest")); sectionList.add(section); } } }
+		 */
 
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Investigations: "+obj.getCode().getText());
-					section.setCode(new CodeableConcept(new Coding()))
-							.addEntry(new Reference().setReference(fullUrl + obj.getId())
-									.setDisplay(obj.getCode().getText()));
+					section.setTitle("Investigations: " + obj.getCode().getText());
+					section.setCode(new CodeableConcept(new Coding())).addEntry(
+							new Reference().setReference(fullUrl + obj.getId()).setDisplay(obj.getCode().getText()));
 					sectionList.add(section);
 				}
 			}
@@ -331,44 +356,68 @@ public class DischargeSummaryDdhParser {
 				}
 			}
 		}
-		
-		if(dto.getStartDate()!=null) {
+
+		if (dto.getStartDate() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Admission Date");
 			section.setCode(new CodeableConcept(new Coding()))
-			.addEntry((new Reference().setReference(fullUrl + admissionId)));
+					.addEntry((new Reference().setReference(fullUrl + admissionId)));
 			sectionList.add(section);
 		}
-		
-		if(dto.getEndDate()!=null) {
+
+		if (dto.getEndDate() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Discharge Date");
 			section.setCode(new CodeableConcept(new Coding()))
-			.addEntry((new Reference().setReference(fullUrl + dischargeId)));
+					.addEntry((new Reference().setReference(fullUrl + dischargeId)));
 			sectionList.add(section);
 		}
-		
-		if(dto.getConditions().get(0)!=null) {
+
+		if (dto.getConditions().get(0) != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Presenting Problems");
 			section.setCode(new CodeableConcept(new Coding()))
-			.addEntry((new Reference().setReference(fullUrl + conditionId)));
+					.addEntry((new Reference().setReference(fullUrl + conditionId)));
 			sectionList.add(section);
 		}
-		
-		if(dto.getStartDate()!=null) {
+
+		if (dto.getStartDate() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Advice on Discharge");
-			 section.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))) // Set an appropriate code
-			.addEntry((new Reference().setReference(fullUrl + adviceId)));
+			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))) // Set
+																												// an
+																												// appropriate
+																												// code
+					.addEntry((new Reference().setReference(fullUrl + adviceId)));
 			sectionList.add(section);
 		}
-		
-		if(dto.getPhysicalExams()!=null) {
+
+		if (dto.getPhysicalExams() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Physical Examinations");
 			section.setCode(new CodeableConcept(new Coding()))
-			.addEntry((new Reference().setReference(fullUrl + examinationId)));
+					.addEntry((new Reference().setReference(fullUrl + examinationId)));
+			sectionList.add(section);
+		}
+
+		if (dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("MedicationRequest");
+			section.addEntry(new Reference().setReference(fullUrl + medicationId1));
+			sectionList.add(section);
+		}
+
+		if (dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(1) != null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("MedicationRequest");
+			section.addEntry(new Reference().setReference(fullUrl + medicationId2));
+			sectionList.add(section);
+		}
+
+		if (dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(2) != null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("MedicationRequest");
+			section.addEntry(new Reference().setReference(fullUrl + medicationId3));
 			sectionList.add(section);
 		}
 

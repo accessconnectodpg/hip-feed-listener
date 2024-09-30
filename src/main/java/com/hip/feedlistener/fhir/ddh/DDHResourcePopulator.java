@@ -197,18 +197,18 @@ public class DDHResourcePopulator {
 
 		condition.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()).setDisplay("Patient"));
 
-		
-		  condition.getCode() .addCoding(new Coding(dto.getCode().getSystem(),
-		 dto.getCode().getCode(), dto.getCode().getDisplay()))
-		 .setText(dto.getCode().getText());
-		 
-		
-		if (dto.getRecordedDate() != null) {
-	        condition.setRecordedDate(dto.getRecordedDate()); // Assuming dto.getRecordedDate() returns a Date
-	    }
+		condition.getCode()
+				.addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
+				.setText(dto.getCode().getText());
 
-		/*condition.setCode(
-				new CodeableConcept(new Coding("http://snomed.info/sct", "22298006", "Myocardial infarction")));*/
+		if (dto.getRecordedDate() != null) {
+			condition.setRecordedDate(dto.getRecordedDate()); // Assuming dto.getRecordedDate() returns a Date
+		}
+
+		/*
+		 * condition.setCode( new CodeableConcept(new Coding("http://snomed.info/sct",
+		 * "22298006", "Myocardial infarction")));
+		 */
 
 		return condition;
 	}
@@ -348,7 +348,7 @@ public class DDHResourcePopulator {
 
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		if (dto.getEndDate() == null ) {
+		if (dto.getEndDate() == null) {
 			encounter.setClass_(
 					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
 							.setDisplay("Outpatient Encounter"));
@@ -465,10 +465,10 @@ public class DDHResourcePopulator {
 	public static MedicationRequest populateMedicationRequestResource(PrescriptionDTO dto) {
 		logger.info("MedicationRequestResource: " + dto.getDosage().toString());
 		MedicationRequest medicationRequest = new MedicationRequest();
-		//String id=UUID.randomUUID().toString();
+		// String id=UUID.randomUUID().toString();
 		medicationRequest.setId(dto.getId());
-		
-		//medicationRequest.setId(id);
+
+		// medicationRequest.setId(id);
 
 		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest");
 
@@ -501,31 +501,25 @@ public class DDHResourcePopulator {
 		for (String reason : dto.getReasonReference()) {
 			medicationRequest.getReasonReference().add(new Reference().setReference(fullUrl + reason));
 		}
-		
-		Map<String, String> periodMapping = Map.of(
-			    "day", "d",
-			    "month", "mo",
-			    "week", "wk",
-			    "hour", "h",
-			    "year", "a",
-			    "to continue", "a"
-			);
+
+		Map<String, String> periodMapping = Map.of("day", "d", "month", "mo", "week", "wk", "hour", "h", "year", "a",
+				"to continue", "a");
 		String periodUnit = periodMapping.get(dto.getDosage().getPeriodUnit().toLowerCase());
-		
-		/*String periodUnit = null;
-		if (dto.getDosage().getPeriodUnit().toLowerCase().equals("day")) {
-			periodUnit = "d";
-		} else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("month")) {
-			periodUnit = "mo";
-		} else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("week")) {
-			periodUnit = "wk";
-		} else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("hour")) {
-			periodUnit = "h";
-		} else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("year")) {
-			periodUnit = "a";
-		} else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("to continue")) {
-			periodUnit = "a";
-		}*/
+
+		/*
+		 * String periodUnit = null; if
+		 * (dto.getDosage().getPeriodUnit().toLowerCase().equals("day")) { periodUnit =
+		 * "d"; } else if
+		 * (dto.getDosage().getPeriodUnit().toLowerCase().equals("month")) { periodUnit
+		 * = "mo"; } else if
+		 * (dto.getDosage().getPeriodUnit().toLowerCase().equals("week")) { periodUnit =
+		 * "wk"; } else if
+		 * (dto.getDosage().getPeriodUnit().toLowerCase().equals("hour")) { periodUnit =
+		 * "h"; } else if (dto.getDosage().getPeriodUnit().toLowerCase().equals("year"))
+		 * { periodUnit = "a"; } else if
+		 * (dto.getDosage().getPeriodUnit().toLowerCase().equals("to continue")) {
+		 * periodUnit = "a"; }
+		 */
 
 		logger.info("=====Period Unit value: " + periodUnit);
 		logger.info("Dosage Text = " + dto.getDosage().getText());
@@ -1248,11 +1242,14 @@ public class DDHResourcePopulator {
 		Observation observation = new Observation();
 		observation.setId(adviceId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))); 
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice")));
 		observation.setValue(new StringType(advice));
 
-		/*observation.addComponent(new Observation.ObservationComponentComponent()
-				.setCode(new CodeableConcept().setText("Advice")).setValue(new StringType(advice)));*/
+		/*
+		 * observation.addComponent(new Observation.ObservationComponentComponent()
+		 * .setCode(new CodeableConcept().setText("Advice")).setValue(new
+		 * StringType(advice)));
+		 */
 
 		observation.getText().setStatus(NarrativeStatus.GENERATED)
 				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + advice + "</div>");
@@ -1269,16 +1266,17 @@ public class DDHResourcePopulator {
 		StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
 		narrative.append("<h3>Physical Examination Findings</h3><ul>");
 		if (dto.getPhysicalExams() != null && !dto.getPhysicalExams().isEmpty()) {
-		String examSummary= dto.getPhysicalExams().get(0).getPhysicalExamSummary();
-		/*observation.addComponent(new Observation.ObservationComponentComponent()
-				.setCode(new CodeableConcept().setText(examSummary))
-				.setValue(new StringType(examSummary))); // Set the finding as a string*/
-		observation.setValue(new StringType(examSummary));
-		
-		 // Append the finding to the narrative
-        narrative.append("<li>").append(examSummary).append("</li>");
-		}
-		 else {
+			String examSummary = dto.getPhysicalExams().get(0).getPhysicalExamSummary();
+			/*
+			 * observation.addComponent(new Observation.ObservationComponentComponent()
+			 * .setCode(new CodeableConcept().setText(examSummary)) .setValue(new
+			 * StringType(examSummary))); // Set the finding as a string
+			 */
+			observation.setValue(new StringType(examSummary));
+
+			// Append the finding to the narrative
+			narrative.append("<li>").append(examSummary).append("</li>");
+		} else {
 			// Handle case where there are no physical exams
 			narrative.append("<li>No physical examination findings available.</li>");
 		}
@@ -1289,6 +1287,49 @@ public class DDHResourcePopulator {
 		System.out.println("Observation Narrative: " + narrative.toString());
 
 		return observation;
+	}
+
+	public static Resource populateDischargeResource(PrescriptionDTO dto, String medicationId) {
+		MedicationRequest medicationRequest = new MedicationRequest();
+		medicationRequest.setId(medicationId);
+
+		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/MedicationRequest");
+
+		medicationRequest.setStatus(MedicationRequestStatus.fromCode(dto.getStatus()));
+		medicationRequest.setIntent(MedicationRequestIntent.fromCode(dto.getIntent()));
+
+		medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
+				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer())));
+
+		medicationRequest.setSubject(new Reference().setReference(fullUrl + dto.getSubject().getPatientId())
+				.setDisplay(dto.getSubject().getFullName()));
+
+		medicationRequest.setAuthoredOnElement(new DateTimeType(dto.getAuthoredOn()));
+
+		medicationRequest.setRequester(new Reference().setReference(fullUrl + dto.getRequester().getId())
+				.setDisplay(dto.getRequester().getFullName()));
+
+		for (String reason : dto.getReasonReference()) {
+			medicationRequest.getReasonReference().add(new Reference().setReference(fullUrl + reason));
+		}
+
+		Map<String, String> periodMapping = Map.of("day", "d", "month", "mo", "week", "wk", "hour", "h", "year", "a",
+				"to continue", "a");
+		String periodUnit = periodMapping.get(dto.getDosage().getPeriodUnit().toLowerCase());
+		medicationRequest.addDosageInstruction(new Dosage().setText(dto.getDosage().getText())
+				/*
+				 * .addAdditionalInstruction( new CodeableConcept(new
+				 * Coding("https://ahiresearch.in",
+				 * dto.getDosage().getAdditionalInstruction().getCode(),
+				 * dto.getDosage().getAdditionalInstruction().getDisplay())))
+				 */
+				.setTiming(new Timing().setRepeat(new TimingRepeatComponent()
+						.setFrequency(dto.getDosage().getFrequency()).setPeriod(dto.getDosage().getPeriod())
+						.setPeriodUnit(UnitsOfTime.fromCode(periodUnit))))
+				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
+						dto.getDosage().getRoute().getCode(), dto.getDosage().getRoute().getDisplay() + " Route"))));
+
+		return medicationRequest;
 	}
 
 }
