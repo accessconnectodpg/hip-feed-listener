@@ -209,6 +209,7 @@ public class DiagnosticReportDdhParser {
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					section.setTitle("DiagnosticReport: " + obj.getCode().getText());
 					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("DiagnosticReport")
 							.setDisplay("DiagnosticReport: "+obj.getCode().getText()));
 				}

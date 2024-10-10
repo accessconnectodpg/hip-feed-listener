@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
+
 
 import org.hl7.fhir.r4.model.AllergyIntolerance;
 import org.hl7.fhir.r4.model.Appointment;
@@ -79,6 +79,7 @@ import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.ahi.fhir.model.integrator.AllergiesDTO;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
@@ -89,12 +90,14 @@ import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.OrganizationData;
 import com.ahi.fhir.model.integrator.PatientData;
-import com.ahi.fhir.model.integrator.PhysicalExamsDTO;
+
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 import com.ahi.fhir.model.integrator.Telecom;
 import com.ahi.fhir.model.integrator.VitalsDTO;
+import org.hl7.fhir.r4.model.Annotation;
+
 
 /**
  * The FhirResourcePopulator class populates all the FHIR resources
@@ -348,7 +351,7 @@ public class DDHResourcePopulator {
 
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		if (dto.getEndDate() == null) {
+		if (dto.getVitals() == null || dto.getVitals().isEmpty()) {
 			encounter.setClass_(
 					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
 							.setDisplay("Outpatient Encounter"));
@@ -1208,31 +1211,36 @@ public class DDHResourcePopulator {
 	public static Resource populateVitalResource(CareContextData dto, String vitalId) {
 		Observation observation = new Observation();
 		observation.setId(vitalId);
-
+		StringBuilder vitalSummary = new StringBuilder();
+		if(dto.getVitals()!=null && !dto.getVitals().isEmpty()) {
 		List<VitalsDTO> vitalsList = dto.getVitals();
 		StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
 		narrative.append("<h3>Vital Signs</h3><ul>");
-
 		for (VitalsDTO vital : vitalsList) {
-			String vitalName = vital.getVitalCode(); // e.g., "Heart Rate"
-			String vitalValue = vital.getVitalValue(); // e.g., "72"
-			String unit = vital.getUnit(); // e.g., "bpm"
-
-			observation.addComponent(
-					new Observation.ObservationComponentComponent().setCode(new CodeableConcept().setText(vitalName))
-							.setValue(new Quantity().setValue(Double.parseDouble(vitalValue)) // Convert to double
-									.setUnit(unit))); // Set unit
-
-			// Build narrative for the vital sign
-			narrative.append("<li>").append(vitalName).append(": ").append(vitalValue).append(" ").append(unit)
-					.append("</li>");
+			
+			 vitalSummary.append(vital.getVitalCode())
+             .append(" ")
+             .append(vital.getVitalValue())
+             .append(" ")
+             .append(vital.getUnit())
+             .append(" ");
+			 
 		}
+         
+		observation.setValue(new StringType(vitalSummary.toString()));
 
 		narrative.append("</ul></div>");
 
 		// Set the narrative text
 		observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
-
+		}else {
+			StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+			narrative.append("<h3>Vital Signs</h3><ul>");
+			vitalSummary =  vitalSummary.append("NO VITALS RECORDED");
+			observation.setValue(new StringType(vitalSummary.toString()));
+			narrative.append("</ul></div>");
+			observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
+		}
 		return observation;
 	}
 
@@ -1330,6 +1338,108 @@ public class DDHResourcePopulator {
 						dto.getDosage().getRoute().getCode(), dto.getDosage().getRoute().getDisplay() + " Route"))));
 
 		return medicationRequest;
+	}
+
+	public static Resource populateAllergyResource(CareContextData dto, String allergyId) {
+		
+		Observation observation = new Observation();
+		observation.setId(allergyId);
+		StringBuilder allergySummary = new StringBuilder();
+		if(dto.getAllergiesData()!=null && !dto.getAllergiesData().isEmpty()) {
+			List<AllergiesDTO> allergyList = dto.getAllergiesData();
+		
+		//List<AllergiesDTO> allergyList = dto.getAllergiesData();
+		StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+		narrative.append("<h3>Allergies</h3><ul>");
+		
+		for (AllergiesDTO allergy : allergyList) {
+			
+			allergySummary.append(allergy.getAllergyName())
+             .append(" ")
+             .append(allergy.getAllergyReaction())
+             .append(" ");
+			 
+		}
+		
+				
+		observation.setValue(new StringType(allergySummary.toString()));
+		
+		
+		narrative.append("</ul></div>");
+
+		// Set the narrative text
+		observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
+		}else {
+			StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+			narrative.append("<h3>Allergies</h3><ul>");
+			allergySummary =  allergySummary.append("NO ELERGY FOUND");
+			observation.setValue(new StringType(allergySummary.toString()));
+			narrative.append("</ul></div>");
+			observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
+		}
+		return observation;
+	}
+	
+	
+	public static Resource populateAllergyResource2(CareContextData dto, String allergyId) {
+	    AllergyIntolerance allergyIntolerance = new AllergyIntolerance();
+	    allergyIntolerance.setId(allergyId);
+
+	    StringBuilder allergySummary = new StringBuilder();
+	    List<AllergiesDTO> allergyList = dto.getAllergiesData();
+	    StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
+	    narrative.append("<h3>Allergies</h3><ul>");
+	    
+	    for (AllergiesDTO allergy : allergyList) {
+	        // Add allergy details to the summary
+	        allergySummary.append(allergy.getAllergyName())
+	             .append(" - Reaction: ")
+	             .append(allergy.getAllergyReaction())
+	             .append("; ");
+	        
+	        // Add each allergy to the narrative
+	        narrative.append("<li>")
+	                 .append(allergy.getAllergyName())
+	                 .append(" - Reaction: ")
+	                 .append(allergy.getAllergyReaction())
+	                 .append("</li>");
+	        
+	        // Create an AllergyIntoleranceReactionComponent for each allergy
+	        AllergyIntolerance.AllergyIntoleranceReactionComponent reaction = new AllergyIntolerance.AllergyIntoleranceReactionComponent();
+	        reaction.setDescription(allergy.getAllergyReaction());
+	        allergyIntolerance.addReaction(reaction);
+	    }
+	    
+	    narrative.append("</ul></div>");
+
+	    // Set the clinical status of the allergy
+	    allergyIntolerance.setClinicalStatus(new CodeableConcept().setText("active"));
+
+	    // Add the summary as a note or description field
+	    Annotation annotation = new Annotation();
+	    annotation.setText(allergySummary.toString());  // Use setText(String) to set the note
+	    allergyIntolerance.addNote(annotation);
+
+	    // Set the narrative text
+	    allergyIntolerance.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
+
+	    return allergyIntolerance;
+	}
+
+
+	
+	public static Resource populateFollowUpDateResource(CareContextData dto, String followUpId) {
+	    Observation followUpObservation = new Observation();
+	    followUpObservation.setId(followUpId);
+	   
+	    // Add extension for follow-up date
+	    followUpObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-follow-up",
+	            new DateTimeType(dto.getEndDate())));
+	    followUpObservation
+	            .setCode(new CodeableConcept(new Coding("http://loinc.org", "11781-3", "Date of Follow-Up")));
+	    followUpObservation.setValue(new DateTimeType(dto.getEndDate()));
+	   
+	    return followUpObservation;
 	}
 
 }

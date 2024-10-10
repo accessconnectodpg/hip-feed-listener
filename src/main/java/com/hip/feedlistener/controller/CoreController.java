@@ -3,13 +3,17 @@ package com.hip.feedlistener.controller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
 
 import com.ahi.fhir.model.request.HipDataReader;
+import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.ahi.fhir.model.request.link.NotifyLinkedCareContext;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.service.FhirService;
@@ -23,6 +27,12 @@ public class CoreController {
 	
 	@Autowired
 	LinkStatusService linkService;
+	
+	@Autowired
+	private RestTemplate restTemplate;
+	
+	@Value("${hip_fhir_root_url}")
+	private String hipRootUrl;
 	
 	private static final Logger logger = LoggerFactory.getLogger(CoreController.class);
 
@@ -68,6 +78,16 @@ public class CoreController {
 		//return ResponseEntity.ok(this.linkService.updateLinkStatus(request));
 		this.linkService.updateLinkStatus(request);
 	}
+	
+	@PostMapping("/testEndpoint")
+	public void testHip(@RequestBody String request) {
+		logger.info("========Update Linking Status" + request);
+		ResponseEntity<String> response = this.restTemplate.postForEntity(hipRootUrl, request,
+				String.class);	
+	}
+	
+	
+	
 
 	/*@PostMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
 	public ResponseEntity<?> readPatientDataHiu(@PathVariable String hiuId, @PathVariable String consentId,

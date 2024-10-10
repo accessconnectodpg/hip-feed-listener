@@ -25,10 +25,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.ahi.fhir.model.integrator.CareContextData;
-import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
-import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
@@ -45,6 +43,7 @@ public class DischargeSummaryDdhParser {
 	static String medicationId1 = UUID.randomUUID().toString();
 	static String medicationId2 = UUID.randomUUID().toString();
 	static String medicationId3 = UUID.randomUUID().toString();
+	static String followUpId = UUID.randomUUID().toString();
 
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryDdhParser.class);
 
@@ -128,6 +127,10 @@ public class DischargeSummaryDdhParser {
 		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 		bundleEntry11.setFullUrl(fullUrl + examinationId);
 		bundleEntry11.setResource(DDHResourcePopulator.populateExaminationResource(dto, examinationId));
+		
+		BundleEntryComponent bundleEntry15 = new BundleEntryComponent();
+		bundleEntry15.setFullUrl(fullUrl + followUpId);
+		bundleEntry15.setResource(DDHResourcePopulator.populateFollowUpDateResource(dto, followUpId));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -140,8 +143,9 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry9);
 		listBundleEntries.add(bundleEntry10);
 		listBundleEntries.add(bundleEntry11);
+		listBundleEntries.add(bundleEntry15);
 
-		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().get(0) != null) {
+		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
 			BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
 			bundleEntry12.setFullUrl(fullUrl + medicationId1);
 			bundleEntry12.setResource(
@@ -149,14 +153,14 @@ public class DischargeSummaryDdhParser {
 			listBundleEntries.add(bundleEntry12);
 		}
 
-		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().get(1) != null) {
+		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 1 && dto.getPrescriptions().get(1) != null) {
 			BundleEntryComponent bundleEntry13 = new BundleEntryComponent();
 			bundleEntry13.setFullUrl(fullUrl + medicationId2);
 			bundleEntry13.setResource(
 					DDHResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(1), medicationId2));
 			listBundleEntries.add(bundleEntry13);
 		}
-		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().get(2) != null) {
+		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 2 && dto.getPrescriptions().get(2) != null) {
 			BundleEntryComponent bundleEntry14 = new BundleEntryComponent();
 			bundleEntry14.setFullUrl(fullUrl + medicationId3);
 			bundleEntry14.setResource(
@@ -165,7 +169,7 @@ public class DischargeSummaryDdhParser {
 
 		}
 
-		if (Objects.nonNull(dto.getConditions())) {
+	/*	if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -174,7 +178,7 @@ public class DischargeSummaryDdhParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}
+		}*/
 
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
@@ -300,7 +304,7 @@ public class DischargeSummaryDdhParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		if (Objects.nonNull(dto.getConditions())) {
+		/*if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					SectionComponent section = new SectionComponent();
@@ -310,7 +314,7 @@ public class DischargeSummaryDdhParser {
 					sectionList.add(section);
 				}
 			}
-		}
+		}*/
 
 		/*
 		 * if (Objects.nonNull(dto.getPrescriptions())) { if
@@ -407,19 +411,28 @@ public class DischargeSummaryDdhParser {
 			sectionList.add(section);
 		}
 
-		if (dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(1) != null) {
+		if (dto.getPrescriptions().size() > 1 && dto.getPrescriptions().get(1) != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("MedicationRequest");
 			section.addEntry(new Reference().setReference(fullUrl + medicationId2));
 			sectionList.add(section);
 		}
 
-		if (dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(2) != null) {
+		if (dto.getPrescriptions().size() > 2 && dto.getPrescriptions().get(2) != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("MedicationRequest");
 			section.addEntry(new Reference().setReference(fullUrl + medicationId3));
 			sectionList.add(section);
 		}
+		
+		if (dto.getStartDate() != null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Follow Up Date");
+			section.setCode(new CodeableConcept(new Coding()))
+					.addEntry((new Reference().setReference(fullUrl + followUpId)));
+			sectionList.add(section);
+		}
+
 
 		composition.setSection(sectionList);
 

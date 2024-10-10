@@ -99,7 +99,7 @@ public class PatientDataFeedConsumer {
 					.hiType(request.getHiType())
 					.visitId(request.getContextId())
 					//.patientId(request.getPatient().getPatientId())
-					.patientId(request.getPatient().getAbhaNumber())
+					.patientId(request.getPatient().getHealthId())
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
 					.hipId(request.getHipId())
 					.build();
