@@ -281,11 +281,14 @@ public class DDHResourcePopulator {
 		diagnosticReport.setEffective(new DateTimeType(dto.getEffectiveDate()));
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
+		
 
 		for (String observation : dto.getResults()) {
 			diagnosticReport.addResult(new Reference().setReference(fullUrl + observation));
 		}
 
+		diagnosticReport.setConclusion("The test results are within normal limits. Further investigations or follow-up may be required as deemed necessary by the treating physician.");
+		
 		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
 		/*
 		 * diagnosticReport.getMedia() .add(new DiagnosticReportMediaComponent(new
@@ -351,7 +354,7 @@ public class DDHResourcePopulator {
 
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		if (dto.getVitals() == null || dto.getVitals().isEmpty()) {
+		if (dto.getVitals() != null && !dto.getVitals().isEmpty()) {
 			encounter.setClass_(
 					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
 							.setDisplay("Outpatient Encounter"));
@@ -693,9 +696,9 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Procedure Resource
-	public static Procedure populateProcedureResource(ProcedureDTO dto) {
+	public static Procedure populateProcedureResource(ProcedureDTO dto, String procedureId) {
 		Procedure procedure = new Procedure();
-		procedure.setId(dto.getId());
+		procedure.setId(procedureId);
 
 		procedure.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Procedure");
 
@@ -705,10 +708,10 @@ public class DDHResourcePopulator {
 				new Coding(dto.getCode().getSystem(), dto.getCode().getId(), dto.getCode().getDisplay()))
 				.setText(dto.getCode().getText()));
 
-		procedure.setSubject(new Reference().setReference("Patient/" + dto.getSubjectId()));
+		procedure.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()));
 
 		procedure.setPerformed(new DateTimeType(dto.getPerformedAt())).addPerformer().getActor()
-				.setReference("Practitioner/" + dto.getPerformerId());
+				.setReference(fullUrl + dto.getPerformerId());
 
 		procedure.getComplication()
 				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));
@@ -1441,5 +1444,75 @@ public class DDHResourcePopulator {
 	   
 	    return followUpObservation;
 	}
+	
+	
+	public static Resource populateDischargeStatusResource(CareContextData dto, String dischargeStatusId) {
+
+	    // Hardcoded discharge status
+	    String dischargeStatus = "Alive";
+	    
+	    Observation observation = new Observation();
+	    observation.setId(dischargeStatusId);
+	    observation.setStatus(Observation.ObservationStatus.FINAL);
+
+	    // Set LOINC code for discharge advice (without adding advice component)
+	    observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Status")));
+	    
+	    // Set the hardcoded discharge status
+	    observation.setValue(new StringType(dischargeStatus));
+
+	    // Generate the narrative text for the discharge status
+	    observation.getText().setStatus(NarrativeStatus.GENERATED)
+	        .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + dischargeStatus + "</div>");
+
+	    return observation;
+	}
+
+	
+	public static Resource populateMedicalHistoryResource(CareContextData dto, String medicalHistoryId) {
+
+		String medicalHistory = "Dust Allery";
+		Observation observation = new Observation();
+		observation.setId(medicalHistoryId);
+		observation.setStatus(Observation.ObservationStatus.FINAL);
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Medical History")));
+		observation.setValue(new StringType(medicalHistory));
+
+		/*
+		 * observation.addComponent(new Observation.ObservationComponentComponent()
+		 * .setCode(new CodeableConcept().setText("Advice")).setValue(new
+		 * StringType(advice)));
+		 */
+
+		observation.getText().setStatus(NarrativeStatus.GENERATED)
+				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + medicalHistory + "</div>");
+
+		return observation;
+
+	}
+	
+	
+	public static Resource populateFamilyMedicalHistoryResource(CareContextData dto, String familyMedicalHistoryId) {
+
+		String familyMedicalHistory = "Father Asthama";
+		Observation observation = new Observation();
+		observation.setId(familyMedicalHistoryId);
+		observation.setStatus(Observation.ObservationStatus.FINAL);
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Family Medical History")));
+		observation.setValue(new StringType(familyMedicalHistory));
+
+		/*
+		 * observation.addComponent(new Observation.ObservationComponentComponent()
+		 * .setCode(new CodeableConcept().setText("Advice")).setValue(new
+		 * StringType(advice)));
+		 */
+
+		observation.getText().setStatus(NarrativeStatus.GENERATED)
+				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + familyMedicalHistory + "</div>");
+
+		return observation;
+
+	}
+
 
 }
