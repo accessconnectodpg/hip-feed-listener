@@ -1471,7 +1471,7 @@ public class DDHResourcePopulator {
 	
 	public static Resource populateMedicalHistoryResource(CareContextData dto, String medicalHistoryId) {
 
-		String medicalHistory = "Dust Allery";
+		String medicalHistory = "Dust Allergy";
 		Observation observation = new Observation();
 		observation.setId(medicalHistoryId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
