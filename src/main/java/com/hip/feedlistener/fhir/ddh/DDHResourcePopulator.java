@@ -1256,7 +1256,7 @@ public class DDHResourcePopulator {
 		Observation observation = new Observation();
 		observation.setId(adviceId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice")));
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "57018-4", "Discharge Advice")));
 		observation.setValue(new StringType(advice));
 
 		/*
@@ -1459,7 +1459,7 @@ public class DDHResourcePopulator {
 	    observation.setStatus(Observation.ObservationStatus.FINAL);
 
 	    // Set LOINC code for discharge advice (without adding advice component)
-	    observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Status")));
+	    observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "89205-8", "Discharge Status")));
 	    
 	    // Set the hardcoded discharge status
 	    observation.setValue(new StringType(dischargeStatus));

@@ -469,7 +469,7 @@ public class DischargeSummaryDdhParser {
 		if (dto.getStartDate() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Advice on Discharge");
-			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Advice"))) // Set
+			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "57018-4", "Discharge Advice"))) // Set
 																												// an
 																												// appropriate
 																												// code
@@ -481,7 +481,7 @@ public class DischargeSummaryDdhParser {
 		if (dto.getStartDate() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Status on Discharge");
-			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Discharge Status"))) 
+			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "89205-8", "Discharge Status"))) 
 					.addEntry((new Reference().setReference(fullUrl + dischargeStatusId)));
 			sectionList.add(section);
 		}
