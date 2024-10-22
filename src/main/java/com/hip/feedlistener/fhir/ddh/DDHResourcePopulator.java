@@ -594,6 +594,7 @@ public class DDHResourcePopulator {
 
 		//if(dto.getCode().getText()!="Renal Function Test" || dto.getCode().getText()!="Comment") {
 		if(dto.getValue() != null) {
+		logger.info("Obs for this iteration" + dto.toString());
 		observation.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
 				.setText(dto.getCode().getText()));
