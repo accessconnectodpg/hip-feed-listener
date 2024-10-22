@@ -592,9 +592,12 @@ public class DDHResourcePopulator {
 
 		observation.setStatus(ObservationStatus.fromCode(dto.getStatus()));
 
+		//if(dto.getCode().getText()!="Renal Function Test" || dto.getCode().getText()!="Comment") {
+		if(dto.getValue() != null) {
 		observation.setCode(new CodeableConcept(
 				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
 				.setText(dto.getCode().getText()));
+		}
 
 		if (dto.getValue() != null) {
 			observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
