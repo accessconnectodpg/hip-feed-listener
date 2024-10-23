@@ -1479,7 +1479,7 @@ public class DDHResourcePopulator {
 		Observation observation = new Observation();
 		observation.setId(medicalHistoryId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Medical History")));
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "34108-1", "Medical History")));
 		observation.setValue(new StringType(medicalHistory));
 
 		/*
@@ -1502,7 +1502,7 @@ public class DDHResourcePopulator {
 		Observation observation = new Observation();
 		observation.setId(familyMedicalHistoryId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Family Medical History")));
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", " 34103-1", "Family Medical History")));
 		observation.setValue(new StringType(familyMedicalHistory));
 
 		/*
