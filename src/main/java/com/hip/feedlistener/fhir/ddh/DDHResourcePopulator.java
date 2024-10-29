@@ -123,11 +123,26 @@ public class DDHResourcePopulator {
 		 */
 
 		List<Identifier> identifiers = new ArrayList<>();
-		Identifier identifier = new Identifier();
-		identifier.setValue(dto.getPatientReferenceNumber());
-		identifier.setType(new CodeableConcept(
-				new Coding("http://terminology.hl7.org/CodeSystem/v2-0203\"", "MR", "Medical record number")));
-		identifiers.add(identifier);
+		
+		Identifier identifier1 = new Identifier();
+		Identifier identifier2 = new Identifier();
+		Identifier identifier3 = new Identifier();
+		
+		identifier1.setValue(dto.getPatientReferenceNumber());
+		identifier1.setType(new CodeableConcept(
+				new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MR", "Medical record number")));
+		identifiers.add(identifier1);
+		
+		identifier2.setValue(dto.getHealthId());
+		identifier2.setType(new CodeableConcept(
+				new Coding("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-identifier-type-code", "ABHA", "Ayushman Bharat Health Account (ABHA) ID")));
+		identifiers.add(identifier2);
+		
+		identifier3.setValue(dto.getPatientId());
+		identifier3.setType(new CodeableConcept(
+				new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MRT", "Temporary Medical record number")));
+		identifiers.add(identifier3);
+		
 
 		patient.setIdentifier(identifiers);
 
@@ -143,6 +158,8 @@ public class DDHResourcePopulator {
 		patient.setGender(AdministrativeGender.fromCode(dto.getGender().toLowerCase()));
 
 		patient.setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
+		
+		
 
 		return patient;
 	}
@@ -356,14 +373,14 @@ public class DDHResourcePopulator {
 
 		if (dto.getVitals() != null && !dto.getVitals().isEmpty()) {
 			encounter.setClass_(
-					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "Outpatient Encounter")
-							.setDisplay("Outpatient Encounter"));
+					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "ambulatory")
+							.setDisplay("Outpatient Visit"));
 		} else {
 			encounter.setClass_(
 					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "Inpatient Encounter")
-							.setDisplay("Inpatient Encounter"));
+							.setDisplay("Inpatient Visit"));
 		}
-
+		
 		encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
 
@@ -1233,7 +1250,9 @@ public class DDHResourcePopulator {
              .append(" ");
 			 
 		}
-         
+		
+		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "56036-5", "Vital Signs")));
+		
 		observation.setValue(new StringType(vitalSummary.toString()));
 
 		narrative.append("</ul></div>");
@@ -1287,6 +1306,8 @@ public class DDHResourcePopulator {
 			 * .setCode(new CodeableConcept().setText(examSummary)) .setValue(new
 			 * StringType(examSummary))); // Set the finding as a string
 			 */
+			
+			observation.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "425044008", "Physical exam section")));
 			observation.setValue(new StringType(examSummary));
 
 			// Append the finding to the narrative
@@ -1367,8 +1388,8 @@ public class DDHResourcePopulator {
              .append(" ");
 			 
 		}
+		observation.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "722446000", "Allergy record")));
 		
-				
 		observation.setValue(new StringType(allergySummary.toString()));
 		
 		
@@ -1443,7 +1464,7 @@ public class DDHResourcePopulator {
 	    followUpObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-follow-up",
 	            new DateTimeType(dto.getEndDate())));
 	    followUpObservation
-	            .setCode(new CodeableConcept(new Coding("http://loinc.org", "11781-3", "Date of Follow-Up")));
+	            .setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "390906007", "Follow-up encounter")));
 	    followUpObservation.setValue(new DateTimeType(dto.getEndDate()));
 	   
 	    return followUpObservation;
@@ -1479,7 +1500,7 @@ public class DDHResourcePopulator {
 		Observation observation = new Observation();
 		observation.setId(medicalHistoryId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "34108-1", "Medical History")));
+		observation.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371529009", "History and physical report")));
 		observation.setValue(new StringType(medicalHistory));
 
 		/*
@@ -1502,7 +1523,7 @@ public class DDHResourcePopulator {
 		Observation observation = new Observation();
 		observation.setId(familyMedicalHistoryId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
-		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", " 34103-1", "Family Medical History")));
+		observation.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section")));
 		observation.setValue(new StringType(familyMedicalHistory));
 
 		/*

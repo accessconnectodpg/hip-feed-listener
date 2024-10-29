@@ -92,7 +92,7 @@ public class PrescriptionDdhParser {
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
 
-		if (Objects.nonNull(dto.getConditions())) {
+		/*if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -101,7 +101,7 @@ public class PrescriptionDdhParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
-		}
+		}*/
 
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {

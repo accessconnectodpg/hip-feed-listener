@@ -427,7 +427,7 @@ public class DischargeSummaryDdhParser {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Allergies");
 			section.setCode(new CodeableConcept(
-						new Coding()))
+						new Coding("http://snomed.info/sct", "722446000", "Allergy record")))
 						.addEntry(new Reference().setReference(fullUrl + allergyId));
 				sectionList.add(section);		
 		}
@@ -437,7 +437,7 @@ public class DischargeSummaryDdhParser {
 		if (dto.getPhysicalExams() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Physical Examinations");
-			section.setCode(new CodeableConcept(new Coding()))
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "425044008", "Physical exam section")))
 					.addEntry((new Reference().setReference(fullUrl + examinationId)));
 			sectionList.add(section);
 		}

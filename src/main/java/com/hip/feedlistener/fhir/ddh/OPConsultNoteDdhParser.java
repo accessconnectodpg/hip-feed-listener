@@ -398,7 +398,7 @@ public class OPConsultNoteDdhParser {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Allergies");
 			section.setCode(new CodeableConcept(
-						new Coding()))
+						new Coding("http://snomed.info/sct", "722446000", "Allergy record")))
 						.addEntry(new Reference().setReference(fullUrl + allergyId));
 				sectionList.add(section);		
 		}
@@ -406,7 +406,7 @@ public class OPConsultNoteDdhParser {
 		if (dto.getStartDate() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Medical History");
-			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Medical History"))) 
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371529009", "History and physical report"))) 
 					.addEntry((new Reference().setReference(fullUrl + medicalHistoryId)));
 			sectionList.add(section);
 		}
@@ -415,7 +415,7 @@ public class OPConsultNoteDdhParser {
 		if (dto.getStartDate() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Family Medical History");
-			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "12345-6", "Family Medical History"))) 
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section"))) 
 					.addEntry((new Reference().setReference(fullUrl + familyMedicalHistoryId)));
 			sectionList.add(section);
 		}
@@ -426,7 +426,7 @@ public class OPConsultNoteDdhParser {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Vital Signs");
 			section.setCode(new CodeableConcept(
-					new Coding()))
+					new Coding("http://loinc.org", "56036-5", "Vital Signs")))
 					.addEntry(new Reference().setReference(fullUrl + vitalId));
 			sectionList.add(section);
 		}
