@@ -374,6 +374,23 @@ public class OPConsultNoteDdhParser {
 				}
 			}
 		}
+		
+		if (Objects.nonNull(dto.getDiagnosticReports())) {
+		
+			
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					for(String objObv: obj.getResults()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Investigation Results: ");
+					section.setCode(new CodeableConcept(new Coding())).addEntry(
+							new Reference().setReference(fullUrl + objObv));
+					sectionList.add(section);
+					}
+				}
+			}
+		}
+		
 		if (Objects.nonNull(dto.getProcedures())) {
 			if (dto.getProcedures().size() > 0) {
 				for (ProcedureDTO obj : dto.getProcedures()) {

@@ -372,7 +372,24 @@ public class DischargeSummaryDdhParser {
 					section.setTitle("Investigations: " + obj.getCode().getText());
 					section.setCode(new CodeableConcept(new Coding())).addEntry(
 							new Reference().setReference(fullUrl + obj.getId()).setDisplay(obj.getCode().getText()));
+					
 					sectionList.add(section);
+				}
+			}
+		}
+		
+if (Objects.nonNull(dto.getDiagnosticReports())) {
+		
+			
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					for(String objObv: obj.getResults()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Investigation Results: ");
+					section.setCode(new CodeableConcept(new Coding())).addEntry(
+							new Reference().setReference(fullUrl + objObv));
+					sectionList.add(section);
+					}
 				}
 			}
 		}

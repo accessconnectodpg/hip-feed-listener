@@ -300,9 +300,9 @@ public class DDHResourcePopulator {
 		diagnosticReport.setIssued(dto.getIssuedAt());
 		
 
-		for (String observation : dto.getResults()) {
+	/*	for (String observation : dto.getResults()) {
 			diagnosticReport.addResult(new Reference().setReference(fullUrl + observation));
-		}
+		}*/
 
 		diagnosticReport.setConclusion("The test results are within normal limits. Further investigations or follow-up may be required as deemed necessary by the treating physician.");
 		
@@ -1400,7 +1400,7 @@ public class DDHResourcePopulator {
 		}else {
 			StringBuilder narrative = new StringBuilder("<div xmlns=\"http://www.w3.org/1999/xhtml\">");
 			narrative.append("<h3>Allergies</h3><ul>");
-			allergySummary =  allergySummary.append("NO ELERGY FOUND");
+			allergySummary =  allergySummary.append("NO ALLERGY FOUND");
 			observation.setValue(new StringType(allergySummary.toString()));
 			narrative.append("</ul></div>");
 			observation.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());

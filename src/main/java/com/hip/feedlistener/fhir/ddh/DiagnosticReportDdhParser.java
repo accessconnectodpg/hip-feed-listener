@@ -1,5 +1,6 @@
 package com.hip.feedlistener.fhir.ddh;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -199,14 +200,27 @@ public class DiagnosticReportDdhParser {
 		// medication requests
 		// Entry is a reference to data that supports this section
 
-		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
+		 List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		SectionComponent section = new SectionComponent();
+		/*SectionComponent section = new SectionComponent();
 		section.setTitle("Lab Reports");
 		section.setCode(
-				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));
-
+				new CodeableConcept(new Coding("http://snomed.info/sct", "4321000179101", "Hematology report")));*/
+		
+		
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Investigations: " + obj.getCode().getText());
+					section.setCode(new CodeableConcept(new Coding())).addEntry(
+							new Reference().setReference(fullUrl + obj.getId()).setDisplay(obj.getCode().getText()));
+					sectionList.add(section);
+				}
+			}
+		}
+
+		/*if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
 				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
 					section.setTitle("DiagnosticReport: " + obj.getCode().getText());
@@ -214,18 +228,44 @@ public class DiagnosticReportDdhParser {
 							.setDisplay("DiagnosticReport: "+obj.getCode().getText()));
 				}
 			}
-		}
-
-		if (Objects.nonNull(dto.getReport().getContents())) {
-			if (dto.getReport().getContents().size() > 0) {
-				for (ReportContent obj : dto.getReport().getContents()) {
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("DocumentReference"));
+		}*/
+		
+		
+        if (Objects.nonNull(dto.getDiagnosticReports())) {
+		
+			
+			if (dto.getDiagnosticReports().size() > 0) {
+				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+					for(String objObv: obj.getResults()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Investigation Results: ");
+					section.setCode(new CodeableConcept(new Coding())).addEntry(
+							new Reference().setReference(fullUrl + objObv));
+					sectionList.add(section);
+					}
 				}
 			}
 		}
-		composition.addSection(section);
 
-		return composition;
+        
+        
+        if (Objects.nonNull(dto.getReport().getContents())) {
+    		if (dto.getReport().getContents().size() > 0) {
+    			for (ReportContent obj : dto.getReport().getContents()) {
+    				SectionComponent section = new SectionComponent();
+    				section.setTitle("Document Reference");
+    				section.setCode(new CodeableConcept(
+    						new Coding("http://snomed.info/sct", "721981007", "Diagnostic studies report")))
+    						.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+    				sectionList.add(section);
+    			}
+    		}
+    	}
+		
+
+		
+        composition.setSection(sectionList);
+    	return composition;
 	}
 
 }
