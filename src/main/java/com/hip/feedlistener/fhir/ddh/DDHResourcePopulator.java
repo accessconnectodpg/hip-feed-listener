@@ -781,7 +781,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/respiratory-rate Resource
-	public static Observation populateRespitaryRateResource() {
+	public static Observation populateRespitaryRateResource(CareContextData dto, String respiratoryRateId) {
 		Observation observation = new Observation();
 		observation.setId("respiratory-rate");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
@@ -804,7 +804,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/heart-rate Resource
-	public static Observation populateHeartRateResource() {
+	public static Observation populateHeartRateResource(CareContextData dto,String heartRateId) {
 		Observation observation = new Observation();
 		observation.setId("heart-rate");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
@@ -826,7 +826,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/oxygen-saturation Resource
-	public static Observation populateOxygenSaturationResource() {
+	public static Observation populateOxygenSaturationResource(CareContextData dto, String oxygenSaturationId) {
 		Observation observation = new Observation();
 		observation.setId("oxygen-saturation");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
@@ -858,7 +858,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/body-temperature Resource
-	public static Observation populateBodyTemperatureResource() {
+	public static Observation populateBodyTemperatureResource(CareContextData dto, String bodyTempId) {
 		Observation observation = new Observation();
 		observation.setId("body-temperature");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
@@ -877,7 +877,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/body-height Resource
-	public static Observation populateBodyHeightResource() {
+	public static Observation populateBodyHeightResource(CareContextData dto,String bodyHeightId) {
 		Observation observation = new Observation();
 		observation.setId("body-height");
 		observation.getMeta()
@@ -900,7 +900,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/body-weight Resource
-	public static Observation populateBodyWeightResource() {
+	public static Observation populateBodyWeightResource(CareContextData dto, String bodyWeightId) {
 		Observation observation = new Observation();
 		observation.setId("body-weight");
 		observation.getMeta()
@@ -922,7 +922,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/bmi Resource
-	public static Observation populateBMIResource(CareContextData dto) {
+	public static Observation populateBMIResource(CareContextData dto, String bmiId) {
 		Observation observation = new Observation();
 		observation.setId("bmi");
 		observation.getMeta()
@@ -945,7 +945,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/stepCount Resource
-	public static Observation populateStepCountResource() {
+	public static Observation populateStepCountResource(CareContextData dto, String stepCountId) {
 		Observation observation = new Observation();
 		observation.setId("StepCount");
 		observation.getMeta()
@@ -965,7 +965,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/CaloriesBurned" Resource
-	public static Observation populateCaloriesBurnedResource() {
+	public static Observation populateCaloriesBurnedResource(CareContextData dto, String caloriesId) {
 		Observation observation = new Observation();
 		observation.setId("CaloriesBurned");
 		observation.getMeta()
@@ -985,7 +985,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/SleepDuration" Resource
-	public static Observation populateSleepDurationResource() {
+	public static Observation populateSleepDurationResource(CareContextData dto, String sleepDurationId) {
 		Observation observation = new Observation();
 		observation.setId("SleepDuration");
 		observation.getMeta()
@@ -1004,7 +1004,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/BodyFatMass" Resource
-	public static Observation populateBodyFatMassResource() {
+	public static Observation populateBodyFatMassResource(CareContextData dto, String bodyFatMassId) {
 		Observation observation = new Observation();
 		observation.setId("BodyFatMass");
 		observation.getMeta()
@@ -1024,7 +1024,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/BloodGlucose" Resource
-	public static Observation populateBloodGlucoseResource() {
+	public static Observation populateBloodGlucoseResource(CareContextData dto, String bloodGlucoseId) {
 		Observation observation = new Observation();
 		observation.setId("BloodGlucose");
 		observation.getMeta()
@@ -1044,7 +1044,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/FluidIntake" Resource
-	public static Observation populateFluidIntakeResource() {
+	public static Observation populateFluidIntakeResource(CareContextData dto, String fluidIntakeId) {
 		Observation observation = new Observation();
 		observation.setId("FluidIntake");
 		observation.getMeta()
@@ -1063,7 +1063,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/CalorieIntake" Resource
-	public static Observation populateCalorieIntakeResource() {
+	public static Observation populateCalorieIntakeResource(CareContextData dto, String caloriesIntakeId) {
 		Observation observation = new Observation();
 		observation.setId("CalorieIntake");
 		observation.getMeta()
@@ -1082,7 +1082,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/AgeOfMenarche" Resource
-	public static Observation populateAgeOfMenarcheResource() {
+	public static Observation populateAgeOfMenarcheResource(CareContextData dto, String ageOfMenarcheId) {
 		Observation observation = new Observation();
 		observation.setId("AgeOfMenarche");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationWomenHealth");
@@ -1100,7 +1100,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/LastMenstrualPeriod" Resource
-	public static Observation populateLastMenstrualPeriodResource() {
+	public static Observation populateLastMenstrualPeriodResource(CareContextData dto, String lastMensturalPeriodId) {
 		Observation observation = new Observation();
 		observation.setId("LastMenstrualPeriod");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationWomenHealth");
@@ -1119,7 +1119,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/DietType" Resource
-	public static Observation populateDietTypeResource() {
+	public static Observation populateDietTypeResource(CareContextData dto, String dietTypeId) {
 		Observation observation = new Observation();
 		observation.setId("DietType");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationLifestyle");
@@ -1137,7 +1137,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/TobaccoSmokingStatus" Resource
-	public static Observation populateTobaccoSmokingStatusResource() {
+	public static Observation populateTobaccoSmokingStatusResource(CareContextData dto, String tobaccoSmokingStatusId) {
 		Observation observation = new Observation();
 		observation.setId("TobaccoSmokingStatus");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationLifestyle");
@@ -1157,7 +1157,7 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate "Observation/blood-pressure" Resource
-	public static Observation populateBloodPressureResource() {
+	public static Observation populateBloodPressureResource(CareContextData dto, String bpId) {
 		Observation observation = new Observation();
 		observation.setId("blood-pressure");
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
