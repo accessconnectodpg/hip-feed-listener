@@ -1,40 +1,35 @@
 package com.hip.feedlistener.fhir.hiTypeParser;
 
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
+import org.hl7.fhir.r4.model.Bundle.BundleType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Composition;
+import org.hl7.fhir.r4.model.Composition.CompositionStatus;
+import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
+import org.hl7.fhir.r4.model.Composition.SectionComponent;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.Meta;
-import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Reference;
-import org.hl7.fhir.r4.model.Resource;
-import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
-import org.hl7.fhir.r4.model.Bundle.BundleType;
-import org.hl7.fhir.r4.model.Composition.CompositionStatus;
-import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
-import org.hl7.fhir.r4.model.Composition.SectionComponent;
-import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 
 import com.ahi.fhir.model.integrator.CareContextData;
-import com.ahi.fhir.model.integrator.ConditionDTO;
-import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.ImmunizationDTO;
 import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
-import com.ahi.fhir.model.integrator.ObservationDTO;
-import com.ahi.fhir.model.integrator.PrescriptionDTO;
-import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
+import com.hip.feedlistener.fhir.ddh.DDHResourcePopulator;
 
 public class ImmunizationRecordFHIRParser {
 
+	static String compUUID = null;
+	static String fullUrl = "urn:uuid:";
+	
 	public static Bundle populateImmunizationRecordBundle(CareContextData dto) {
 
 		dto.getOrganization().setId("AHI101");
@@ -71,20 +66,21 @@ public class ImmunizationRecordFHIRParser {
 		List<BundleEntryComponent> listBundleEntries = immunizationRecordBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-		bundleEntry1.setFullUrl("Composition/" + dto.getId());
+		compUUID = UUID.randomUUID().toString();
+		bundleEntry1.setFullUrl(fullUrl + compUUID);
 		bundleEntry1.setResource(populateImmunizationRecordCompositionResource(dto));
-
+		
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
-		bundleEntry2.setFullUrl("Patient/" + dto.getPatient().getPatientReferenceNumber());
-		bundleEntry2.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
+		bundleEntry2.setFullUrl(fullUrl + dto.getPatient().getPatientReferenceNumber());
+		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
-		bundleEntry3.setFullUrl("Practitioner/" + dto.getDoctor().getId());
-		bundleEntry3.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
+		bundleEntry3.setFullUrl(fullUrl + dto.getDoctor().getId());
+		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
-		bundleEntry4.setFullUrl("Organization/" + dto.getOrganization().getId());
-		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+		bundleEntry4.setFullUrl(fullUrl + dto.getOrganization().getId());
+		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -158,23 +154,24 @@ public class ImmunizationRecordFHIRParser {
 
 		// Set subject - Who and/or what the composition/DischargeSummary record is
 		// about
-		composition.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-
+		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
+				.setDisplay("Patient"));
+		
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
-		composition.addAuthor(new Reference().setReference("Practitioner/" + dto.getDoctor().getId()));
+		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));
 
 		// Set a Human Readable name/title
-		composition.setTitle("Diagnostic Report");
+		composition.setTitle("Immunization Record");
 
 		// Set confidentiality as defined by affinity domain
 		composition.setConfidentiality(DocumentConfidentiality.N);
 
 		// Set Custodian - Organization which maintains the composition
-		composition.setCustodian(new Reference().setReference("Organization/" + dto.getOrganization().getId()));
-
+		composition.setCustodian(new Reference().setReference(fullUrl + dto.getOrganization().getId()));
+		
 		// Composition is broken into sections / DischargeSummary record contains single
 		// section to define the relevant
 		// medication requests

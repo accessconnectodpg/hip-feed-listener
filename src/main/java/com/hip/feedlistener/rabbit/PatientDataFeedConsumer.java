@@ -18,6 +18,7 @@ import com.hip.feedlistener.fhir.ddh.DiagnosticReportDdhParser;
 import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
 import com.hip.feedlistener.fhir.ddh.OPConsultNoteDdhParser;
 import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
+import com.hip.feedlistener.fhir.ddh.WellnessRecordDDHParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.ImmunizationRecordFHIRParser;
@@ -68,6 +69,12 @@ public class PatientDataFeedConsumer {
 			case OP_CONSULTATION:
 				bundle = OPConsultNoteDdhParser.populateOPConsultNoteBundle(request);
 				break;
+			case IMMUNIZATION_RECORD:
+				bundle = ImmunizationRecordFHIRParser.populateImmunizationRecordBundle(request);
+				break;
+			case WELLNESS_RECORD:
+				bundle= WellnessRecordDDHParser.populateWellnessRecordBundle(request);
+				break;
 			case DOCUMENT_REFERENCE:
 				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
 				bundle= DocumentReferenceFHIRParser.populateDocumentReferenceBundle(request);
@@ -76,14 +83,6 @@ public class PatientDataFeedConsumer {
 				//bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
 				bundle= HealthDocumentRecordFHIRParser.populateHealthDocumentRecordBundle(request);
 				break;
-			case IMMUNIZATION_RECORD:
-				//bundle= ImmunizationRecordParser.populateImmunizationRecordBundle(request);
-				bundle = ImmunizationRecordFHIRParser.populateImmunizationRecordBundle(request);
-				break;
-			case WELLNESS_RECORD:
-				//bundle= WellnessRecordParser.populateWellnessRecordBundle(request);
-				break;
-					
 			default:
 				break;
 

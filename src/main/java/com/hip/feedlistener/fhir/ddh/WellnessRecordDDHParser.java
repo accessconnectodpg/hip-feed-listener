@@ -1,28 +1,14 @@
 package com.hip.feedlistener.fhir.ddh;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
-import java.util.Scanner;
 import java.util.UUID;
 
-import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.io.filefilter.WildcardFileFilter;
-import org.hl7.fhir.common.hapi.validation.support.CommonCodeSystemsTerminologyService;
-import org.hl7.fhir.common.hapi.validation.support.InMemoryTerminologyServerValidationSupport;
-import org.hl7.fhir.common.hapi.validation.support.PrePopulatedValidationSupport;
-import org.hl7.fhir.common.hapi.validation.support.SnapshotGeneratingValidationSupport;
-import org.hl7.fhir.common.hapi.validation.support.ValidationSupportChain;
-import org.hl7.fhir.common.hapi.validation.validator.FhirInstanceValidator;
-import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.Bundle.BundleType;
-import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Composition;
 import org.hl7.fhir.r4.model.Composition.CompositionStatus;
 import org.hl7.fhir.r4.model.Composition.SectionComponent;
@@ -32,21 +18,10 @@ import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.Meta;
 import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
+import org.hl7.fhir.r4.model.Reference;
 
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ReportContent;
-import com.hip.feedlistener.fhir.hiTypeParser.ResourcePopulator;
-
-import org.hl7.fhir.r4.model.Reference;
-import org.hl7.fhir.r4.model.StructureDefinition;
-
-import ca.uhn.fhir.context.FhirContext;
-import ca.uhn.fhir.context.support.DefaultProfileValidationSupport;
-import ca.uhn.fhir.parser.DataFormatException;
-import ca.uhn.fhir.parser.IParser;
-import ca.uhn.fhir.validation.FhirValidator;
-import ca.uhn.fhir.validation.SingleValidationMessage;
-import ca.uhn.fhir.validation.ValidationResult;
 
 public class WellnessRecordDDHParser {
 
@@ -72,7 +47,7 @@ public class WellnessRecordDDHParser {
 	static String tobaccoSmokingStatusId = UUID.randomUUID().toString();
 	static String oxygenSaturationId = UUID.randomUUID().toString();
 
-	public static Bundle populateImmunizationRecordBundle(CareContextData dto) {
+	public static Bundle populateWellnessRecordBundle(CareContextData dto) {
 
 		dto.getOrganization().setId("AHI101");
 		dto.getReport().setId("Report123");
@@ -106,7 +81,6 @@ public class WellnessRecordDDHParser {
 		List<BundleEntryComponent> listBundleEntries = wellnessRecordBundle.getEntry();
 
 		BundleEntryComponent bundleEntry1 = new BundleEntryComponent();
-
 		compUUID = UUID.randomUUID().toString();
 		bundleEntry1.setFullUrl(fullUrl + compUUID);
 		bundleEntry1.setResource(populateWellnessRecordCompositionResource(dto));
@@ -265,7 +239,9 @@ public class WellnessRecordDDHParser {
 		composition.setStatus(CompositionStatus.FINAL);
 
 		// Kind of composition ("Wellness record")
-		composition.getType().setText("Wellness Record");
+		CodeableConcept type = composition.getType();
+		type.addCoding(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"));
+		type.setText("Wellness record");
 
 		// Set subject - Who and/or what the composition/Wellness record is about
 		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
