@@ -1,5 +1,6 @@
 package com.hip.feedlistener.fhir.ddh;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -96,6 +97,9 @@ import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 import com.ahi.fhir.model.integrator.Telecom;
 import com.ahi.fhir.model.integrator.VitalsDTO;
+import com.ahi.fhir.model.integrator.WellnessRecordCore;
+import com.ahi.fhir.model.integrator.WellnessRecordDTO;
+
 import org.hl7.fhir.r4.model.Annotation;
 
 
@@ -781,9 +785,9 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation/respiratory-rate Resource
-	public static Observation populateRespitaryRateResource(CareContextData dto, String respiratoryRateId) {
+	public static Observation populateRespitaryRateResource(WellnessRecordDTO dto, String respiratoryRateId) {
 		Observation observation = new Observation();
-		observation.setId("respiratory-rate");
+		observation.setId(respiratoryRateId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -794,19 +798,23 @@ public class DDHResourcePopulator {
 		observation.addCategory().setText("Vital Signs");
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "9279-1", "Respiratory rate"))
 				.setText("Respiratory rate"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(new Quantity().setValue(26).setUnit("breaths/minute")
-				.setSystem("http://unitsofmeasure.org").setCode("/min"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
-
+		for(WellnessRecordCore core: dto.getVitalSigns()) {
+			if(core.getVitalCode().equals("Respiratory-Rate")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("/min"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 
 	}
 
 	// Populate Observation/heart-rate Resource
-	public static Observation populateHeartRateResource(CareContextData dto,String heartRateId) {
+	public static Observation populateHeartRateResource(WellnessRecordDTO dto,String heartRateId) {
 		Observation observation = new Observation();
-		observation.setId("heart-rate");
+		observation.setId(heartRateId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -817,18 +825,23 @@ public class DDHResourcePopulator {
 		observation.addCategory().setText("Vital Signs");
 		observation.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "8867-4", "Heart rate")).setText("Heart rate"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
-		observation.setValue(new Quantity().setValue(26).setUnit("beats/minute").setSystem("http://unitsofmeasure.org")
-				.setCode("/min"));
-
+		
+		for(WellnessRecordCore core: dto.getVitalSigns()) {
+			if(core.getVitalCode().equals("Heart-Rate")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("/min"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate Observation/oxygen-saturation Resource
-	public static Observation populateOxygenSaturationResource(CareContextData dto, String oxygenSaturationId) {
+	public static Observation populateOxygenSaturationResource(WellnessRecordDTO dto, String oxygenSaturationId) {
 		Observation observation = new Observation();
-		observation.setId("oxygen-saturation");
+		observation.setId(oxygenSaturationId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -842,8 +855,17 @@ public class DDHResourcePopulator {
 		observation.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "2708-6", "Oxygen saturation in Arterial blood"))
 						.setText("Vital Signs"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29T09:30:10+01:00"));
+		
+		for(WellnessRecordCore core: dto.getVitalSigns()) {
+			if(core.getVitalCode().equals("Oxygen-Saturation")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("%"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
+		/*
 		observation
 				.setValue(new Quantity().setValue(95).setUnit("%").setSystem("http://unitsofmeasure.org").setCode("%"));
 		observation.addInterpretation(new CodeableConcept(
@@ -852,15 +874,15 @@ public class DDHResourcePopulator {
 		observation.setDevice(new Reference().setReference("DeviceMetric/example"));
 		observation.addReferenceRange(new ObservationReferenceRangeComponent()
 				.setLow(new Quantity().setValue(90).setUnit("%").setSystem("http://unitsofmeasure.org").setCode("%"))
-				.setHigh(new Quantity().setValue(95).setUnit("%").setSystem("http://unitsofmeasure.org").setCode("%")));
+				.setHigh(new Quantity().setValue(95).setUnit("%").setSystem("http://unitsofmeasure.org").setCode("%")));*/
 
 		return observation;
 	}
 
 	// Populate "Observation/body-temperature Resource
-	public static Observation populateBodyTemperatureResource(CareContextData dto, String bodyTempId) {
+	public static Observation populateBodyTemperatureResource(WellnessRecordDTO dto, String bodyTempId) {
 		Observation observation = new Observation();
-		observation.setId("body-temperature");
+		observation.setId(bodyTempId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -868,18 +890,23 @@ public class DDHResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "61008-9", "Body surface temperature"))
 				.setText("Body surface temperature"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
-		observation.setValue(new Quantity().setValue(36.5).setUnit("Cel").setSystem("http://unitsofmeasure.org")
-				.setCode("{Cel or degF}"));
+		for(WellnessRecordCore core: dto.getVitalSigns()) {
+			if(core.getVitalCode().equals("Body-Temperature")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("{Cel or degF}"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 
 		return observation;
 	}
 
 	// Populate Observation/body-height Resource
-	public static Observation populateBodyHeightResource(CareContextData dto,String bodyHeightId) {
+	public static Observation populateBodyHeightResource(WellnessRecordDTO dto,String bodyHeightId) {
 		Observation observation = new Observation();
-		observation.setId("body-height");
+		observation.setId(bodyHeightId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationBodyMeasurement");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -891,18 +918,23 @@ public class DDHResourcePopulator {
 		observation.addCategory().setText("Vital Signs");
 		observation.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "8302-2", "Body height")).setText("Body height"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
-		observation.setValue(new Quantity().setValue(66.89999999999999).setUnit("in")
-				.setSystem("http://unitsofmeasure.org").setCode("{[in_us],cm,m}"));
-
+		
+		for(WellnessRecordCore core: dto.getBodyMeasurement()) {
+			if(core.getVitalCode().equals("Body-Height")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("{[in_us],cm,m}"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate Observation/body-weight Resource
-	public static Observation populateBodyWeightResource(CareContextData dto, String bodyWeightId) {
+	public static Observation populateBodyWeightResource(WellnessRecordDTO dto, String bodyWeightId) {
 		Observation observation = new Observation();
-		observation.setId("body-weight");
+		observation.setId(bodyWeightId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationBodyMeasurement");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -913,18 +945,23 @@ public class DDHResourcePopulator {
 				"http://terminology.hl7.org/CodeSystem/observation-category", "vital-signs", "Vital Signs")));
 		observation.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "29463-7", "Body weight")).setText("Body weight"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
-		observation.setValue(new Quantity().setValue(185).setUnit("lbs").setSystem("http://unitsofmeasure.org")
-				.setCode("{[lb_av],kg,g}"));
-
+		
+		for(WellnessRecordCore core: dto.getBodyMeasurement()) {
+			if(core.getVitalCode().equals("Body-Weight")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("{[lb_av],kg,g}"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate Observation/bmi Resource
-	public static Observation populateBMIResource(CareContextData dto, String bmiId) {
+	public static Observation populateBMIResource(WellnessRecordDTO dto, String bmiId) {
 		Observation observation = new Observation();
-		observation.setId("bmi");
+		observation.setId(bmiId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationBodyMeasurement");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -936,18 +973,22 @@ public class DDHResourcePopulator {
 				.setText("vital Signs"));
 		observation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "29463-7", "Body weight")).setText("BMI"));
-		observation.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		observation.setEffective(new DateTimeType(dto.getCreatedAt()));
-		observation.setValue(
-				new Quantity().setValue(16.2).setUnit("kg/m2").setSystem("http://unitsofmeasure.org").setCode("kg/m2"));
-
+		for(WellnessRecordCore core: dto.getBodyMeasurement()) {
+			if(core.getVitalCode().equals("Body-Mass-Index")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("kg/m2"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate Observation/stepCount Resource
-	public static Observation populateStepCountResource(CareContextData dto, String stepCountId) {
+	public static Observation populateStepCountResource(WellnessRecordDTO dto, String stepCountId) {
 		Observation observation = new Observation();
-		observation.setId("StepCount");
+		observation.setId(stepCountId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationPhysicalActivity");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -957,17 +998,22 @@ public class DDHResourcePopulator {
 		observation.setCode(new CodeableConcept(
 				new Coding("http://loinc.org", "55423-8", "Number of steps in unspecified time Pedometer"))
 				.setText("Number of steps in unspecified time Pedometer"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(
-				new Quantity().setValue(2).setUnit("km").setSystem("http://unitsofmeasure.org").setCode("km"));
-
+		for(WellnessRecordCore core: dto.getPhysicalActivity()) {
+			if(core.getVitalCode().equals("Step-Count")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("km"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/CaloriesBurned" Resource
-	public static Observation populateCaloriesBurnedResource(CareContextData dto, String caloriesId) {
+	public static Observation populateCaloriesBurnedResource(WellnessRecordDTO dto, String caloriesId) {
 		Observation observation = new Observation();
-		observation.setId("CaloriesBurned");
+		observation.setId(caloriesId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationPhysicalActivity");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -976,18 +1022,23 @@ public class DDHResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "41981-2", "Calories burned"))
 				.setText("Calories burned"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.addPerformer(new Reference().setReference("Organization/1"));
-		observation.setValue(
-				new Quantity().setValue(800).setUnit("kcal").setSystem("http://unitsofmeasure.org").setCode("kcal"));
-
+		
+		for(WellnessRecordCore core: dto.getPhysicalActivity()) {
+			if(core.getVitalCode().equals("Calories-Burned")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("kcal"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/SleepDuration" Resource
-	public static Observation populateSleepDurationResource(CareContextData dto, String sleepDurationId) {
+	public static Observation populateSleepDurationResource(WellnessRecordDTO dto, String sleepDurationId) {
 		Observation observation = new Observation();
-		observation.setId("SleepDuration");
+		observation.setId(sleepDurationId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationPhysicalActivity");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -996,17 +1047,23 @@ public class DDHResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "93832-4", "Sleep duration"))
 				.setText("Sleep duration"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation
-				.setValue(new Quantity().setValue(8).setUnit("h").setSystem("http://unitsofmeasure.org").setCode("h"));
-
+		
+		for(WellnessRecordCore core: dto.getPhysicalActivity()) {
+			if(core.getVitalCode().equals("Sleep-Duration")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("h"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/BodyFatMass" Resource
-	public static Observation populateBodyFatMassResource(CareContextData dto, String bodyFatMassId) {
+	public static Observation populateBodyFatMassResource(WellnessRecordDTO dto, String bodyFatMassId) {
 		Observation observation = new Observation();
-		observation.setId("BodyFatMass");
+		observation.setId(bodyFatMassId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationGeneralAssessment");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -1015,18 +1072,22 @@ public class DDHResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "73708-0", "Body fat [Mass] Calculated"))
 				.setText("Body fat [Mass] Calculated"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.addPerformer(new Reference().setReference("Organization/1"));
-		observation.setValue(
-				new Quantity().setValue(11).setUnit("kg").setSystem("http://unitsofmeasure.org").setCode("kg"));
-
+		for(WellnessRecordCore core: dto.getGeneralAssessment()) {
+			if(core.getVitalCode().equals("Body-Fat-Mass")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("kg"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/BloodGlucose" Resource
-	public static Observation populateBloodGlucoseResource(CareContextData dto, String bloodGlucoseId) {
+	public static Observation populateBloodGlucoseResource(WellnessRecordDTO dto, String bloodGlucoseId) {
 		Observation observation = new Observation();
-		observation.setId("BloodGlucose");
+		observation.setId(bloodGlucoseId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationGeneralAssessment");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -1036,17 +1097,22 @@ public class DDHResourcePopulator {
 		observation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "2339-0", "Glucose [Mass/volume] in Blood"))
 						.setText("Glucose [Mass/volume] in Blood"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(
-				new Quantity().setValue(142).setUnit("mg/dL").setSystem("http://unitsofmeasure.org").setCode("mg/dL"));
-
+		for(WellnessRecordCore core: dto.getGeneralAssessment()) {
+			if(core.getVitalCode().equals("Blood-Glucose")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("mg/dL"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/FluidIntake" Resource
-	public static Observation populateFluidIntakeResource(CareContextData dto, String fluidIntakeId) {
+	public static Observation populateFluidIntakeResource(WellnessRecordDTO dto, String fluidIntakeId) {
 		Observation observation = new Observation();
-		observation.setId("FluidIntake");
+		observation.setId(fluidIntakeId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationGeneralAssessment");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -1055,17 +1121,23 @@ public class DDHResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "8999-5", "Fluid intake oral Estimated"))
 				.setText("Fluid intake oral Estimated"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(
-				new Quantity().setValue(3).setUnit("mmol/l").setSystem("http://unitsofmeasure.org").setCode("mmol/l"));
-
+		
+		for(WellnessRecordCore core: dto.getGeneralAssessment()) {
+			if(core.getVitalCode().equals("Fluid-Intake")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("mmol/l"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/CalorieIntake" Resource
-	public static Observation populateCalorieIntakeResource(CareContextData dto, String caloriesIntakeId) {
+	public static Observation populateCalorieIntakeResource(WellnessRecordDTO dto, String caloriesIntakeId) {
 		Observation observation = new Observation();
-		observation.setId("CalorieIntake");
+		observation.setId(caloriesIntakeId);
 		observation.getMeta()
 				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationGeneralAssessment");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
@@ -1074,17 +1146,23 @@ public class DDHResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "9052-2", "Calorie intake total"))
 				.setText("Calorie intake total"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(
-				new Quantity().setValue(1750).setUnit("kcal").setSystem("http://unitsofmeasure.org").setCode("kcal"));
-
+		
+		for(WellnessRecordCore core: dto.getGeneralAssessment()) {
+			if(core.getVitalCode().equals("Calorie-Intake")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org").setCode("kcal"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/AgeOfMenarche" Resource
-	public static Observation populateAgeOfMenarcheResource(CareContextData dto, String ageOfMenarcheId) {
+	public static Observation populateAgeOfMenarcheResource(WellnessRecordDTO dto, String ageOfMenarcheId) {
 		Observation observation = new Observation();
-		observation.setId("AgeOfMenarche");
+		observation.setId(ageOfMenarcheId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationWomenHealth");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -1092,17 +1170,23 @@ public class DDHResourcePopulator {
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "42798-9", "Age at menarche"))
 				.setText("Age at menarche"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setValue(
-				new Quantity().setValue(14).setUnit("age").setSystem("http://unitsofmeasure.org").setCode("{age}"));
-
+		
+		for(WellnessRecordCore core: dto.getWomenHealth()) {
+			if(core.getVitalCode().equals("Age-Of-Menarche")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit("age")
+						.setSystem("http://unitsofmeasure.org").setCode("{age}"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/LastMenstrualPeriod" Resource
-	public static Observation populateLastMenstrualPeriodResource(CareContextData dto, String lastMensturalPeriodId) {
+	public static Observation populateLastMenstrualPeriodResource(WellnessRecordDTO dto, String lastMensturalPeriodId) {
 		Observation observation = new Observation();
-		observation.setId("LastMenstrualPeriod");
+		observation.setId(lastMensturalPeriodId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationWomenHealth");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -1111,35 +1195,44 @@ public class DDHResourcePopulator {
 		observation.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "8665-2", "Last menstrual period start date"))
 						.setText("Last menstrual period start date"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-11-14"));
-		observation.setValue(new Quantity().setValue(110120).setUnit("MMDDYY").setSystem("http://unitsofmeasure.org")
-				.setCode("{MMDDYY}"));
+		
+		for(WellnessRecordCore core: dto.getWomenHealth()) {
+			if(core.getVitalCode().equals("Last-Menstrual-Period")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setValue(new Quantity().setValue( new BigDecimal(core.getVitalValue()))
+						.setUnit("MMDDYY")
+						.setSystem("http://unitsofmeasure.org").setCode("{MMDDYY}"));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/DietType" Resource
-	public static Observation populateDietTypeResource(CareContextData dto, String dietTypeId) {
+	public static Observation populateDietTypeResource(WellnessRecordDTO dto, String dietTypeId) {
 		Observation observation = new Observation();
-		observation.setId("DietType");
+		observation.setId(dietTypeId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationLifestyle");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
 				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>Narrative with Details</b></p><p><b>id</b>: DietType</p><p><b>status</b>: final</p><p><b>code</b>: Diet [Type] <span>(Details : LOINC code '81663-7' = 'Diet [Type]', given as 'Diet [Type]')</span></p><p><b>subject</b>: ABC</p><p><b>value</b>: Vegan<span> (Details: SNOMED CT code 24930006 = 'Vegan', given as 'Vegan')</span></p></div>");
 		observation.setStatus(ObservationStatus.FINAL);
-		observation.setCode(
-				new CodeableConcept(new Coding("http://loinc.org", "8665-2", "LMP Start date")).setText("Diet [Type]"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.getValueCodeableConcept().addCoding(new Coding("http://snomed.info/sct", "24930006", "Vegan"))
-				.setText("Vegan");
-
+		
+		for(WellnessRecordCore core: dto.getLifestyle()) {
+			if(core.getVitalCode().equals("Diet Type")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.getValueCodeableConcept().addCoding(new Coding("http://snomed.info/sct", "24930006", "Vegan"))
+				.setText(core.getVitalValue());
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 		return observation;
 	}
 
 	// Populate "Observation/TobaccoSmokingStatus" Resource
-	public static Observation populateTobaccoSmokingStatusResource(CareContextData dto, String tobaccoSmokingStatusId) {
+	public static Observation populateTobaccoSmokingStatusResource(WellnessRecordDTO dto, String tobaccoSmokingStatusId) {
 		Observation observation = new Observation();
-		observation.setId("TobaccoSmokingStatus");
+		observation.setId(tobaccoSmokingStatusId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationLifestyle");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -1149,17 +1242,24 @@ public class DDHResourcePopulator {
 				new Coding("http://snomed.info/sct", "365981007", "Finding of tobacco smoking behavior"))
 				.setText("Finding of tobacco smoking behavior"));
 		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.getValueCodeableConcept()
+		
+		for(WellnessRecordCore core: dto.getLifestyle()) {
+			if(core.getVitalCode().equals("Tobacco Smoking Status")) {
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.getValueCodeableConcept()
 				.addCoding(new Coding("http://snomed.info/sct", "266919005", "Never smoked tobacco"))
-				.setText("Never smoked tobacco");
+				.setText(core.getVitalValue());
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+			}
+		}
 
 		return observation;
 	}
 
 	// Populate "Observation/blood-pressure" Resource
-	public static Observation populateBloodPressureResource(CareContextData dto, String bpId) {
+	public static Observation populateBloodPressureResource(WellnessRecordDTO dto, String bpId) {
 		Observation observation = new Observation();
-		observation.setId("blood-pressure");
+		observation.setId(bpId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
 		observation.getText().setDivAsString(
@@ -1172,33 +1272,47 @@ public class DDHResourcePopulator {
 		observation.setCode(new CodeableConcept(
 				new Coding("http://loinc.org", "85354-9", "Blood pressure panel with all children optional"))
 				.setText("Blood pressure panel with all children optional"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
-		observation.setEffective(new DateTimeType("2020-09-29"));
-		observation.addPerformer(new Reference().setReference("Practitioner/1"));
-		observation.addInterpretation(new CodeableConcept(
-				new Coding("http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "L", "low"))
-				.setText("Below low normal"));
-		observation.getBodySite().addCoding(new Coding("http://snomed.info/sct", "368209003", "Right arm"));
-		List<ObservationComponentComponent> componentList = observation.getComponent();
-		ObservationComponentComponent component = new ObservationComponentComponent();
-		component.setCode(new CodeableConcept(new Coding("http://loinc.org", "8480-6", "Systolic blood pressure")));
-		component.setValue(
-				new Quantity().setValue(107).setUnit("mmHg").setSystem("http://unitsofmeasure.org").setCode("mm[Hg]"));
-		component.addInterpretation(new CodeableConcept(
-				new Coding("http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "N", "normal"))
-				.setText("Normal"));
+		
+		for(WellnessRecordCore core: dto.getVitalSigns()) {
+			
+				observation.setSubject(new Reference().setReference(core.getSubjectId()));
+				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+				
+				observation.addInterpretation(new CodeableConcept(
+						new Coding("http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "L", "low"))
+						.setText("Below low normal"));
+				observation.getBodySite().addCoding(new Coding("http://snomed.info/sct", "368209003", "Right arm"));
+				List<ObservationComponentComponent> componentList = observation.getComponent();
+				
+				if(core.getVitalCode().equals("Systolic-Blood-Pressure")) {
+				ObservationComponentComponent component = new ObservationComponentComponent();
+				component.setCode(new CodeableConcept(new Coding("http://loinc.org", "8480-6", "Systolic blood pressure")));
+				component.setValue(
+						new Quantity().setValue(new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org")
+						.setCode("mm[Hg]"));
+				component.addInterpretation(new CodeableConcept(
+						new Coding("http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "N", "normal"))
+						.setText("Normal"));
+				componentList.add(component);
+				}
 
-		ObservationComponentComponent component1 = new ObservationComponentComponent();
-		component1.setCode(new CodeableConcept(new Coding("http://loinc.org", "8462-4", "Diastolic blood pressure")));
-		component1.setValue(
-				new Quantity().setValue(60).setUnit("mmHg").setSystem("http://unitsofmeasure.org").setCode("mm[Hg]"));
-		component1.addInterpretation(new CodeableConcept(
-				new Coding("http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "L", "low"))
-				.setText("Below low normal"));
+				if(core.getVitalCode().equals("Diastolic-Blood-Pressure")) {
+				ObservationComponentComponent component1 = new ObservationComponentComponent();
+				component1.setCode(new CodeableConcept(new Coding("http://loinc.org", "8462-4", "Diastolic blood pressure")));
+				component1.setValue(
+						new Quantity().setValue(new BigDecimal(core.getVitalValue()))
+						.setUnit(core.getUnit())
+						.setSystem("http://unitsofmeasure.org")
+						.setCode("mm[Hg]"));
+				component1.addInterpretation(new CodeableConcept(
+						new Coding("http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation", "L", "low"))
+						.setText("Below low normal"));
+				componentList.add(component1);
 
-		componentList.add(component);
-		componentList.add(component1);
-
+			}
+		}
 		return observation;
 	}
 

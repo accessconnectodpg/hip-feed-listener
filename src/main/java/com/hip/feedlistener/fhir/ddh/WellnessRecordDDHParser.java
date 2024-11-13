@@ -95,79 +95,79 @@ public class WellnessRecordDDHParser {
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();	
 		bundleEntry4.setFullUrl(fullUrl + respiratoryRateId);
-		bundleEntry4.setResource(DDHResourcePopulator.populateRespitaryRateResource(dto, respiratoryRateId));
+		bundleEntry4.setResource(DDHResourcePopulator.populateRespitaryRateResource(dto.getWellnessRecord(), respiratoryRateId));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
 		bundleEntry5.setFullUrl(fullUrl + heartRateId);
-		bundleEntry5.setResource(DDHResourcePopulator.populateHeartRateResource(dto,heartRateId));
+		bundleEntry5.setResource(DDHResourcePopulator.populateHeartRateResource(dto.getWellnessRecord(),heartRateId));
 
 		BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
 		bundleEntry6.setFullUrl(fullUrl + bodyTempId);
-		bundleEntry6.setResource(DDHResourcePopulator.populateBodyTemperatureResource(dto,bodyTempId));
+		bundleEntry6.setResource(DDHResourcePopulator.populateBodyTemperatureResource(dto.getWellnessRecord(),bodyTempId));
 
 		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
 		bundleEntry7.setFullUrl(fullUrl + bodyHeightId);
-		bundleEntry7.setResource(DDHResourcePopulator.populateBodyHeightResource(dto, bodyHeightId));
+		bundleEntry7.setResource(DDHResourcePopulator.populateBodyHeightResource(dto.getWellnessRecord(), bodyHeightId));
 
 		BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
 		bundleEntry8.setFullUrl(fullUrl + bodyWeightId);
-		bundleEntry8.setResource(DDHResourcePopulator.populateBodyWeightResource(dto, bodyWeightId));
+		bundleEntry8.setResource(DDHResourcePopulator.populateBodyWeightResource(dto.getWellnessRecord(), bodyWeightId));
 
 		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
 		bundleEntry9.setFullUrl(fullUrl + bmiId);
-		bundleEntry9.setResource(DDHResourcePopulator.populateBMIResource(dto,bmiId));
+		bundleEntry9.setResource(DDHResourcePopulator.populateBMIResource(dto.getWellnessRecord(),bmiId));
 
 		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
 		bundleEntry10.setFullUrl(fullUrl + bpId);
-		bundleEntry10.setResource(DDHResourcePopulator.populateBloodPressureResource(dto, bpId));
+		bundleEntry10.setResource(DDHResourcePopulator.populateBloodPressureResource(dto.getWellnessRecord(), bpId));
 
 		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 		bundleEntry11.setFullUrl(fullUrl + stepCountId);
-		bundleEntry11.setResource(DDHResourcePopulator.populateStepCountResource(dto, stepCountId));
+		bundleEntry11.setResource(DDHResourcePopulator.populateStepCountResource(dto.getWellnessRecord(), stepCountId));
 
 		BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
 		bundleEntry12.setFullUrl(fullUrl + caloriesId);
-		bundleEntry12.setResource(DDHResourcePopulator.populateCaloriesBurnedResource(dto, caloriesId));
+		bundleEntry12.setResource(DDHResourcePopulator.populateCaloriesBurnedResource(dto.getWellnessRecord(), caloriesId));
 
 		BundleEntryComponent bundleEntry13 = new BundleEntryComponent();
 		bundleEntry13.setFullUrl(fullUrl + sleepDurationId);
-		bundleEntry13.setResource(DDHResourcePopulator.populateSleepDurationResource(dto, sleepDurationId));
+		bundleEntry13.setResource(DDHResourcePopulator.populateSleepDurationResource(dto.getWellnessRecord(), sleepDurationId));
 
 		BundleEntryComponent bundleEntry16 = new BundleEntryComponent();
 		bundleEntry16.setFullUrl(fullUrl+ bodyFatMassId);
-		bundleEntry16.setResource(DDHResourcePopulator.populateBodyFatMassResource(dto, bodyFatMassId));
+		bundleEntry16.setResource(DDHResourcePopulator.populateBodyFatMassResource(dto.getWellnessRecord(), bodyFatMassId));
 
 		BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
 		bundleEntry17.setFullUrl(fullUrl + bloodGlucoseId);
-		bundleEntry17.setResource(DDHResourcePopulator.populateBloodGlucoseResource(dto, bloodGlucoseId));
+		bundleEntry17.setResource(DDHResourcePopulator.populateBloodGlucoseResource(dto.getWellnessRecord(), bloodGlucoseId));
 
 		BundleEntryComponent bundleEntry18 = new BundleEntryComponent();
 		bundleEntry18.setFullUrl(fullUrl + fluidIntakeId);
-		bundleEntry18.setResource(DDHResourcePopulator.populateFluidIntakeResource(dto, fluidIntakeId));
+		bundleEntry18.setResource(DDHResourcePopulator.populateFluidIntakeResource(dto.getWellnessRecord(), fluidIntakeId));
 
 		BundleEntryComponent bundleEntry19 = new BundleEntryComponent();
 		bundleEntry19.setFullUrl(fullUrl + caloriesIntakeId);
-		bundleEntry19.setResource(DDHResourcePopulator.populateCalorieIntakeResource(dto, caloriesIntakeId));
+		bundleEntry19.setResource(DDHResourcePopulator.populateCalorieIntakeResource(dto.getWellnessRecord(), caloriesIntakeId));
 
 		BundleEntryComponent bundleEntry20 = new BundleEntryComponent();
 		bundleEntry20.setFullUrl(fullUrl + ageOfMenarcheId);
-		bundleEntry20.setResource(DDHResourcePopulator.populateAgeOfMenarcheResource(dto,ageOfMenarcheId));
+		bundleEntry20.setResource(DDHResourcePopulator.populateAgeOfMenarcheResource(dto.getWellnessRecord(),ageOfMenarcheId));
 
 		BundleEntryComponent bundleEntry21 = new BundleEntryComponent();
 		bundleEntry21.setFullUrl(fullUrl + lastMensturalPeriodId);
-		bundleEntry21.setResource(DDHResourcePopulator.populateLastMenstrualPeriodResource(dto,lastMensturalPeriodId));
+		bundleEntry21.setResource(DDHResourcePopulator.populateLastMenstrualPeriodResource(dto.getWellnessRecord(),lastMensturalPeriodId));
 
 		BundleEntryComponent bundleEntry22 = new BundleEntryComponent();
 		bundleEntry22.setFullUrl(fullUrl + dietTypeId);
-		bundleEntry22.setResource(DDHResourcePopulator.populateDietTypeResource(dto, dietTypeId));
+		bundleEntry22.setResource(DDHResourcePopulator.populateDietTypeResource(dto.getWellnessRecord(), dietTypeId));
 
 		BundleEntryComponent bundleEntry23 = new BundleEntryComponent();
 		bundleEntry23.setFullUrl(fullUrl+ tobaccoSmokingStatusId);
-		bundleEntry23.setResource(DDHResourcePopulator.populateTobaccoSmokingStatusResource(dto, tobaccoSmokingStatusId));
+		bundleEntry23.setResource(DDHResourcePopulator.populateTobaccoSmokingStatusResource(dto.getWellnessRecord(), tobaccoSmokingStatusId));
 		
 		BundleEntryComponent bundleEntry24 = new BundleEntryComponent();
 		bundleEntry24.setFullUrl(fullUrl + oxygenSaturationId);
-		bundleEntry24.setResource(DDHResourcePopulator.populateOxygenSaturationResource(dto, oxygenSaturationId));
+		bundleEntry24.setResource(DDHResourcePopulator.populateOxygenSaturationResource(dto.getWellnessRecord(), oxygenSaturationId));
 
 
 		listBundleEntries.add(bundleEntry1);
@@ -260,7 +260,7 @@ public class WellnessRecordDDHParser {
 
 		SectionComponent section1 = new SectionComponent();
 		section1.setTitle("Vital Signs");
-		section1.addEntry(new Reference().setReference( respiratoryRateId))
+		section1.addEntry(new Reference().setReference(respiratoryRateId))
 				.addEntry(new Reference().setReference(heartRateId))
 				.addEntry(new Reference().setReference(oxygenSaturationId))
 				.addEntry(new Reference().setReference(bodyTempId))
