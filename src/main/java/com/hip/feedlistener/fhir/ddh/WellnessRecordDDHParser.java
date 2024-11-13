@@ -239,9 +239,11 @@ public class WellnessRecordDDHParser {
 		composition.setStatus(CompositionStatus.FINAL);
 
 		// Kind of composition ("Wellness record")
-		CodeableConcept type = composition.getType();
+		/*CodeableConcept type = composition.getType();
 		type.addCoding(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"));
-		type.setText("Wellness record");
+		type.setText("Wellness record");*/
+		
+		composition.getType().setText("Wellness Record");
 
 		// Set subject - Who and/or what the composition/Wellness record is about
 		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
