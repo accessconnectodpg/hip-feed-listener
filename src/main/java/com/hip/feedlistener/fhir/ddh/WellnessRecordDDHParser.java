@@ -153,13 +153,13 @@ public class WellnessRecordDDHParser {
 		bundleEntry20.setFullUrl(fullUrl + ageOfMenarcheId);
 		bundleEntry20.setResource(DDHResourcePopulator.populateAgeOfMenarcheResource(dto.getWellnessRecord(),ageOfMenarcheId));
 
-		BundleEntryComponent bundleEntry21 = new BundleEntryComponent();
+		/*BundleEntryComponent bundleEntry21 = new BundleEntryComponent();
 		bundleEntry21.setFullUrl(fullUrl + lastMensturalPeriodId);
 		bundleEntry21.setResource(DDHResourcePopulator.populateLastMenstrualPeriodResource(dto.getWellnessRecord(),lastMensturalPeriodId));
 
 		BundleEntryComponent bundleEntry22 = new BundleEntryComponent();
 		bundleEntry22.setFullUrl(fullUrl + dietTypeId);
-		bundleEntry22.setResource(DDHResourcePopulator.populateDietTypeResource(dto.getWellnessRecord(), dietTypeId));
+		bundleEntry22.setResource(DDHResourcePopulator.populateDietTypeResource(dto.getWellnessRecord(), dietTypeId));*/
 
 		BundleEntryComponent bundleEntry23 = new BundleEntryComponent();
 		bundleEntry23.setFullUrl(fullUrl+ tobaccoSmokingStatusId);
@@ -188,8 +188,8 @@ public class WellnessRecordDDHParser {
 		listBundleEntries.add(bundleEntry18);
 		listBundleEntries.add(bundleEntry19);
 		listBundleEntries.add(bundleEntry20);
-		listBundleEntries.add(bundleEntry21);
-		listBundleEntries.add(bundleEntry22);
+		//listBundleEntries.add(bundleEntry21);
+		//listBundleEntries.add(bundleEntry22);
 		listBundleEntries.add(bundleEntry23);
 		listBundleEntries.add(bundleEntry24);
 		
@@ -287,12 +287,12 @@ public class WellnessRecordDDHParser {
 
 		SectionComponent section5 = new SectionComponent();
 		section5.setTitle("Women Health");
-		section5.addEntry(new Reference().setReference(ageOfMenarcheId))
-				.addEntry(new Reference().setReference(lastMensturalPeriodId));
+		section5.addEntry(new Reference().setReference(ageOfMenarcheId));
+				//.addEntry(new Reference().setReference(lastMensturalPeriodId));
 
 		SectionComponent section6 = new SectionComponent();
 		section6.setTitle("Lifestyle");
-		section6.addEntry(new Reference().setReference(dietTypeId))
+		section6//.addEntry(new Reference().setReference(dietTypeId))
 				.addEntry(new Reference().setReference(tobaccoSmokingStatusId));
 
 		SectionComponent section7 = new SectionComponent();

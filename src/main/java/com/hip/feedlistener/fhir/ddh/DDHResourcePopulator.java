@@ -1235,19 +1235,15 @@ public class DDHResourcePopulator {
 		observation.setId(tobaccoSmokingStatusId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationLifestyle");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
-		observation.getText().setDivAsString(
-				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>Narrative with Details</b></p><p><b>id</b>: TobaccoSmokingStatus</p><p><b>status</b>: final</p><p><b>code</b>: Finding of tobacco smoking behavior <span>(Details : SNOMED CT code '365981007' = 'Finding of tobacco smoking behavior', given as 'Finding of tobacco smoking behavior')</span></p><p><b>subject</b>: ABC</p><p><b>value</b>: Never smoked tobacco<span> (Details: SNOMED CT code 266919005 = 'Never smoked tobacco', given as 'Never smoked tobacco')</span></p></div>");
-		observation.setStatus(ObservationStatus.FINAL);
 		observation.setCode(new CodeableConcept(
 				new Coding("http://snomed.info/sct", "365981007", "Finding of tobacco smoking behavior"))
 				.setText("Finding of tobacco smoking behavior"));
-		observation.setSubject(new Reference().setReference("Patient/1"));
 		
 		for(WellnessRecordCore core: dto.getLifestyle()) {
 			if(core.getVitalCode().equals("Tobacco Smoking Status")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.getValueCodeableConcept()
-				.addCoding(new Coding("http://snomed.info/sct", "266919005", "Never smoked tobacco"))
+				.addCoding(new Coding("http://snomed.info/sct", getTobaccoSmokingStatusCode(core), getTobaccoSmokingStatusText(core)))
 				.setText(core.getVitalValue());
 				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
 			}
@@ -1256,23 +1252,37 @@ public class DDHResourcePopulator {
 		return observation;
 	}
 
+	private static String getTobaccoSmokingStatusText(WellnessRecordCore core) {
+	    // Return the tobacco smoking status text based on the value from core
+	    return core.getVitalValue(); // e.g., "Never smoked tobacco", "Smoker", "Ex-smoker"
+	}
+	
+	private static String getTobaccoSmokingStatusCode(WellnessRecordCore core) {
+	    // Return SNOMED CT code for tobacco smoking status based on the core value
+	    if (core.getVitalValue().equalsIgnoreCase("Never smoked tobacco")) {
+	        return "266919005"; // SNOMED CT code for "Never smoked tobacco"
+	    } else if (core.getVitalValue().equalsIgnoreCase("Smoker")) {
+	        return "266927001"; // SNOMED CT code for "Smoker"
+	    } else if (core.getVitalValue().equalsIgnoreCase("Ex-smoker")) {
+	        return "266926004"; // SNOMED CT code for "Ex-smoker"
+	    } else {
+	        return "UNKNOWN"; // Default code if value is not recognized
+	    }
+	}
+	
 	// Populate "Observation/blood-pressure" Resource
 	public static Observation populateBloodPressureResource(WellnessRecordDTO dto, String bpId) {
 		Observation observation = new Observation();
 		observation.setId(bpId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
 		observation.getText().setStatus(NarrativeStatus.GENERATED);
-		observation.getText().setDivAsString(
+		/*observation.getText().setDivAsString(
 				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>Generated Narrative with Details</b></p><p><b>id</b>: blood-pressure</p><p><b>meta</b>: </p><p><b>identifier</b>: urn:uuid:187e0c12-8dd2-67e2-99b2-bf273c878281</p><p><b>basedOn</b>: </p><p><b>status</b>: final</p><p><b>category</b>: Vital Signs <span>(Details : {http://terminology.hl7.org/CodeSystem/observation-category code 'vital-signs' = 'Vital Signs', given as 'Vital Signs'})</span></p><p><b>code</b>: Blood pressure systolic &amp; diastolic <span>(Details : {LOINC code '85354-9' = 'Blood pressure panel with all children optional', given as 'Blood pressure panel with all children optional'})</span></p><p><b>subject</b>: <a>Patient/1</a></p><p><b>effective</b>: 29/09/2020</p><p><b>performer</b>: <a>Practitioner/1</a></p><p><b>interpretation</b>: Below low normal <span>(Details : {http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation code 'L' = 'Low', given as 'low'})</span></p><p><b>bodySite</b>: Right arm <span>(Details : {SNOMED CT code '368209003' = 'Right upper arm', given as 'Right arm'})</span></p><blockquote><p><b>component</b></p><p><b>code</b>: Systolic blood pressure <span>(Details : {LOINC code '8480-6' = 'Systolic blood pressure', given as 'Systolic blood pressure'};)</span></p><p><b>value</b>: 107 mmHg<span> (Details: UCUM code mm[Hg] = 'mmHg')</span></p><p><b>interpretation</b>: Normal <span>(Details : {http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation code 'N' = 'Normal', given as 'normal'})</span></p></blockquote><blockquote><p><b>component</b></p><p><b>code</b>: Diastolic blood pressure <span>(Details : {LOINC code '8462-4' = 'Diastolic blood pressure', given as 'Diastolic blood pressure'})</span></p><p><b>value</b>: 60 mmHg<span> (Details: UCUM code mm[Hg] = 'mmHg')</span></p><p><b>interpretation</b>: Below low normal <span>(Details : {http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation code 'L' = 'Low', given as 'low'})</span></p></blockquote></div>");
 		observation.addIdentifier(new Identifier().setSystem("urn:ietf:rfc:3986")
-				.setValue("urn:uuid:187e0c12-8dd2-67e2-99b2-bf273c878281"));
+				.setValue("urn:uuid:187e0c12-8dd2-67e2-99b2-bf273c878281"));*/
 		observation.setStatus(ObservationStatus.FINAL);
 		observation.addCategory(new CodeableConcept(new Coding(
 				"http://terminology.hl7.org/CodeSystem/observation-category", "vital-signs", "Vital Signs")));
-		observation.setCode(new CodeableConcept(
-				new Coding("http://loinc.org", "85354-9", "Blood pressure panel with all children optional"))
-				.setText("Blood pressure panel with all children optional"));
-		
 		for(WellnessRecordCore core: dto.getVitalSigns()) {
 			
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
