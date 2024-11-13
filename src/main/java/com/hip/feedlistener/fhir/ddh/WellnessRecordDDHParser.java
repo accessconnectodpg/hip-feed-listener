@@ -49,16 +49,16 @@ public class WellnessRecordDDHParser {
 
 	public static Bundle populateWellnessRecordBundle(CareContextData dto) {
 
-		dto.getOrganization().setId("AHI101");
-		dto.getReport().setId("Report123");
+		//dto.getOrganization().setId("AHI101");
+		//dto.getReport().setId("Report123");
 
 		Bundle wellnessRecordBundle = new Bundle();
 
 		wellnessRecordBundle.setId(dto.getId());
 
 		Meta meta = wellnessRecordBundle.getMeta();
-		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType("2020-07-09T15:32:26.605+05:30"));
+		meta.setVersionId("5");
+		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
 		/*

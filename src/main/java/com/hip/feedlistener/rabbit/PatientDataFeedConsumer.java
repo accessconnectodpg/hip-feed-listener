@@ -16,13 +16,13 @@ import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.ddh.DiagnosticReportDdhParser;
 import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
+import com.hip.feedlistener.fhir.ddh.InvoiceRecordDDHParser;
 import com.hip.feedlistener.fhir.ddh.OPConsultNoteDdhParser;
 import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
 import com.hip.feedlistener.fhir.ddh.WellnessRecordDDHParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.ImmunizationRecordFHIRParser;
-import com.hip.feedlistener.fhir.hiTypeParser.OPConsultNoteFHIRParser;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -82,6 +82,10 @@ public class PatientDataFeedConsumer {
 			case HEALTH_DOCUMENT_RECORD:
 				//bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
 				bundle= HealthDocumentRecordFHIRParser.populateHealthDocumentRecordBundle(request);
+				break;
+			case INVOICE:
+				//bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
+				bundle= InvoiceRecordDDHParser.populateInvoiceRecordBundle(request);
 				break;
 			default:
 				break;

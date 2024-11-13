@@ -32,8 +32,8 @@ public class ImmunizationRecordFHIRParser {
 	
 	public static Bundle populateImmunizationRecordBundle(CareContextData dto) {
 
-		dto.getOrganization().setId("AHI101");
-		dto.getReport().setId("Report123");
+		//dto.getOrganization().setId("AHI101");
+		//dto.getReport().setId("Report123");
 
 		Bundle immunizationRecordBundle = new Bundle();
 
@@ -42,7 +42,7 @@ public class ImmunizationRecordFHIRParser {
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = immunizationRecordBundle.getMeta();
-		meta.setVersionId("1");
+		meta.setVersionId("6");
 		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 

@@ -58,7 +58,7 @@ public class OPConsultNoteDdhParser {
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = opConsultNoteBundle.getMeta();
-		meta.setVersionId("1");
+		meta.setVersionId("4");
 		meta.setLastUpdatedElement(new InstantType(dto.getStartDate()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
