@@ -93,29 +93,33 @@ public class WellnessRecordDDHParser {
 		bundleEntry3.setFullUrl(fullUrl + dto.getDoctor().getId());
 		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
-		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();	
+		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl(fullUrl + respiratoryRateId);
-		bundleEntry4.setResource(DDHResourcePopulator.populateRespitaryRateResource(dto.getWellnessRecord(), respiratoryRateId));
+		bundleEntry4.setResource(
+				DDHResourcePopulator.populateRespitaryRateResource(dto.getWellnessRecord(), respiratoryRateId));
 
 		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
 		bundleEntry5.setFullUrl(fullUrl + heartRateId);
-		bundleEntry5.setResource(DDHResourcePopulator.populateHeartRateResource(dto.getWellnessRecord(),heartRateId));
+		bundleEntry5.setResource(DDHResourcePopulator.populateHeartRateResource(dto.getWellnessRecord(), heartRateId));
 
 		BundleEntryComponent bundleEntry6 = new BundleEntryComponent();
 		bundleEntry6.setFullUrl(fullUrl + bodyTempId);
-		bundleEntry6.setResource(DDHResourcePopulator.populateBodyTemperatureResource(dto.getWellnessRecord(),bodyTempId));
+		bundleEntry6
+				.setResource(DDHResourcePopulator.populateBodyTemperatureResource(dto.getWellnessRecord(), bodyTempId));
 
 		BundleEntryComponent bundleEntry7 = new BundleEntryComponent();
 		bundleEntry7.setFullUrl(fullUrl + bodyHeightId);
-		bundleEntry7.setResource(DDHResourcePopulator.populateBodyHeightResource(dto.getWellnessRecord(), bodyHeightId));
+		bundleEntry7
+				.setResource(DDHResourcePopulator.populateBodyHeightResource(dto.getWellnessRecord(), bodyHeightId));
 
 		BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
 		bundleEntry8.setFullUrl(fullUrl + bodyWeightId);
-		bundleEntry8.setResource(DDHResourcePopulator.populateBodyWeightResource(dto.getWellnessRecord(), bodyWeightId));
+		bundleEntry8
+				.setResource(DDHResourcePopulator.populateBodyWeightResource(dto.getWellnessRecord(), bodyWeightId));
 
 		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
 		bundleEntry9.setFullUrl(fullUrl + bmiId);
-		bundleEntry9.setResource(DDHResourcePopulator.populateBMIResource(dto.getWellnessRecord(),bmiId));
+		bundleEntry9.setResource(DDHResourcePopulator.populateBMIResource(dto.getWellnessRecord(), bmiId));
 
 		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
 		bundleEntry10.setFullUrl(fullUrl + bpId);
@@ -127,48 +131,61 @@ public class WellnessRecordDDHParser {
 
 		BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
 		bundleEntry12.setFullUrl(fullUrl + caloriesId);
-		bundleEntry12.setResource(DDHResourcePopulator.populateCaloriesBurnedResource(dto.getWellnessRecord(), caloriesId));
+		bundleEntry12
+				.setResource(DDHResourcePopulator.populateCaloriesBurnedResource(dto.getWellnessRecord(), caloriesId));
 
 		BundleEntryComponent bundleEntry13 = new BundleEntryComponent();
 		bundleEntry13.setFullUrl(fullUrl + sleepDurationId);
-		bundleEntry13.setResource(DDHResourcePopulator.populateSleepDurationResource(dto.getWellnessRecord(), sleepDurationId));
+		bundleEntry13.setResource(
+				DDHResourcePopulator.populateSleepDurationResource(dto.getWellnessRecord(), sleepDurationId));
 
 		BundleEntryComponent bundleEntry16 = new BundleEntryComponent();
-		bundleEntry16.setFullUrl(fullUrl+ bodyFatMassId);
-		bundleEntry16.setResource(DDHResourcePopulator.populateBodyFatMassResource(dto.getWellnessRecord(), bodyFatMassId));
+		bundleEntry16.setFullUrl(fullUrl + bodyFatMassId);
+		bundleEntry16
+				.setResource(DDHResourcePopulator.populateBodyFatMassResource(dto.getWellnessRecord(), bodyFatMassId));
 
 		BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
 		bundleEntry17.setFullUrl(fullUrl + bloodGlucoseId);
-		bundleEntry17.setResource(DDHResourcePopulator.populateBloodGlucoseResource(dto.getWellnessRecord(), bloodGlucoseId));
+		bundleEntry17.setResource(
+				DDHResourcePopulator.populateBloodGlucoseResource(dto.getWellnessRecord(), bloodGlucoseId));
 
 		BundleEntryComponent bundleEntry18 = new BundleEntryComponent();
 		bundleEntry18.setFullUrl(fullUrl + fluidIntakeId);
-		bundleEntry18.setResource(DDHResourcePopulator.populateFluidIntakeResource(dto.getWellnessRecord(), fluidIntakeId));
+		bundleEntry18
+				.setResource(DDHResourcePopulator.populateFluidIntakeResource(dto.getWellnessRecord(), fluidIntakeId));
 
 		BundleEntryComponent bundleEntry19 = new BundleEntryComponent();
 		bundleEntry19.setFullUrl(fullUrl + caloriesIntakeId);
-		bundleEntry19.setResource(DDHResourcePopulator.populateCalorieIntakeResource(dto.getWellnessRecord(), caloriesIntakeId));
+		bundleEntry19.setResource(
+				DDHResourcePopulator.populateCalorieIntakeResource(dto.getWellnessRecord(), caloriesIntakeId));
 
 		BundleEntryComponent bundleEntry20 = new BundleEntryComponent();
 		bundleEntry20.setFullUrl(fullUrl + ageOfMenarcheId);
-		bundleEntry20.setResource(DDHResourcePopulator.populateAgeOfMenarcheResource(dto.getWellnessRecord(),ageOfMenarcheId));
+		bundleEntry20.setResource(
+				DDHResourcePopulator.populateAgeOfMenarcheResource(dto.getWellnessRecord(), ageOfMenarcheId));
 
-		/*BundleEntryComponent bundleEntry21 = new BundleEntryComponent();
-		bundleEntry21.setFullUrl(fullUrl + lastMensturalPeriodId);
-		bundleEntry21.setResource(DDHResourcePopulator.populateLastMenstrualPeriodResource(dto.getWellnessRecord(),lastMensturalPeriodId));
-
-		BundleEntryComponent bundleEntry22 = new BundleEntryComponent();
-		bundleEntry22.setFullUrl(fullUrl + dietTypeId);
-		bundleEntry22.setResource(DDHResourcePopulator.populateDietTypeResource(dto.getWellnessRecord(), dietTypeId));*/
+		/*
+		 * BundleEntryComponent bundleEntry21 = new BundleEntryComponent();
+		 * bundleEntry21.setFullUrl(fullUrl + lastMensturalPeriodId);
+		 * bundleEntry21.setResource(DDHResourcePopulator.
+		 * populateLastMenstrualPeriodResource(dto.getWellnessRecord(),
+		 * lastMensturalPeriodId));
+		 * 
+		 * BundleEntryComponent bundleEntry22 = new BundleEntryComponent();
+		 * bundleEntry22.setFullUrl(fullUrl + dietTypeId);
+		 * bundleEntry22.setResource(DDHResourcePopulator.populateDietTypeResource(dto.
+		 * getWellnessRecord(), dietTypeId));
+		 */
 
 		BundleEntryComponent bundleEntry23 = new BundleEntryComponent();
-		bundleEntry23.setFullUrl(fullUrl+ tobaccoSmokingStatusId);
-		bundleEntry23.setResource(DDHResourcePopulator.populateTobaccoSmokingStatusResource(dto.getWellnessRecord(), tobaccoSmokingStatusId));
-		
+		bundleEntry23.setFullUrl(fullUrl + tobaccoSmokingStatusId);
+		bundleEntry23.setResource(DDHResourcePopulator.populateTobaccoSmokingStatusResource(dto.getWellnessRecord(),
+				tobaccoSmokingStatusId));
+
 		BundleEntryComponent bundleEntry24 = new BundleEntryComponent();
 		bundleEntry24.setFullUrl(fullUrl + oxygenSaturationId);
-		bundleEntry24.setResource(DDHResourcePopulator.populateOxygenSaturationResource(dto.getWellnessRecord(), oxygenSaturationId));
-
+		bundleEntry24.setResource(
+				DDHResourcePopulator.populateOxygenSaturationResource(dto.getWellnessRecord(), oxygenSaturationId));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
@@ -188,11 +205,11 @@ public class WellnessRecordDDHParser {
 		listBundleEntries.add(bundleEntry18);
 		listBundleEntries.add(bundleEntry19);
 		listBundleEntries.add(bundleEntry20);
-		//listBundleEntries.add(bundleEntry21);
-		//listBundleEntries.add(bundleEntry22);
+		// listBundleEntries.add(bundleEntry21);
+		// listBundleEntries.add(bundleEntry22);
 		listBundleEntries.add(bundleEntry23);
 		listBundleEntries.add(bundleEntry24);
-		
+
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
@@ -227,8 +244,7 @@ public class WellnessRecordDDHParser {
 		// Plain text representation of the concept
 		Narrative text = composition.getText();
 		text.setStatus(NarrativeStatus.GENERATED);
-		text.setDivAsString(
-				"<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4></div>");
+		text.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Narrative with Details</h4></div>");
 
 		// Set version-independent identifier for the Composition
 		Identifier identifier = composition.getIdentifier();
@@ -239,10 +255,12 @@ public class WellnessRecordDDHParser {
 		composition.setStatus(CompositionStatus.FINAL);
 
 		// Kind of composition ("Wellness record")
-		/*CodeableConcept type = composition.getType();
-		type.addCoding(new Coding("http://snomed.info/sct", "373942005", "Discharge summary"));
-		type.setText("Wellness record");*/
-		
+		/*
+		 * CodeableConcept type = composition.getType(); type.addCoding(new
+		 * Coding("http://snomed.info/sct", "373942005", "Discharge summary"));
+		 * type.setText("Wellness record");
+		 */
+
 		composition.getType().setText("Wellness Record");
 
 		// Set subject - Who and/or what the composition/Wellness record is about
@@ -263,19 +281,16 @@ public class WellnessRecordDDHParser {
 		section1.addEntry(new Reference().setReference(respiratoryRateId))
 				.addEntry(new Reference().setReference(heartRateId))
 				.addEntry(new Reference().setReference(oxygenSaturationId))
-				.addEntry(new Reference().setReference(bodyTempId))
-				.addEntry(new Reference().setReference(bpId));
+				.addEntry(new Reference().setReference(bodyTempId)).addEntry(new Reference().setReference(bpId));
 
 		SectionComponent section2 = new SectionComponent();
 		section2.setTitle("Body Measurement");
 		section2.addEntry(new Reference().setReference(bodyHeightId))
-				.addEntry(new Reference().setReference(bodyWeightId))
-				.addEntry(new Reference().setReference(bmiId));
+				.addEntry(new Reference().setReference(bodyWeightId)).addEntry(new Reference().setReference(bmiId));
 
 		SectionComponent section3 = new SectionComponent();
 		section3.setTitle("Physical Activity");
-		section3.addEntry(new Reference().setReference(stepCountId))
-				.addEntry(new Reference().setReference(caloriesId))
+		section3.addEntry(new Reference().setReference(stepCountId)).addEntry(new Reference().setReference(caloriesId))
 				.addEntry(new Reference().setReference(sleepDurationId));
 
 		SectionComponent section4 = new SectionComponent();
@@ -288,16 +303,18 @@ public class WellnessRecordDDHParser {
 		SectionComponent section5 = new SectionComponent();
 		section5.setTitle("Women Health");
 		section5.addEntry(new Reference().setReference(ageOfMenarcheId));
-				//.addEntry(new Reference().setReference(lastMensturalPeriodId));
+		// .addEntry(new Reference().setReference(lastMensturalPeriodId));
 
 		SectionComponent section6 = new SectionComponent();
 		section6.setTitle("Lifestyle");
-		section6//.addEntry(new Reference().setReference(dietTypeId))
+		section6// .addEntry(new Reference().setReference(dietTypeId))
 				.addEntry(new Reference().setReference(tobaccoSmokingStatusId));
 
-		SectionComponent section7 = new SectionComponent();
-		section7.setTitle("Document Reference");
-		section7.addEntry(new Reference().setReference("DocumentReference/DocumentReference-01"));
+		/*
+		 * SectionComponent section7 = new SectionComponent();
+		 * section7.setTitle("Document Reference"); section7.addEntry(new
+		 * Reference().setReference(fullUrl + ));
+		 */
 
 		composition.addSection(section1);
 		composition.addSection(section2);
@@ -305,7 +322,20 @@ public class WellnessRecordDDHParser {
 		composition.addSection(section4);
 		composition.addSection(section5);
 		composition.addSection(section6);
-		composition.addSection(section7);
+
+		if (Objects.nonNull(dto.getReport().getContents())) {
+			if (dto.getReport().getContents().size() > 0) {
+				for (ReportContent obj : dto.getReport().getContents()) {
+					SectionComponent section7 = new SectionComponent();
+					section7.setTitle("Document Reference");
+					section7.setCode(
+							new CodeableConcept(new Coding("http://snomed.info/sct", "373942005", "Discharge summary")))
+							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+					composition.addSection(section7);
+				}
+			}
+		}
+		// composition.addSection(section7);
 
 		return composition;
 
