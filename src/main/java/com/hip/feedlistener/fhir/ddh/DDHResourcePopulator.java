@@ -2,6 +2,7 @@ package com.hip.feedlistener.fhir.ddh;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import org.hl7.fhir.r4.model.Appointment.ParticipationStatus;
 import org.hl7.fhir.r4.model.Attachment;
 import org.hl7.fhir.r4.model.Base64BinaryType;
 import org.hl7.fhir.r4.model.Binary;
+import org.hl7.fhir.r4.model.ChargeItem.ChargeItemStatus;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Condition;
@@ -43,13 +45,24 @@ import org.hl7.fhir.r4.model.ImmunizationRecommendation;
 import org.hl7.fhir.r4.model.ImmunizationRecommendation.ImmunizationRecommendationRecommendationComponent;
 import org.hl7.fhir.r4.model.ImmunizationRecommendation.ImmunizationRecommendationRecommendationDateCriterionComponent;
 import org.hl7.fhir.r4.model.InstantType;
+import org.hl7.fhir.r4.model.IntegerType;
+import org.hl7.fhir.r4.model.Invoice;
+import org.hl7.fhir.r4.model.Invoice.InvoiceLineItemComponent;
+import org.hl7.fhir.r4.model.Invoice.InvoiceLineItemPriceComponentComponent;
+import org.hl7.fhir.r4.model.Invoice.InvoiceParticipantComponent;
+import org.hl7.fhir.r4.model.Invoice.InvoicePriceComponentType;
+import org.hl7.fhir.r4.model.Invoice.InvoiceStatus;
 import org.hl7.fhir.r4.model.Media;
 import org.hl7.fhir.r4.model.Media.MediaStatus;
+import org.hl7.fhir.r4.model.Medication;
 import org.hl7.fhir.r4.model.MedicationRequest;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestIntent;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestStatus;
 import org.hl7.fhir.r4.model.MedicationStatement;
+import org.hl7.fhir.r4.model.Meta;
 import org.hl7.fhir.r4.model.MedicationStatement.MedicationStatementStatus;
+import org.hl7.fhir.r4.model.Money;
+import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Observation;
 import org.hl7.fhir.r4.model.Observation.ObservationComponentComponent;
@@ -83,22 +96,28 @@ import org.slf4j.LoggerFactory;
 import com.ahi.fhir.model.integrator.AllergiesDTO;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.ChargeItem;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.Doctor;
 import com.ahi.fhir.model.integrator.ImmunizationDTO;
 import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
+import com.ahi.fhir.model.integrator.InvoiceRecordDTO;
+import com.ahi.fhir.model.integrator.LineItemInvoice;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.OrganizationData;
 import com.ahi.fhir.model.integrator.PatientData;
 
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
+import com.ahi.fhir.model.integrator.PriceComponent;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 import com.ahi.fhir.model.integrator.Telecom;
 import com.ahi.fhir.model.integrator.VitalsDTO;
 import com.ahi.fhir.model.integrator.WellnessRecordCore;
 import com.ahi.fhir.model.integrator.WellnessRecordDTO;
+
+import jakarta.websocket.Decoder.Text;
 
 import org.hl7.fhir.r4.model.Annotation;
 
@@ -408,10 +427,16 @@ public class DDHResourcePopulator {
 		immunization.setStatus(ImmunizationStatus.fromCode(dto.getStatus()));
 		immunization.setVaccineCode(new CodeableConcept(new Coding(dto.getVaccineCode().getSystem(),
 				dto.getVaccineCode().getCode(), dto.getVaccineCode().getDisplay())));
-		immunization.setPatient(new Reference().setReference("Patient/" + dto.getSubjectId()));
+		immunization.setPatient(new Reference().setReference(fullUrl + dto.getSubjectId()));
 		immunization.setOccurrence(new DateTimeType(dto.getOccurence()));
 		immunization.setLotNumber(dto.getLotNumber());
 		immunization.setPrimarySource(dto.isPrimarySource());
+		
+		Reference manufacturerReference = new Reference();
+		manufacturerReference.setDisplay("Bharat Biotech"); // Display name for the manufacturer
+
+		// Set the manufacturer reference in the Immunization object
+		immunization.setManufacturer(manufacturerReference);
 		return immunization;
 	}
 
@@ -422,11 +447,11 @@ public class DDHResourcePopulator {
 
 		immunizationRecommendation.setId(dto.getId());
 
-		immunizationRecommendation.setPatient(new Reference().setReference("Patient/" + dto.getSubjectId()));
+		immunizationRecommendation.setPatient(new Reference().setReference(fullUrl + dto.getSubjectId()));
 
-		immunizationRecommendation.setAuthority(new Reference().setReference("Organization/" + dto.getAuthority()));
+		immunizationRecommendation.setAuthority(new Reference().setReference(fullUrl + dto.getAuthority()));
 
-		immunizationRecommendation.setDateElement(new DateTimeType("2021-01-10T11:04:15.817-05:00"));
+		immunizationRecommendation.setDateElement(new DateTimeType(dto.getDate()));
 
 		ImmunizationRecommendationRecommendationComponent immnunizationRecommendationRecommendationComponent = new ImmunizationRecommendationRecommendationComponent();
 
@@ -446,12 +471,17 @@ public class DDHResourcePopulator {
 				.setDoseNumber(new PositiveIntType().setValue(dto.getDoseNumber()));
 
 		immnunizationRecommendationRecommendationComponent.setSeriesDoses(new PositiveIntType(dto.getSeriesDoses()));
+		
+		immnunizationRecommendationRecommendationComponent.setDoseNumber(new PositiveIntType(dto.getDoseNumber()));
+		
 
 		if (dto.getSupportingImmunization().size() > 0) {
 			for (String obj : dto.getSupportingImmunization()) {
 				immnunizationRecommendationRecommendationComponent
-						.addSupportingImmunization(new Reference().setReference("Immunization/" + obj));
+						.addSupportingImmunization(new Reference().setReference(fullUrl + obj));
 			}
+			
+			
 		}
 
 		ImmunizationRecommendationRecommendationDateCriterionComponent dateCreationComponet = new ImmunizationRecommendationRecommendationDateCriterionComponent();
@@ -1271,7 +1301,7 @@ public class DDHResourcePopulator {
 	}
 	
 	// Populate "Observation/blood-pressure" Resource
-	public static Observation populateBloodPressureResource(WellnessRecordDTO dto, String bpId) {
+	public static Observation populateBloodPressureResource1(WellnessRecordDTO dto, String bpId) {
 		Observation observation = new Observation();
 		observation.setId(bpId);
 		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
@@ -1325,6 +1355,68 @@ public class DDHResourcePopulator {
 		}
 		return observation;
 	}
+	
+	
+	public static Observation populateSystolicBloodPressureResource(WellnessRecordDTO dto, String bpId) {
+
+	    Observation observation = new Observation();
+	    observation.setId(bpId);
+	    observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
+	    observation.getText().setStatus(NarrativeStatus.GENERATED);
+
+	    observation.addCategory(new CodeableConcept(new Coding(
+	            "http://terminology.hl7.org/CodeSystem/observation-category", "vital-signs", "Vital Signs")));
+
+	    for (WellnessRecordCore core : dto.getVitalSigns()) {
+	        observation.setSubject(new Reference().setReference(core.getSubjectId()));
+	        observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+
+	        // Check for systolic blood pressure
+	        if (core.getVitalCode().equals("Systolic-Blood-Pressure")) {
+	            observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "8480-6", "Systolic Blood Pressure")));
+	            observation.setValue(
+	                    new Quantity().setValue(new BigDecimal(core.getVitalValue()))
+	                            .setUnit(core.getUnit())
+	                            .setSystem("http://unitsofmeasure.org")
+	                            .setCode("mm[Hg]"));
+	        }
+	    }
+
+	    return observation;
+	}
+	
+	
+	public static Observation populateDiastolicBloodPressureResource(WellnessRecordDTO dto, String bpId) {
+
+	    Observation observation = new Observation();
+	    observation.setId(bpId);
+	    observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ObservationVitalSigns");
+	    observation.getText().setStatus(NarrativeStatus.GENERATED);
+
+	    observation.addCategory(new CodeableConcept(new Coding(
+	            "http://terminology.hl7.org/CodeSystem/observation-category", "vital-signs", "Vital Signs")));
+
+	    for (WellnessRecordCore core : dto.getVitalSigns()) {
+	        observation.setSubject(new Reference().setReference(core.getSubjectId()));
+	        observation.setEffective(new DateTimeType(core.getEffectiveDate()));
+
+	        // Check for diastolic blood pressure
+	        if (core.getVitalCode().equals("Diastolic-Blood-Pressure")) {
+	            observation.setCode(new CodeableConcept(new Coding("http://loinc.org", "8462-4", "Diastolic Blood Pressure")));
+	            observation.setValue(
+	                    new Quantity().setValue(new BigDecimal(core.getVitalValue()))
+	                            .setUnit(core.getUnit())
+	                            .setSystem("http://unitsofmeasure.org")
+	                            .setCode("mm[Hg]"));
+	        }
+	    }
+
+	    return observation;
+	}
+
+
+
+		
 
 	public static Resource populateAdmissionDateResource(CareContextData dto, String admissionId) {
 		Observation observation = new Observation();
@@ -1661,6 +1753,245 @@ public class DDHResourcePopulator {
 
 		return observation;
 
+	}
+	
+	public static Invoice populateInvoiceResource(InvoiceRecordDTO invoiceDTO,String invoiceId) {
+        Invoice invoice = new Invoice();
+
+        // Set the logical ID of this artifact
+        invoice.setId(invoiceId);
+
+        // Set the identifier for the invoice
+        Identifier identifier = new Identifier();
+        identifier.setSystem(invoiceDTO.getIdentifier().getType().toString());
+        identifier.setValue(invoiceDTO.getIdentifier().getValue());
+        invoice.setIdentifier(Collections.singletonList(identifier));
+        
+        Meta meta = invoice.getMeta();
+        meta.setVersionId("8");
+        meta.setLastUpdatedElement(new InstantType(invoiceDTO.getIssuedDate()));
+        meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/InvoiceRecord");
+        
+        Narrative text = invoice.getText();
+     	text.setStatus((NarrativeStatus.GENERATED));
+
+        // Set the status of the invoice
+         
+        invoice.setStatus(InvoiceStatus.ISSUED);
+        
+        
+
+        // Set the subject (the patient related to the invoice)
+        invoice.setSubject(new Reference(fullUrl + invoiceDTO.getSubjectId()).setDisplay("Patient"));
+        
+        List<Invoice.InvoiceParticipantComponent> participants = new ArrayList<>();
+        
+        Invoice.InvoiceParticipantComponent participant = new Invoice.InvoiceParticipantComponent();
+        participant.setActor(new Reference(fullUrl + invoiceDTO.getPerformerId()));
+        
+        participants.add(participant);
+        invoice.setParticipant(participants);
+
+        // Set the date of the invoice
+        invoice.setDate(invoiceDTO.getIssuedDate());
+
+        // Set the total amount due on the invoice
+        Money totalGrossAmount = new Money();
+        totalGrossAmount.setCurrency("INR");  // Assuming INR, adjust if needed
+        totalGrossAmount.setValue(invoiceDTO.getTotalGross().getAmount());
+        invoice.setTotalGross(totalGrossAmount);
+        
+        Money totalNetAmount = new Money();
+        totalNetAmount.setCurrency("INR");  // Assuming INR, adjust if needed
+        totalNetAmount.setValue(invoiceDTO.getTotalNet().getAmount());
+        invoice.setTotalNet(totalNetAmount);
+        
+       /* InvoiceLineItemComponent
+        invoice.setLineItem(null)*/
+
+        // Set the invoice type if available
+        CodeableConcept type = new CodeableConcept();
+        type.addCoding(new Coding("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-billing-codes", "01", "Pharmacy"));
+        type.setText("Pharmacy Invoice");
+        invoice.setType(type);
+
+        // Set the organization issuing the invoice
+        
+        invoice.setIssuer(new Reference(fullUrl + invoiceDTO.getIssuer()));
+       
+
+        // Set the practitioner who authorized the invoice if present
+       
+        invoice.setRecipient(new Reference(fullUrl + invoiceDTO.getPerformerId()));
+        
+        if (invoiceDTO.getLineItems() != null) {
+            List<InvoiceLineItemComponent> lineItems = new ArrayList<>();
+            for (LineItemInvoice itemDTO : invoiceDTO.getLineItems()) {
+                InvoiceLineItemComponent lineItem = new InvoiceLineItemComponent();
+                
+                // Set the line item sequence
+                lineItem.setSequence(itemDTO.getSequence());
+                
+                // Set the charge item, if available
+                if (itemDTO.getChargeItem() != null) {
+                    ChargeItem chargeItemDTO = itemDTO.getChargeItem();
+                    Reference chargeItemRef = new Reference().setReference(fullUrl+chargeItemDTO.getChargeItemFullUrl()).setDisplay("ChargeItem");
+
+                    // If there is a displayable code, use it in a CodeableConcept
+                    if (chargeItemDTO.getChargeItemCodeableConcept() != null) {
+                        CodeableConcept codeableConcept = new CodeableConcept();
+                        codeableConcept.addCoding(new Coding(
+                                chargeItemDTO.getChargeItemCodeableConcept().getSystem(),
+                                chargeItemDTO.getChargeItemCodeableConcept().getCode(),
+                                chargeItemDTO.getChargeItemCodeableConcept().getDisplay()
+                        ));
+                        chargeItemRef.setDisplay(codeableConcept.getText());
+                    }
+                    lineItem.setChargeItem(chargeItemRef);
+                }
+                
+                // Set price components, if available
+                if (itemDTO.getPriceComponents() != null) {
+                    List<InvoiceLineItemPriceComponentComponent> priceComponents = new ArrayList<>();
+                    for (PriceComponent priceComponentDTO : itemDTO.getPriceComponents()) {
+                        InvoiceLineItemPriceComponentComponent priceComponent = new InvoiceLineItemPriceComponentComponent();
+                        
+                        if (priceComponentDTO.getType() != null) {
+                            priceComponent.setType(Invoice.InvoicePriceComponentType.fromCode(priceComponentDTO.getType()));
+                        }
+                        // Set the code for the price component if provided
+                        if (priceComponentDTO.getCode() != null) {
+                            CodeableConcept code = new CodeableConcept();
+                            code.addCoding(new Coding(
+                                    priceComponentDTO.getCode().getSystem(),
+                                    priceComponentDTO.getCode().getCode(),
+                                    priceComponentDTO.getCode().getDisplay()
+                            ));
+                            priceComponent.setCode(code);
+                        }
+                        
+                        // Set the amount for the price component
+                        if (priceComponentDTO.getAmount() != null) {
+                            Money amount = new Money();
+                            amount.setCurrency(priceComponentDTO.getAmount().getCurrency());
+                            amount.setValue(priceComponentDTO.getAmount().getAmount());
+                            priceComponent.setAmount(amount);
+                        }
+                        
+                        priceComponents.add(priceComponent);
+                    }
+                    lineItem.setPriceComponent(priceComponents);
+                }
+                
+                lineItems.add(lineItem);
+            }
+            invoice.setLineItem(lineItems);
+        }
+
+
+
+        return invoice;
+    }
+
+	 // Populate FHIR ChargeItem resource from custom ChargeItem model
+    public static org.hl7.fhir.r4.model.ChargeItem populateChargeItemResource(com.ahi.fhir.model.integrator.ChargeItem customChargeItem, String subjectId, String performerId) {
+    	org.hl7.fhir.r4.model.ChargeItem fhirChargeItem = new org.hl7.fhir.r4.model.ChargeItem();
+
+        // Set ID from charge item reference
+        fhirChargeItem.setId(customChargeItem.getChargeItemFullUrl());
+        
+        fhirChargeItem.setStatus(ChargeItemStatus.BILLED);
+
+        // Map charge item codeable concept
+        if (customChargeItem.getChargeItemCodeableConcept() != null) {
+            CodeableConcept codeableConcept = new CodeableConcept();
+            codeableConcept.addCoding()
+                    .setSystem("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-billing-codes")
+                    .setCode("05")
+                    .setDisplay("Medicines");
+            fhirChargeItem.setCode(codeableConcept);
+        }
+
+     // Set subject (typically a reference to the Patient)
+        fhirChargeItem.setSubject(new Reference().setReference(fullUrl + subjectId));
+
+        // Set performer (reference to Practitioner)
+        fhirChargeItem.addPerformer()
+                  .setActor(new Reference().setReference(fullUrl + performerId));
+
+        // Set quantity (e.g., 1 unit or more based on the DTO quantity field)
+        Quantity quantity = new Quantity();
+        quantity.setValue(1);
+        quantity.setUnit("Blister Pack");
+        fhirChargeItem.setQuantity(quantity);
+
+        // Set product (e.g., medication or service being charged)
+        fhirChargeItem.setProduct(new Reference().setReference(fullUrl + customChargeItem.getChargeItemReference())
+                                             .setDisplay("Medication"));
+
+        
+
+        return fhirChargeItem;
+    }
+    
+    
+    
+    public static Resource populateMedicationResource(PrescriptionDTO dto, String medicationId) {
+		Medication medicationRequest = new Medication();
+		medicationRequest.setId(medicationId);
+
+		medicationRequest.getMeta().setVersionId("9");
+		medicationRequest.getMeta().setLastUpdated(dto.getAuthoredOn());
+		medicationRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Medication");
+		
+		Narrative text = medicationRequest.getText();
+     	text.setStatus((NarrativeStatus.GENERATED));
+     	
+     	Identifier identifier = new Identifier();
+     	CodeableConcept type = new CodeableConcept();
+        type.addCoding(new Coding("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-identifier-type-code", "HSN", "Harmonized System of Nomenclature"));
+        identifier.setValue("3004");
+        identifier.setType(type);
+        medicationRequest.setIdentifier(Collections.singletonList(identifier));
+        
+        
+        CodeableConcept code = new CodeableConcept();
+        code.addCoding(new Coding("https://ahiresearch.in",
+				dto.getDrug().getCode().getCode(), dto.getDrug().getManufacturer()));
+       
+        medicationRequest.setCode(code);
+        
+        
+        String medCode = dto.getDrug().getCode().getCode();
+        
+        String medForm = "Unknown"; 
+        String medCode1="Unknown";
+
+    
+     if (medCode != null) {
+         
+         if (medCode.startsWith("TAB")) {
+        	 medForm = "Tablet";  
+        	 medCode1 = "385055001";
+         } else if (medCode.startsWith("INJ")) {
+        	 medForm = "Injection";  
+        	 medCode1 = "413104004"; 
+         } else if (medCode.startsWith("INF")) {
+        	 medForm = "Infusion"; 
+        	 medCode1 = "370135005";
+         }
+     }
+        
+        CodeableConcept form = new CodeableConcept();
+        form.addCoding(new Coding("http://snomed.info/sct",
+        		medCode1,medForm));
+       
+        medicationRequest.setCode(form);
+
+
+        
+
+		return medicationRequest;
 	}
 
 

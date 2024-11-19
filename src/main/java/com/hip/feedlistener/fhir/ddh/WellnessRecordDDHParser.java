@@ -33,7 +33,8 @@ public class WellnessRecordDDHParser {
 	static String bodyHeightId = UUID.randomUUID().toString();
 	static String bodyWeightId = UUID.randomUUID().toString();
 	static String bmiId = UUID.randomUUID().toString();
-	static String bpId = UUID.randomUUID().toString();
+	static String sbpId = UUID.randomUUID().toString();
+	static String dbpId = UUID.randomUUID().toString();
 	static String stepCountId = UUID.randomUUID().toString();
 	static String caloriesId = UUID.randomUUID().toString();
 	static String sleepDurationId = UUID.randomUUID().toString();
@@ -122,8 +123,12 @@ public class WellnessRecordDDHParser {
 		bundleEntry9.setResource(DDHResourcePopulator.populateBMIResource(dto.getWellnessRecord(), bmiId));
 
 		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
-		bundleEntry10.setFullUrl(fullUrl + bpId);
-		bundleEntry10.setResource(DDHResourcePopulator.populateBloodPressureResource(dto.getWellnessRecord(), bpId));
+		bundleEntry10.setFullUrl(fullUrl + sbpId);
+		bundleEntry10.setResource(DDHResourcePopulator.populateSystolicBloodPressureResource(dto.getWellnessRecord(), sbpId));
+		
+		BundleEntryComponent bundleEntry25 = new BundleEntryComponent();
+		bundleEntry25.setFullUrl(fullUrl + dbpId);
+		bundleEntry25.setResource(DDHResourcePopulator.populateDiastolicBloodPressureResource(dto.getWellnessRecord(), dbpId));
 
 		BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
 		bundleEntry11.setFullUrl(fullUrl + stepCountId);
@@ -159,10 +164,12 @@ public class WellnessRecordDDHParser {
 		bundleEntry19.setResource(
 				DDHResourcePopulator.populateCalorieIntakeResource(dto.getWellnessRecord(), caloriesIntakeId));
 
+		//if(dto.getPatient().getGender().equals("F") || dto.getPatient().getGender().equals("f")) {
 		BundleEntryComponent bundleEntry20 = new BundleEntryComponent();
 		bundleEntry20.setFullUrl(fullUrl + ageOfMenarcheId);
 		bundleEntry20.setResource(
 				DDHResourcePopulator.populateAgeOfMenarcheResource(dto.getWellnessRecord(), ageOfMenarcheId));
+		//}
 
 		/*
 		 * BundleEntryComponent bundleEntry21 = new BundleEntryComponent();
@@ -209,6 +216,7 @@ public class WellnessRecordDDHParser {
 		// listBundleEntries.add(bundleEntry22);
 		listBundleEntries.add(bundleEntry23);
 		listBundleEntries.add(bundleEntry24);
+		listBundleEntries.add(bundleEntry25);
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
@@ -281,7 +289,9 @@ public class WellnessRecordDDHParser {
 		section1.addEntry(new Reference().setReference(respiratoryRateId))
 				.addEntry(new Reference().setReference(heartRateId))
 				.addEntry(new Reference().setReference(oxygenSaturationId))
-				.addEntry(new Reference().setReference(bodyTempId)).addEntry(new Reference().setReference(bpId));
+				.addEntry(new Reference().setReference(bodyTempId))
+				.addEntry(new Reference().setReference(sbpId))
+		        .addEntry(new Reference().setReference(dbpId));
 
 		SectionComponent section2 = new SectionComponent();
 		section2.setTitle("Body Measurement");

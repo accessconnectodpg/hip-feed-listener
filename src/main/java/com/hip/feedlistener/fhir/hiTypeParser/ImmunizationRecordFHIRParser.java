@@ -23,7 +23,6 @@ import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ImmunizationDTO;
 import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
-import com.hip.feedlistener.fhir.ddh.DDHResourcePopulator;
 
 public class ImmunizationRecordFHIRParser {
 
@@ -72,15 +71,15 @@ public class ImmunizationRecordFHIRParser {
 		
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl(fullUrl + dto.getPatient().getPatientReferenceNumber());
-		bundleEntry2.setResource(DDHResourcePopulator.populatePatientResource(dto.getPatient()));
+		bundleEntry2.setResource(ResourcePopulator.populatePatientResource(dto.getPatient()));
 
 		BundleEntryComponent bundleEntry3 = new BundleEntryComponent();
 		bundleEntry3.setFullUrl(fullUrl + dto.getDoctor().getId());
-		bundleEntry3.setResource(DDHResourcePopulator.populatePractitionerResource(dto.getDoctor()));
+		bundleEntry3.setResource(ResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl(fullUrl + dto.getOrganization().getId());
-		bundleEntry4.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+		bundleEntry4.setResource(ResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
