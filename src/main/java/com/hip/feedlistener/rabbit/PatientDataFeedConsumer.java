@@ -16,22 +16,18 @@ import com.ahi.fhir.model.request.FhirDataBundle;
 import com.ahi.fhir.model.request.FlagUpdater;
 import com.hip.feedlistener.fhir.ddh.DiagnosticReportDdhParser;
 import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
+import com.hip.feedlistener.fhir.ddh.HealthDocumentRecordDdhParser;
 import com.hip.feedlistener.fhir.ddh.ImmunizationRecordDDHParser;
 import com.hip.feedlistener.fhir.ddh.InvoiceRecordDDHParser;
 import com.hip.feedlistener.fhir.ddh.OPConsultNoteDdhParser;
 import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
 import com.hip.feedlistener.fhir.ddh.WellnessRecordDDHParser;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
-import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
-import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
 
 @Service
 public class PatientDataFeedConsumer {
-	
-	@Autowired
-	private CareContextService careContextService; 
 	
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -75,17 +71,15 @@ public class PatientDataFeedConsumer {
 			case WELLNESS_RECORD:
 				bundle= WellnessRecordDDHParser.populateWellnessRecordBundle(request);
 				break;
+			case HEALTH_DOCUMENT_RECORD:
+				bundle= HealthDocumentRecordDdhParser.populateHealthDocumentRecordBundle(request);
+				break;
+			case INVOICE:
+				bundle= InvoiceRecordDDHParser.populateInvoiceRecordBundle(request);
+				break;
 			case DOCUMENT_REFERENCE:
 				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
 				bundle= DocumentReferenceFHIRParser.populateDocumentReferenceBundle(request);
-				break;
-			case HEALTH_DOCUMENT_RECORD:
-				//bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
-				bundle= HealthDocumentRecordFHIRParser.populateHealthDocumentRecordBundle(request);
-				break;
-			case INVOICE:
-				//bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
-				bundle= InvoiceRecordDDHParser.populateInvoiceRecordBundle(request);
 				break;
 			default:
 				break;
