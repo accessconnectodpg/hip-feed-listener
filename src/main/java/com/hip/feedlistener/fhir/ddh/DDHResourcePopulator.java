@@ -98,43 +98,61 @@ public class DDHResourcePopulator {
 	static String fullUrl="urn:uuid:";
 
 	// Populate Patient Resource
-	public static Patient populatePatientResource(PatientData dto) {
-		Patient patient = new Patient();
-		patient.setId(dto.getPatientReferenceNumber());
+		public static Patient populatePatientResource(PatientData dto) {
+			Patient patient = new Patient();
+			patient.setId(dto.getPatientReferenceNumber());
 
-		patient.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
-				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient");
+			patient.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
+					.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient");
 
-		
-		  /*patient.addIdentifier() .setType(new CodeableConcept(new
-		  Coding(dto.getIdentifierType().getSystem(),
-		  dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
-		  .setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());*/
-		 
-		
-		List<Identifier> identifiers = new ArrayList<>();
-		Identifier identifier = new Identifier();
-		identifier.setValue(dto.getPatientReferenceNumber());
-		identifier.setType(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v2-0203\"", "MR", "Medical record number")));
-	    identifiers.add(identifier);
-	    
-	    patient.setIdentifier(identifiers);
-		
-		patient.getText().setStatusAsString("generated");
-		patient.getText().setDivAsString(
-				"<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Patient Status</div>");
+			/*
+			 * patient.addIdentifier() .setType(new CodeableConcept(new
+			 * Coding(dto.getIdentifierType().getSystem(),
+			 * dto.getIdentifierType().getCode(), dto.getIdentifierType().getDisplay())))
+			 * .setSystem(dto.getIdentifierSystem()).setValue(dto.getIdentifierValue());
+			 */
 
-		patient.addName().setText(dto.getFullName());
+			List<Identifier> identifiers = new ArrayList<>();
+			
+			Identifier identifier1 = new Identifier();
+			Identifier identifier2 = new Identifier();
+			Identifier identifier3 = new Identifier();
+			
+			identifier1.setValue(dto.getPatientReferenceNumber());
+			identifier1.setType(new CodeableConcept(
+					new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MR", "Medical record number")));
+			identifiers.add(identifier1);
+			
+			identifier2.setValue(dto.getHealthId());
+			identifier2.setType(new CodeableConcept(
+					new Coding("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-identifier-type-code", "ABHA", "Ayushman Bharat Health Account (ABHA) ID")));
+			identifiers.add(identifier2);
+			
+			identifier3.setValue(dto.getPatientId());
+			identifier3.setType(new CodeableConcept(
+					new Coding("http://terminology.hl7.org/CodeSystem/v2-0203", "MRT", "Temporary Medical record number")));
+			identifiers.add(identifier3);
+			
 
-		patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber())
-				.setUse(ContactPointUse.HOME);
+			patient.setIdentifier(identifiers);
 
-		patient.setGender(AdministrativeGender.fromCode(dto.getGender().toLowerCase()));
+			patient.getText().setStatusAsString("generated");
+			patient.getText()
+					.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Test Div For Patient Status</div>");
 
-		patient.setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
+			patient.addName().setText(dto.getFullName());
 
-		return patient;
-	}
+			patient.addTelecom().setSystem(ContactPointSystem.PHONE).setValue(dto.getPhoneNumber())
+					.setUse(ContactPointUse.HOME);
+
+			patient.setGender(AdministrativeGender.fromCode(dto.getGender().toLowerCase()));
+
+			patient.setBirthDateElement(new DateType(new Date(dto.getBirthDate())));
+			
+			
+
+			return patient;
+		}
 
 	// Populate Practitioner Resource
 	public static Practitioner populatePractitionerResource(Doctor dto) {
@@ -227,49 +245,51 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Diagnostic Report Lab Resource
-	public static DiagnosticReport populateDiagonosticReportResource(DiagnosticReportDTO dto) {
-		DiagnosticReport diagnosticReport = new DiagnosticReport();
-		diagnosticReport.setId(dto.getId());
+		public static DiagnosticReport populateDiagonosticReportResource(DiagnosticReportDTO dto) {
+			DiagnosticReport diagnosticReport = new DiagnosticReport();
+			diagnosticReport.setId(dto.getId());
 
-		diagnosticReport.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
-				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportLab");
+			diagnosticReport.getMeta().setVersionId("1").setLastUpdatedElement(new InstantType(new Date()))
+					.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportLab");
 
-		if (Objects.nonNull(dto.getStatus()))
-			diagnosticReport.setStatus(DiagnosticReportStatus.fromCode(dto.getStatus().toLowerCase()));
+			if (Objects.nonNull(dto.getStatus()))
+				diagnosticReport.setStatus(DiagnosticReportStatus.fromCode(dto.getStatus().toLowerCase()));
 
-		diagnosticReport.setSubject(new Reference(fullUrl + dto.getSubjectId()));
+			diagnosticReport.setSubject(new Reference(fullUrl + dto.getSubjectId()));
 
-		// not present in DDH
-		/*diagnosticReport.setCode(new CodeableConcept( new
-		 Coding(dto.getCode().getSystem(), dto.getCode().getCode(),
-		 dto.getCode().getDisplay())));*/
-		 
+			// not present in DDH
+			diagnosticReport.setCode(new CodeableConcept(
+					new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay())));
 
-		diagnosticReport.getResultsInterpreter()
-				.add(new Reference().setReference(fullUrl + dto.getResultInterpreter().getId())
-						.setDisplay(dto.getResultInterpreter().getFullName()));
+			diagnosticReport.getResultsInterpreter()
+					.add(new Reference().setReference(fullUrl + dto.getResultInterpreter().getId())
+							.setDisplay(dto.getResultInterpreter().getFullName()));
 
-		diagnosticReport.getPerformer().add(new Reference().setReference(fullUrl + dto.getPerformerId()));
+			diagnosticReport.getPerformer().add(new Reference().setReference(fullUrl + dto.getPerformerId()));
 
-		if (Objects.nonNull(dto.getConclusion())) {
-			diagnosticReport.setConclusion(dto.getConclusion());
+			if (Objects.nonNull(dto.getConclusion())) {
+				diagnosticReport.setConclusion(dto.getConclusion());
+			}
+
+			diagnosticReport.setEffective(new DateTimeType(dto.getEffectiveDate()));
+
+			diagnosticReport.setIssued(dto.getIssuedAt());
+			
+
+		/*	for (String observation : dto.getResults()) {
+				diagnosticReport.addResult(new Reference().setReference(fullUrl + observation));
+			}*/
+
+			diagnosticReport.setConclusion("The test results are within normal limits. Further investigations or follow-up may be required as deemed necessary by the treating physician.");
+			
+			// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
+			/*
+			 * diagnosticReport.getMedia() .add(new DiagnosticReportMediaComponent(new
+			 * Reference().setReference("Media/Media-01")));
+			 */
+
+			return diagnosticReport;
 		}
-
-		diagnosticReport.setEffective(new DateTimeType(dto.getEffectiveDate()));
-
-		diagnosticReport.setIssued(dto.getIssuedAt());
-
-		for (String observation : dto.getResults()) {
-			diagnosticReport.addResult(new Reference().setReference(fullUrl + observation));
-		}
-
-		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
-		/*diagnosticReport.getMedia()
-				.add(new DiagnosticReportMediaComponent(new Reference().setReference("Media/Media-01")));*/
-
-		return diagnosticReport;
-	}
-
 	// Populate Media Resource
 	public static Media populateMediaResource() {
 		Media media = new Media();
@@ -540,52 +560,56 @@ public class DDHResourcePopulator {
 	}
 
 	// Populate Observation Resource
-	public static Observation populateObservationResource(ObservationDTO dto) {
-		Observation observation = new Observation();
-		observation.setId(dto.getId());
+		public static Observation populateObservationResource(ObservationDTO dto) {
+			Observation observation = new Observation();
+			observation.setId(dto.getId());
 
-		observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
+			observation.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Observation");
 
-		observation.setStatus(ObservationStatus.fromCode(dto.getStatus()));
+			observation.setStatus(ObservationStatus.fromCode(dto.getStatus()));
 
-		/*observation.setCode(new CodeableConcept(
-				new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
-				.setText(dto.getCode().getText()));
-
-		if (dto.getValue() != null) {
-			observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
-					.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
-					.setSystem(dto.getValue().getCode().getUrl()));
-		}*/
-
-		if (dto.getReferenceRange() != null) {
-			// For high value range
-			if (dto.getReferenceRange().getHigh() != null) {
-				observation.getReferenceRange()
-						.add(new ObservationReferenceRangeComponent().setHigh(new Quantity()
-								.setValueElement(new DecimalType(dto.getReferenceRange().getHigh().getValue()))
-								.setCode(dto.getReferenceRange().getHigh().getCode().getCode())
-								.setUnit(dto.getReferenceRange().getHigh().getCode().getUnit())
-								.setSystem(dto.getReferenceRange().getHigh().getCode().getUrl())));
-
+			//if(dto.getCode().getText()!="Renal Function Test" || dto.getCode().getText()!="Comment") {
+			if(dto.getValue() != null) {
+			logger.info("Obs for this iteration" + dto.toString());
+			observation.setCode(new CodeableConcept(
+					new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()))
+					.setText(dto.getCode().getText()));
 			}
-			// For low value range
-			if (dto.getReferenceRange().getLow() != null) {
-				observation.getReferenceRange()
-						.add(new ObservationReferenceRangeComponent().setLow(new Quantity()
-								.setValueElement(new DecimalType(dto.getReferenceRange().getLow().getValue()))
-								.setCode(dto.getReferenceRange().getLow().getCode().getCode())
-								.setUnit(dto.getReferenceRange().getLow().getCode().getUnit())
-								.setSystem(dto.getReferenceRange().getLow().getCode().getUrl())));
+
+			if (dto.getValue() != null) {
+				observation.setValue(new Quantity().setValueElement(new DecimalType(dto.getValue().getValue()))
+						.setCode(dto.getValue().getCode().getCode()).setUnit(dto.getValue().getCode().getUnit())
+						.setSystem(dto.getValue().getCode().getUrl()));
 			}
+
+			if (dto.getReferenceRange() != null) {
+				// For high value range
+				if (dto.getReferenceRange().getHigh() != null) {
+					observation.getReferenceRange()
+							.add(new ObservationReferenceRangeComponent().setHigh(new Quantity()
+									.setValueElement(new DecimalType(dto.getReferenceRange().getHigh().getValue()))
+									.setCode(dto.getReferenceRange().getHigh().getCode().getCode())
+									.setUnit(dto.getReferenceRange().getHigh().getCode().getUnit())
+									.setSystem(dto.getReferenceRange().getHigh().getCode().getUrl())));
+
+				}
+				// For low value range
+				if (dto.getReferenceRange().getLow() != null) {
+					observation.getReferenceRange()
+							.add(new ObservationReferenceRangeComponent().setLow(new Quantity()
+									.setValueElement(new DecimalType(dto.getReferenceRange().getLow().getValue()))
+									.setCode(dto.getReferenceRange().getLow().getCode().getCode())
+									.setUnit(dto.getReferenceRange().getLow().getCode().getUnit())
+									.setSystem(dto.getReferenceRange().getLow().getCode().getUrl())));
+				}
+			}
+
+			observation.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()));
+
+			observation.addPerformer().setReference(fullUrl + dto.getPerformerId());
+
+			return observation;
 		}
-
-		observation.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()));
-
-		observation.addPerformer().setReference(fullUrl + dto.getPerformerId());
-
-		return observation;
-	}
 
 	// Populate Organization Resource
 	public static Organization populateOrganizationResource(OrganizationData org) {
