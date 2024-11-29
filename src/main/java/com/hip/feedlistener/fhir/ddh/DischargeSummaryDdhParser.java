@@ -1,8 +1,6 @@
 package com.hip.feedlistener.fhir.ddh;
 
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -32,6 +30,7 @@ import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
+import com.ahi.fhir.utils.DateUtils;
 
 public class DischargeSummaryDdhParser {
 
@@ -82,7 +81,8 @@ public class DischargeSummaryDdhParser {
 		// Set Bundle Type
 		dischargeSummaryBundle.setType(BundleType.DOCUMENT);
 
-		dischargeSummaryBundle.setTimestampElement(new InstantType((dto.getStartDate())));
+		//VisitDate PHR
+		dischargeSummaryBundle.setTimestampElement(new InstantType((DateUtils.adjustDate2(dto.getStartDate()))));
 
 		// Add resources entries for bundle with Full URL
 		List<BundleEntryComponent> listBundleEntries = dischargeSummaryBundle.getEntry();
@@ -289,7 +289,7 @@ public class DischargeSummaryDdhParser {
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = composition.getMeta();
 		meta.setVersionId("1");
-		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
+		meta.setLastUpdatedElement(new InstantType(DateUtils.adjustDate2(dto.getCreatedAt())));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DischargeSummaryRecord");
 
 		// Set language of the resource content
@@ -324,7 +324,7 @@ public class DischargeSummaryDdhParser {
 		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
 
 		// Set Time stamp
-		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
+		composition.setDateElement(new DateTimeType(DateUtils.adjustDate2(dto.getCreatedAt())));
 
 		// Set author - Who and/or what authored the composition/DischargeSummary record
 		composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));

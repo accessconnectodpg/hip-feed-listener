@@ -130,12 +130,18 @@ public class FhirService {
 
 	//This method is responsible for writing the data at hospital location for HIU Raised Consent Request
 	public void pushDataToHiu(HiuDataWriter data) {
+		String fileName="";
 		try {
 			if (Objects.nonNull(data.getDecryptedData())) {
-				logger.info("HiuDataWriter Object: " + data.toString());
+				//logger.info("HiuDataWriter Object: " + data.toString());
 				String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
 						data.getHiType(), "");
-				String writePath = dirPath + "/" + data.getFileName() + ".json";
+				if (data.getFileName().contains("/")) {
+					fileName = data.getFileName().replace("/", "");  // Removes '/' by replacing it with an empty string
+				}else {
+					fileName = data.getFileName();
+				}
+				String writePath = dirPath + "/" + fileName + ".json";
 				logger.info("HIU data write location:" + writePath);
 				FileWriter file = new FileWriter(writePath);
 				file.write(data.getDecryptedData());

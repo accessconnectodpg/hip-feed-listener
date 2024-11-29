@@ -40,7 +40,7 @@ public class HealthDocumentRecordDdhParser {
 
 		// Set metadata about the resource - Version Id, Last updated Date, Profile
 		Meta meta = healthDocumentRecordBundle.getMeta();
-		meta.setVersionId("1");
+		meta.setVersionId("4");
 		meta.setLastUpdatedElement(new InstantType(dto.getCreatedAt()));
 		meta.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle");
 
@@ -164,7 +164,7 @@ public class HealthDocumentRecordDdhParser {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Heath Document record");
+					section.setTitle("Health Document Record");
 					section.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					sectionList.add(section);
 				}

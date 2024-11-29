@@ -146,7 +146,7 @@ public class InvoiceRecordDDHParser {
 
 			}
 			
-			if (Objects.nonNull(dto.getReport().getContents())) {
+			/*if (Objects.nonNull(dto.getReport().getContents())) {
 				if (dto.getReport().getContents().size() > 0) {
 					for (ReportContent obj : dto.getReport().getContents()) {
 						BundleEntryComponent bundleEntry = new BundleEntryComponent();
@@ -156,7 +156,7 @@ public class InvoiceRecordDDHParser {
 						bundleEntries.add(bundleEntry);
 					}
 				}
-			}
+			}*/
 
 
 	     
@@ -213,7 +213,7 @@ public class InvoiceRecordDDHParser {
     	}
         
         
-        if (Objects.nonNull(dto.getReport().getContents())) {
+       /* if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					SectionComponent section = new SectionComponent();
@@ -224,7 +224,7 @@ public class InvoiceRecordDDHParser {
 					sectionList.add(section);
 				}
 			}
-		}
+		}*/
 
       
         composition.setSection(sectionList);

@@ -40,6 +40,7 @@ import org.hl7.fhir.r4.model.Enumerations.DocumentReferenceStatus;
 import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.Immunization;
+import org.hl7.fhir.r4.model.Immunization.ImmunizationProtocolAppliedComponent;
 import org.hl7.fhir.r4.model.Immunization.ImmunizationStatus;
 import org.hl7.fhir.r4.model.ImmunizationRecommendation;
 import org.hl7.fhir.r4.model.ImmunizationRecommendation.ImmunizationRecommendationRecommendationComponent;
@@ -116,6 +117,7 @@ import com.ahi.fhir.model.integrator.Telecom;
 import com.ahi.fhir.model.integrator.VitalsDTO;
 import com.ahi.fhir.model.integrator.WellnessRecordCore;
 import com.ahi.fhir.model.integrator.WellnessRecordDTO;
+import com.ahi.fhir.utils.DateUtils;
 
 import jakarta.websocket.Decoder.Text;
 
@@ -407,8 +409,8 @@ public class DDHResourcePopulator {
 		encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
 
-		encounter.setPeriod(new Period().setStartElement(new DateTimeType(dto.getStartDate()))
-				.setEndElement(new DateTimeType(dto.getEndDate())));
+		encounter.setPeriod(new Period().setStartElement(new DateTimeType(DateUtils.adjustDate2(dto.getStartDate())))
+				.setEndElement(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate()))));
 		/*
 		 * encounter .setHospitalization(new
 		 * EncounterHospitalizationComponent().setDischargeDisposition(new
@@ -437,6 +439,15 @@ public class DDHResourcePopulator {
 
 		// Set the manufacturer reference in the Immunization object
 		immunization.setManufacturer(manufacturerReference);
+		immunization.setDoseQuantity(new Quantity(1L));
+		
+		
+		ImmunizationProtocolAppliedComponent component1 = new ImmunizationProtocolAppliedComponent(new PositiveIntType(1));
+		
+		 List<ImmunizationProtocolAppliedComponent> protocolList = new ArrayList<>();
+	        protocolList.add(component1);
+
+		immunization.setProtocolApplied(protocolList);
 		return immunization;
 	}
 
@@ -884,7 +895,7 @@ public class DDHResourcePopulator {
 		observation.addCategory().setText("Vital Signs");
 		observation.setCode(
 				new CodeableConcept(new Coding("http://loinc.org", "2708-6", "Oxygen saturation in Arterial blood"))
-						.setText("Vital Signs"));
+						.setText("Oxygen saturation"));
 		
 		for(WellnessRecordCore core: dto.getVitalSigns()) {
 			if(core.getVitalCode().equals("Oxygen-Saturation")) {
@@ -1428,7 +1439,7 @@ public class DDHResourcePopulator {
 				new DateTimeType(dto.getStartDate())));
 		admissionObservation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11883-8", "Date of Admission")));
-		admissionObservation.setValue(new DateTimeType(dto.getStartDate()));
+		admissionObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getStartDate())));
 		return admissionObservation;
 	}
 
@@ -1443,7 +1454,7 @@ public class DDHResourcePopulator {
 				new DateTimeType(dto.getEndDate())));
 		dischargeObservation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11768-0", "Date of Discharge")));
-		dischargeObservation.setValue(new DateTimeType(dto.getEndDate()));
+		dischargeObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate())));
 
 		return dischargeObservation;
 	}
@@ -1681,7 +1692,7 @@ public class DDHResourcePopulator {
 	            new DateTimeType(dto.getEndDate())));
 	    followUpObservation
 	            .setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "390906007", "Follow-up encounter")));
-	    followUpObservation.setValue(new DateTimeType(dto.getEndDate()));
+	    followUpObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate())));
 	   
 	    return followUpObservation;
 	}
