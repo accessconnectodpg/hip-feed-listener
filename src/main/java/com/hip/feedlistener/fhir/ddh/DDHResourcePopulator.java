@@ -1498,8 +1498,14 @@ public class DDHResourcePopulator {
 	}
 
 	public static Resource populateAdviceResource(CareContextData dto, String adviceId) {
-
-		String advice = "Continue taking all regular medications as prescribed, Follow the diet plan as per the provided diet chart, Maintain a healthy lifestyle and monitor your health regularly.";
+		String advice = "";
+		if(dto.getAdvice()!=null) {
+			 advice = dto.getAdvice().getAdvice();
+		}else {
+			advice = "Continue taking all regular medications as prescribed, Follow the diet plan as per the provided diet chart, Maintain a healthy lifestyle and monitor your health regularly.";
+		}
+		
+		
 		Observation observation = new Observation();
 		observation.setId(adviceId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
@@ -1511,9 +1517,15 @@ public class DDHResourcePopulator {
 		 * .setCode(new CodeableConcept().setText("Advice")).setValue(new
 		 * StringType(advice)));
 		 */
+		
+		String sanitizedAdvice = advice.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
 
 		observation.getText().setStatus(NarrativeStatus.GENERATED)
-				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + advice + "</div>");
+				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + sanitizedAdvice + "</div>");
 
 		return observation;
 
@@ -1688,12 +1700,23 @@ public class DDHResourcePopulator {
 	    followUpObservation.setId(followUpId);
 	   
 	    // Add extension for follow-up date
+	    if(dto.getAdvice()!=null) {
 	    followUpObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-follow-up",
-	            new DateTimeType(dto.getEndDate())));
+	    		
+	            new DateTimeType(dto.getAdvice().getNextVisitDate())));
 	    followUpObservation
 	            .setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "390906007", "Follow-up encounter")));
-	    followUpObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate())));
-	   
+	    followUpObservation.setValue(new DateTimeType(dto.getAdvice().getNextVisitDate()));
+	    }else {
+	    	
+	    	followUpObservation.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-follow-up",
+		    		
+		            new DateTimeType(dto.getEndDate())));
+		    followUpObservation
+		            .setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "390906007", "Follow-up encounter")));
+		    followUpObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate())));
+	    	
+	    }
 	    return followUpObservation;
 	}
 	
