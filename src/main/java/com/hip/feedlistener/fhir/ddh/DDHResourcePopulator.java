@@ -97,7 +97,7 @@ import org.slf4j.LoggerFactory;
 import com.ahi.fhir.model.integrator.AllergiesDTO;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
-import com.ahi.fhir.model.integrator.ChargeItem;
+import com.ahi.fhir.model.integrator.ChargeItemDTO;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.Doctor;
@@ -1868,7 +1868,7 @@ public class DDHResourcePopulator {
                 
                 // Set the charge item, if available
                 if (itemDTO.getChargeItem() != null) {
-                    ChargeItem chargeItemDTO = itemDTO.getChargeItem();
+                    ChargeItemDTO chargeItemDTO = itemDTO.getChargeItem();
                     Reference chargeItemRef = new Reference().setReference(fullUrl+chargeItemDTO.getChargeItemFullUrl()).setDisplay("ChargeItem");
 
                     // If there is a displayable code, use it in a CodeableConcept
@@ -1928,7 +1928,7 @@ public class DDHResourcePopulator {
     }
 
 	 // Populate FHIR ChargeItem resource from custom ChargeItem model
-    public static org.hl7.fhir.r4.model.ChargeItem populateChargeItemResource(com.ahi.fhir.model.integrator.ChargeItem customChargeItem, String subjectId, String performerId) {
+    public static org.hl7.fhir.r4.model.ChargeItem populateChargeItemResource(com.ahi.fhir.model.integrator.ChargeItemDTO customChargeItem, String subjectId, String performerId) {
     	org.hl7.fhir.r4.model.ChargeItem fhirChargeItem = new org.hl7.fhir.r4.model.ChargeItem();
 
         // Set ID from charge item reference

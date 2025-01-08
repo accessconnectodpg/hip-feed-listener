@@ -22,7 +22,6 @@ import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 
 import com.ahi.fhir.model.integrator.CareContextData;
-import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
