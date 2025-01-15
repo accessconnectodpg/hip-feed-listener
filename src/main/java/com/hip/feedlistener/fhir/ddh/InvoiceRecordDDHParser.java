@@ -22,6 +22,8 @@ import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
+import com.ahi.fhir.model.integrator.InvoiceRecordDTO;
 import com.ahi.fhir.model.integrator.LineItemInvoice;
 import com.ahi.fhir.model.integrator.ReportContent;
 
@@ -71,79 +73,58 @@ public class InvoiceRecordDDHParser {
 	        BundleEntryComponent organizationEntry = new BundleEntryComponent();
 	        organizationEntry.setFullUrl(fullUrl + dto.getOrganization().getId());
 	        organizationEntry.setResource(DDHResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+	        
+	        BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+			bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
+			bundleEntry5.setResource(DDHResourcePopulator.populateEncounterResource(dto));
 
 	        bundleEntries.add(compositionEntry);
 	        bundleEntries.add(patientEntry);
 	        bundleEntries.add(practitionerEntry);
 	        bundleEntries.add(organizationEntry);
+	        bundleEntries.add(bundleEntry5);
 	        
 	        
 	        // Add Invoice Entries
+	        for( InvoiceRecordDTO records :dto.getInvoiceRecord()   ) {
 	        if (Objects.nonNull(dto.getInvoiceRecord())) {
 	                BundleEntryComponent invoiceEntry = new BundleEntryComponent();
-	                invoiceEntry.setFullUrl(fullUrl + invoiceId);
-	                invoiceEntry.setResource(DDHResourcePopulator.populateInvoiceResource(dto.getInvoiceRecord(),invoiceId));
+	                invoiceEntry.setFullUrl(fullUrl + records.getId());
+	                invoiceEntry.setResource(DDHResourcePopulator.populateInvoiceResource(records,records.getId()));
 	                bundleEntries.add(invoiceEntry);
 	            
 	        }
 	        
 	        // Add ChargeItem entries from LineItemInvoice
-	        if (dto.getInvoiceRecord() != null && dto.getInvoiceRecord().getLineItems() != null) {
-	            int index = 0;
-	            for (LineItemInvoice lineItem : dto.getInvoiceRecord().getLineItems()) {
+	        if (records != null && records.getLineItems() != null) {
+	            for (LineItemInvoice lineItem : records.getLineItems()) {
 	                if (lineItem.getChargeItem() != null) {
 	                    BundleEntryComponent chargeItemEntry = new BundleEntryComponent();
 	                    
-	                    chargeItemEntry.setFullUrl(fullUrl + lineItem.getChargeItem().getChargeItemFullUrl());
-	                    
-	                    // Assign specific medicationId based on index
-	                    if (index == 0) {
-	                        lineItem.getChargeItem().setChargeItemReference(medicationId1);
-	                    } else if (index == 1) {
-	                        lineItem.getChargeItem().setChargeItemReference(medicationId2);
-	                    } else if (index == 2) {
-	                        lineItem.getChargeItem().setChargeItemReference(medicationId3);
-	                    } else {
-	                        // For items beyond the 3rd, you can assign a default or other logic
-	                       
-	                    }
-	                    
+	                    chargeItemEntry.setFullUrl(fullUrl + lineItem.getChargeItem().getChargeItemFullUrl());	                    
 	                    chargeItemEntry.setResource(
 	                        DDHResourcePopulator.populateChargeItemResource(
 	                            lineItem.getChargeItem(),
-	                            dto.getInvoiceRecord().getSubjectId(),
-	                            dto.getInvoiceRecord().getPerformerId()
+	                            records.getSubjectId(),
+	                            records.getPerformerId()
 	                        )
 	                    );
 	                    bundleEntries.add(chargeItemEntry);
-	                    index++;
 	                }
 	            }
 	        }
+	        }
 
 	        
-	        if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
-				BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
-				bundleEntry12.setFullUrl(fullUrl + medicationId1);
-				bundleEntry12.setResource(
-						DDHResourcePopulator.populateMedicationResource(dto.getPrescriptions().get(0), medicationId1));
-				bundleEntries.add(bundleEntry12);
-			}
-
-			if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 1 && dto.getPrescriptions().get(1) != null) {
-				BundleEntryComponent bundleEntry13 = new BundleEntryComponent();
-				bundleEntry13.setFullUrl(fullUrl + medicationId2);
-				bundleEntry13.setResource(
-						DDHResourcePopulator.populateMedicationResource(dto.getPrescriptions().get(1), medicationId2));
-				bundleEntries.add(bundleEntry13);
-			}
-			if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 2 && dto.getPrescriptions().get(2) != null) {
-				BundleEntryComponent bundleEntry14 = new BundleEntryComponent();
-				bundleEntry14.setFullUrl(fullUrl + medicationId3);
-				bundleEntry14.setResource(
-						DDHResourcePopulator.populateMedicationResource(dto.getPrescriptions().get(2), medicationId3));
-				bundleEntries.add(bundleEntry14);
-
+	        if (Objects.nonNull(dto.getDiagnosticReports())) {
+				if (dto.getDiagnosticReports().size() > 0) {
+					for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
+						BundleEntryComponent bundleEntry = new BundleEntryComponent();
+						bundleEntry.setFullUrl(fullUrl + obj.getId());
+						bundleEntry.setResource(DDHResourcePopulator.populateDiagonosticReportResource(obj));
+						bundleEntries.add(bundleEntry);
+					}
+				}
 			}
 			
 			/*if (Objects.nonNull(dto.getReport().getContents())) {
@@ -198,19 +179,21 @@ public class InvoiceRecordDDHParser {
 				.setDisplay("Patient"));
         composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
         composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));
-        composition.setTitle("Pharmacy Invoice Record");
+        composition.setTitle("Invoice Record");
         composition.setCustodian(new Reference().setReference(fullUrl + dto.getOrganization().getId()));
 
         // Sections for Invoice references
         List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
         
+        for( InvoiceRecordDTO records :dto.getInvoiceRecord()   ) {
         if (Objects.nonNull(dto.getInvoiceRecord())) {
     		SectionComponent section = new SectionComponent();
-    		section.setTitle("Pharmacy Invoice Details");
+    		section.setTitle("Invoice Details");
     		section.setCode(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "INVOICE", "Invoice")));
-    		section.addEntry(new Reference().setReference(fullUrl +invoiceId).setType("Invoice"));
+    		section.addEntry(new Reference().setReference(fullUrl +records.getId()).setType("Invoice"));
     		sectionList.add(section);
     	}
+        }
         
         
        /* if (Objects.nonNull(dto.getReport().getContents())) {

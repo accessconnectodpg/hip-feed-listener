@@ -17,6 +17,7 @@ import org.hl7.fhir.r4.model.Appointment.ParticipationStatus;
 import org.hl7.fhir.r4.model.Attachment;
 import org.hl7.fhir.r4.model.Base64BinaryType;
 import org.hl7.fhir.r4.model.Binary;
+import org.hl7.fhir.r4.model.ChargeItem;
 import org.hl7.fhir.r4.model.ChargeItem.ChargeItemStatus;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
@@ -94,6 +95,7 @@ import org.hl7.fhir.r4.model.Timing.UnitsOfTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.ahi.fhir.enums.InvoiceRecordType;
 import com.ahi.fhir.model.integrator.AllergiesDTO;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
@@ -329,7 +331,7 @@ public class DDHResourcePopulator {
 			diagnosticReport.addResult(new Reference().setReference(fullUrl + observation));
 		}*/
 
-		diagnosticReport.setConclusion("The test results are within normal limits. Further investigations or follow-up may be required as deemed necessary by the treating physician.");
+		//diagnosticReport.setConclusion("The test results are within normal limits. Further investigations or follow-up may be required as deemed necessary by the treating physician.");
 		
 		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
 		/*
@@ -396,7 +398,7 @@ public class DDHResourcePopulator {
 
 		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		if (dto.getVitals() != null && !dto.getVitals().isEmpty()) {
+		if (dto.getTitle().equals("OP")) {
 			encounter.setClass_(
 					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "ambulatory")
 							.setDisplay("Outpatient Visit"));
@@ -1724,7 +1726,7 @@ public class DDHResourcePopulator {
 	public static Resource populateDischargeStatusResource(CareContextData dto, String dischargeStatusId) {
 
 	    // Hardcoded discharge status
-	    String dischargeStatus = "Alive";
+	    String dischargeStatus = dto.getDischargesummaries().get(0).getDischargeStatus();
 	    
 	    Observation observation = new Observation();
 	    observation.setId(dischargeStatusId);
@@ -1746,7 +1748,12 @@ public class DDHResourcePopulator {
 	
 	public static Resource populateMedicalHistoryResource(CareContextData dto, String medicalHistoryId) {
 
-		String medicalHistory = "Dust Allergy";
+		String medicalHistory = "";
+		if(dto.getMedicalHistory()!=null) {
+			medicalHistory = dto.getMedicalHistory().getMedicalHistory();
+		}else {
+			medicalHistory= "No medical history recorded";
+		}
 		Observation observation = new Observation();
 		observation.setId(medicalHistoryId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
@@ -1769,7 +1776,12 @@ public class DDHResourcePopulator {
 	
 	public static Resource populateFamilyMedicalHistoryResource(CareContextData dto, String familyMedicalHistoryId) {
 
-		String familyMedicalHistory = "Father Asthama";
+		String familyMedicalHistory = "";
+		if(dto.getFamilyMedicalHistory()!=null) {
+			familyMedicalHistory = dto.getFamilyMedicalHistory().getMedicalHistory();
+		}else {
+			familyMedicalHistory = "No family medical history recorded";
+		}
 		Observation observation = new Observation();
 		observation.setId(familyMedicalHistoryId);
 		observation.setStatus(Observation.ObservationStatus.FINAL);
@@ -1845,8 +1857,8 @@ public class DDHResourcePopulator {
 
         // Set the invoice type if available
         CodeableConcept type = new CodeableConcept();
-        type.addCoding(new Coding("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-billing-codes", "01", "Pharmacy"));
-        type.setText("Pharmacy Invoice");
+        type.addCoding(new Coding(invoiceDTO.getType().getSystem(), invoiceDTO.getType().getCode(),invoiceDTO.getType().getDisplay()));
+        type.setText("Invoice");
         invoice.setType(type);
 
         // Set the organization issuing the invoice
@@ -1928,21 +1940,21 @@ public class DDHResourcePopulator {
     }
 
 	 // Populate FHIR ChargeItem resource from custom ChargeItem model
-    public static org.hl7.fhir.r4.model.ChargeItem populateChargeItemResource(com.ahi.fhir.model.integrator.ChargeItemDTO customChargeItem, String subjectId, String performerId) {
-    	org.hl7.fhir.r4.model.ChargeItem fhirChargeItem = new org.hl7.fhir.r4.model.ChargeItem();
+    public static ChargeItem populateChargeItemResource(ChargeItemDTO chargeItem, String subjectId, String performerId) {
+    	ChargeItem fhirChargeItem = new ChargeItem();
 
         // Set ID from charge item reference
-        fhirChargeItem.setId(customChargeItem.getChargeItemFullUrl());
+        fhirChargeItem.setId(chargeItem.getChargeItemFullUrl());
         
         fhirChargeItem.setStatus(ChargeItemStatus.BILLED);
 
         // Map charge item codeable concept
-        if (customChargeItem.getChargeItemCodeableConcept() != null) {
+        if (chargeItem.getChargeItemCodeableConcept() != null) {
             CodeableConcept codeableConcept = new CodeableConcept();
             codeableConcept.addCoding()
-                    .setSystem("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-billing-codes")
-                    .setCode("05")
-                    .setDisplay("Medicines");
+                    .setSystem(chargeItem.getChargeItemCodeableConcept().getSystem())
+                    .setCode(chargeItem.getChargeItemCodeableConcept().getCode())
+                    .setDisplay(chargeItem.getChargeItemCodeableConcept().getDisplay());
             fhirChargeItem.setCode(codeableConcept);
         }
 
@@ -1953,17 +1965,20 @@ public class DDHResourcePopulator {
         fhirChargeItem.addPerformer()
                   .setActor(new Reference().setReference(fullUrl + performerId));
 
-        // Set quantity (e.g., 1 unit or more based on the DTO quantity field)
         Quantity quantity = new Quantity();
-        quantity.setValue(1);
-        quantity.setUnit("Blister Pack");
-        fhirChargeItem.setQuantity(quantity);
-
-        // Set product (e.g., medication or service being charged)
-        fhirChargeItem.setProduct(new Reference().setReference(fullUrl + customChargeItem.getChargeItemReference())
-                                             .setDisplay("Medication"));
-
-        
+        if(chargeItem.getInvoiceRecordType() == InvoiceRecordType.CONSULTATION) {
+        	quantity.setValue(1);
+            quantity.setUnit("Consultation");
+            fhirChargeItem.setQuantity(quantity);
+            fhirChargeItem.setProduct(new Reference().setReference(fullUrl + chargeItem.getChargeItemReference())
+                    .setDisplay(chargeItem.getChargeItemCodeableConcept().getDisplay()));
+        }else if(chargeItem.getInvoiceRecordType() == InvoiceRecordType.DIAGNOSTIC) {
+        	quantity.setValue(1);
+            quantity.setUnit("Investigation");
+            fhirChargeItem.setQuantity(quantity);
+            fhirChargeItem.setProduct(new Reference().setReference(fullUrl + chargeItem.getChargeItemReference())
+                    .setDisplay(chargeItem.getChargeItemCodeableConcept().getDisplay()));
+        }
 
         return fhirChargeItem;
     }

@@ -28,6 +28,7 @@ import com.ahi.fhir.model.CodeableConceptDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
+import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 import com.ahi.fhir.utils.DateUtils;
@@ -161,7 +162,7 @@ public class DischargeSummaryDdhParser {
 		listBundleEntries.add(bundleEntry17);
 		listBundleEntries.add(bundleEntry18);
 
-		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
+		/*if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
 			BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
 			bundleEntry12.setFullUrl(fullUrl + medicationId1);
 			bundleEntry12.setResource(
@@ -183,7 +184,18 @@ public class DischargeSummaryDdhParser {
 					DDHResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(2), medicationId3));
 			listBundleEntries.add(bundleEntry14);
 
-		}
+		}*/
+		
+		 if (Objects.nonNull(dto.getPrescriptions())) {
+				if (dto.getPrescriptions().size() > 0) {
+					for (PrescriptionDTO obj : dto.getPrescriptions()) {
+						BundleEntryComponent bundleEntry = new BundleEntryComponent();
+						bundleEntry.setFullUrl(fullUrl + obj.getId());
+						bundleEntry.setResource(DDHResourcePopulator.populateMedicationRequestResource(obj));
+						listBundleEntries.add(bundleEntry);
+					}
+				}
+			}
 
 	/*	if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
@@ -234,24 +246,10 @@ public class DischargeSummaryDdhParser {
 		        for (ProcedureDTO obj : dto.getProcedures()) {
 		            BundleEntryComponent bundleEntry = new BundleEntryComponent();
 		            bundleEntry.setFullUrl(fullUrl + obj.getId());
-		            bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(obj, procedureId));
+		            bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(obj, obj.getId()));
 		            listBundleEntries.add(bundleEntry);
 		        }
-		    } else {
-		        // If procedures list is empty, add default procedure
-		        ProcedureDTO defaultProcedure = createDefaultProcedureDTO(dto);
-		        BundleEntryComponent bundleEntry = new BundleEntryComponent();
-		        bundleEntry.setFullUrl(fullUrl + defaultProcedure.getId());
-		        bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(defaultProcedure, procedureId));
-		        listBundleEntries.add(bundleEntry);
-		    }
-		} else {
-		    // If procedures is null, add default procedure
-		    ProcedureDTO defaultProcedure = createDefaultProcedureDTO(dto);
-		    BundleEntryComponent bundleEntry16 = new BundleEntryComponent();
-		    bundleEntry16.setFullUrl(fullUrl + procedureId);
-		    bundleEntry16.setResource(DDHResourcePopulator.populateProcedureResource(defaultProcedure, procedureId));
-		    listBundleEntries.add(bundleEntry16);
+		    } 
 		}
 
 		/*if (Objects.nonNull(dto.getPrescriptions())) {
@@ -409,7 +407,7 @@ if (Objects.nonNull(dto.getDiagnosticReports())) {
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Procedures");
-		section.addEntry(new Reference().setReference(fullUrl + procedureId));
+		section.addEntry(new Reference().setReference(fullUrl + dto.getId()));
 		sectionList.add(section);
 		}
 
@@ -459,7 +457,7 @@ if (Objects.nonNull(dto.getDiagnosticReports())) {
 			sectionList.add(section);
 		}
 
-		if (dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
+		/*if (dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("MedicationRequest");
 			section.addEntry(new Reference().setReference(fullUrl + medicationId1));
@@ -478,6 +476,17 @@ if (Objects.nonNull(dto.getDiagnosticReports())) {
 			section.setTitle("MedicationRequest");
 			section.addEntry(new Reference().setReference(fullUrl + medicationId3));
 			sectionList.add(section);
+		}*/
+		
+		if (Objects.nonNull(dto.getPrescriptions())) {
+			if (dto.getPrescriptions().size() > 0) {
+				for (PrescriptionDTO obj : dto.getPrescriptions()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("MedicationRequest");
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("MedicationRequest"));
+					 sectionList.add(section);
+				}
+			}
 		}
 		
 		
@@ -531,27 +540,5 @@ if (Objects.nonNull(dto.getDiagnosticReports())) {
 		return composition;
 	}
 	
-	private static ProcedureDTO createDefaultProcedureDTO(CareContextData dto) {
-	    ProcedureDTO defaultProcedure = new ProcedureDTO();
-	    defaultProcedure.setId(procedureId); // Set a unique ID
-	    defaultProcedure.setStatus("completed"); // Set the status as needed
-	    // Set up the code for CAG
-	    CodeableConceptDTO code = new CodeableConceptDTO();
-	    code.setSystem("http://ahiresearch.in"); // Set the appropriate system
-	    code.setId("CAG"); // Use a relevant code for CAG
-	    code.setDisplay("Coronary Angiogram/Angiography");
-	    code.setText("Coronary Angiogram/Angiography");
-	    code.setCode("CAG");
-	    defaultProcedure.setCode(code);
-	    
-	    // Set a subject ID (make sure this matches your data model)
-	    defaultProcedure.setSubjectId( dto.getPatient().getPatientReferenceNumber()); // Replace with actual patient ID
-	    // Set performed date/time
-	    defaultProcedure.setPerformedAt(dto.getStartDate()); // or any default date/time
-	    // Set performer ID
-	    defaultProcedure.setPerformerId(dto.getDoctor().getId()); // Replace with actual practitioner ID
-
-	    return defaultProcedure;
-	}
-
+	
 }
