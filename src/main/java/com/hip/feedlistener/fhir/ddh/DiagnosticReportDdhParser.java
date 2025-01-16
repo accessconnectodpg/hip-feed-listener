@@ -33,9 +33,6 @@ public class DiagnosticReportDdhParser {
 
 	public static Bundle populateDiagnosticReportBundle(CareContextData dto) {
 
-		// dummy URL
-		// String fullUrl = "https://ahiresearch.in/";
-
 		Bundle diagnosticReportBundle = new Bundle();
 
 		// Set logical id of this artifact

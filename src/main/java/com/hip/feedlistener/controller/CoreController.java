@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.ahi.fhir.model.request.HipDataReader;
-import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.ahi.fhir.model.request.link.NotifyLinkedCareContext;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.service.FhirService;
@@ -85,47 +84,4 @@ public class CoreController {
 		ResponseEntity<String> response = this.restTemplate.postForEntity(hipRootUrl, request,
 				String.class);	
 	}
-	
-	
-	
-
-	/*@PostMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
-	public ResponseEntity<?> readPatientDataHiu(@PathVariable String hiuId, @PathVariable String consentId,
-			@PathVariable String hiType, @PathVariable String fileName, @RequestBody DataPathUrls urlData,
-			HttpServletRequest request) {
-
-		System.out.println("Inside download/read file");
-
-		if (!urlData.getIsExpired() && (urlData.getOperation() == AccessMode.STORE)) {
-			Resource resource = null;
-			try {
-				resource = fhirService.loadFileResource(hiuId, consentId, hiType, fileName);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			// Try to determine file's content type
-			String contentType = null;
-			try {
-				contentType = request.getServletContext().getMimeType(resource.getFile().getAbsolutePath());
-
-			} catch (IOException ex) {
-				ex.printStackTrace();
-			}
-
-			// Fallback to the default content type if type could not be determined
-			if (contentType == null) {
-				contentType = "application/octet-stream";
-			}
-			return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType))
-					.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
-					.body(resource);
-
-		} else if (!urlData.getIsExpired() && (urlData.getOperation() == AccessMode.VIEW)) {
-			String data = fhirService.readConsentData(hiuId, consentId, hiType, fileName);
-			return ResponseEntity.ok(data);
-		}
-
-		return ResponseEntity
-				.ok("Consent has been expired for passed Consent ID. Please initiate the Consent Request.");
-	}*/
 }

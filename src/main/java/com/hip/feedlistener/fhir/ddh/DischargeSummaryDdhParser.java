@@ -24,7 +24,6 @@ import org.hl7.fhir.r4.model.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.ahi.fhir.model.CodeableConceptDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;

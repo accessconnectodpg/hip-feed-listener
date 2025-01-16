@@ -28,88 +28,80 @@ import ca.uhn.fhir.context.FhirContext;
 
 @Service
 public class PatientDataFeedConsumer {
-	
+
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
-	
+
 	static FhirContext ctx = FhirContext.forR4();
-	
+
 	@Value("${rabbitmq.exchange.name}")
 	private String exchange;
 
 	@Value("${rabbitmq.listener.fhir.data.queue.routing.key}")
 	private String fhirDataRoutingKey;
-	
+
 	@Autowired
 	private PatientDataReadFlagPublisher patientDataReadFlagPublisher;
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(PatientDataFeedConsumer.class);
 
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
-		
-		logger.info("Message processed..." + request.getId() +" >>>" + request.getContextId());
-		
+
+		logger.info("Message processed..." + request.getId() + " >>>" + request.getContextId());
+
 		Bundle bundle = null;
 
 		switch (request.getHiType()) {
-			case DIAGNOSTIC_REPORT:
-				bundle = DiagnosticReportDdhParser.populateDiagnosticReportBundle(request);
-				break;
-			case DISCHARGE_SUMMARY:
-				bundle= DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
-				break;
-			case PRESCRIPTION:
-				bundle= PrescriptionDdhParser.populatePrescriptionBundle(request);
-				break;
-			case OP_CONSULTATION:
-				bundle = OPConsultNoteDdhParser.populateOPConsultNoteBundle(request);
-				break;
-			case IMMUNIZATION_RECORD:
-				bundle = ImmunizationRecordDDHParser.populateImmunizationRecordBundle(request);
-				break;
-			case WELLNESS_RECORD:
-				bundle= WellnessRecordDDHParser.populateWellnessRecordBundle(request);
-				break;
-			case HEALTH_DOCUMENT_RECORD:
-				bundle= HealthDocumentRecordDdhParser.populateHealthDocumentRecordBundle(request);
-				break;
-			case INVOICE:
-				bundle= InvoiceRecordDDHParser.populateInvoiceRecordBundle(request);
-				break;
-			case DOCUMENT_REFERENCE:
-				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
-				bundle= DocumentReferenceFHIRParser.populateDocumentReferenceBundle(request);
-				break;
-			default:
-				break;
+		case DIAGNOSTIC_REPORT:
+			bundle = DiagnosticReportDdhParser.populateDiagnosticReportBundle(request);
+			break;
+		case DISCHARGE_SUMMARY:
+			bundle = DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
+			break;
+		case PRESCRIPTION:
+			bundle = PrescriptionDdhParser.populatePrescriptionBundle(request);
+			break;
+		case OP_CONSULTATION:
+			bundle = OPConsultNoteDdhParser.populateOPConsultNoteBundle(request);
+			break;
+		case IMMUNIZATION_RECORD:
+			bundle = ImmunizationRecordDDHParser.populateImmunizationRecordBundle(request);
+			break;
+		case WELLNESS_RECORD:
+			bundle = WellnessRecordDDHParser.populateWellnessRecordBundle(request);
+			break;
+		case HEALTH_DOCUMENT_RECORD:
+			bundle = HealthDocumentRecordDdhParser.populateHealthDocumentRecordBundle(request);
+			break;
+		case INVOICE:
+			bundle = InvoiceRecordDDHParser.populateInvoiceRecordBundle(request);
+			break;
+		case DOCUMENT_REFERENCE:
+			bundle = DocumentReferenceFHIRParser.populateDocumentReferenceBundle(request);
+			break;
+		default:
+			break;
 
 		}
-		
-		
-		if(Objects.nonNull(bundle)) {
-			
-			//logger.info("====Bundle=======" + ctx.newJsonParser().encodeResourceToString(bundle));
-			
-			FhirDataBundle data = FhirDataBundle.builder()
-					.contextId(request.getContextId())
-					.hiType(request.getHiType())
+
+		if (Objects.nonNull(bundle)) {
+
+			FhirDataBundle data = FhirDataBundle.builder().contextId(request.getContextId()).hiType(request.getHiType())
 					.visitId(request.getContextId())
-					//.patientId(request.getPatient().getPatientId())
 					.patientId(request.getPatient().getHealthId())
-					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
-					.hipId(request.getHipId())
-					.build();
-		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
-		
-		}
-		
-		// Data indexing on HIP wrapper module
-		//logger.info("================Data indexing on HIP wrapper module=================");
-		//careContextService.indexCareContext(request);
-		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
-		
-	}
+					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle)).hipId(request.getHipId()).build();
+			rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 
+		}
+
+		// Data indexing on HIP wrapper module
+		// logger.info("================Data indexing on HIP wrapper
+		// module=================");
+		// careContextService.indexCareContext(request);
+		patientDataReadFlagPublisher
+				.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
+
+	}
 
 }
