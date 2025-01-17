@@ -322,8 +322,7 @@ public class HospitalResourcePopulator {
 		 * Reference().setReference(fullUrl + observation)); }
 		 */
 
-		diagnosticReport.setConclusion(
-				"The test results are within normal limits. Further investigations or follow-up may be required as deemed necessary by the treating physician.");
+		
 
 		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
 		/*
@@ -377,43 +376,45 @@ public class HospitalResourcePopulator {
 	}
 
 	// Populate Encounter Resource
-	public static Encounter populateEncounterResource(CareContextData dto) {
-		Encounter encounter = new Encounter();
-		encounter.setId(dto.getVisitId());
+		public static Encounter populateEncounterResource(CareContextData dto) {
+			Encounter encounter = new Encounter();
+			encounter.setId(dto.getVisitId());
 
-		encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
-		logger.info("EncounterStatus: " + EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase().toString()));
-		logger.info(encounter.getStatus().toString());
+			encounter.setStatus(EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase()));
+			logger.info("EncounterStatus: " + EncounterStatus.fromCode(dto.getEncounterStatus().toLowerCase().toString()));
+			logger.info(encounter.getStatus().toString());
 
-		encounter.getMeta().setLastUpdatedElement(new InstantType(new Date()))
-				.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
+			encounter.getMeta().setLastUpdatedElement(new InstantType(new Date()))
+					.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Encounter");
 
-		encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
+			encounter.getIdentifier().add(new Identifier().setSystem("https://ndhm.in").setValue("S100"));
 
-		if (dto.getVitals() != null && !dto.getVitals().isEmpty()) {
-			encounter.setClass_(new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "ambulatory")
-					.setDisplay("Outpatient Visit"));
-		} else {
-			encounter.setClass_(
-					new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "Inpatient Encounter")
-							.setDisplay("Inpatient Visit"));
+			if (dto.getTitle().equals("OP")) {
+				encounter.setClass_(
+						new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "AMB", "ambulatory")
+								.setDisplay("Outpatient Visit"));
+			} else {
+				encounter.setClass_(
+						new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "IMP", "Inpatient Encounter")
+								.setDisplay("Inpatient Visit"));
+			}
+			
+			encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
+					.setDisplay("Patient"));
+
+			encounter.setPeriod(new Period().setStartElement(new DateTimeType(DateUtils.adjustDate2(dto.getStartDate())))
+					.setEndElement(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate()))));
+			/*
+			 * encounter .setHospitalization(new
+			 * EncounterHospitalizationComponent().setDischargeDisposition(new
+			 * CodeableConcept( new
+			 * Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home",
+			 * "Home")) .setText("Discharged to Home Care")));
+			 */
+			return encounter;
 		}
-
-		encounter.setSubject(new Reference().setReference("urn:uuid:" + dto.getPatient().getPatientReferenceNumber())
-				.setDisplay("Patient"));
-
-		encounter.setPeriod(new Period().setStartElement(new DateTimeType(DateUtils.adjustDate2(dto.getStartDate())))
-				.setEndElement(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate()))));
-		/*
-		 * encounter .setHospitalization(new
-		 * EncounterHospitalizationComponent().setDischargeDisposition(new
-		 * CodeableConcept( new
-		 * Coding("http://terminology.hl7.org/CodeSystem/discharge-disposition", "home",
-		 * "Home")) .setText("Discharged to Home Care")));
-		 */
-		return encounter;
-	}
-
+		
+		
 	// Populate Immunization Resource
 	public static Immunization populateImmunizationResource(ImmunizationDTO dto) {
 		Immunization immunization = new Immunization();
@@ -837,7 +838,7 @@ public class HospitalResourcePopulator {
 
 	    // Iterate over the vital signs in the DTO
 	    for (WellnessRecordCore core : dto.getVitalSigns()) {
-	        if (core.getVitalCode().equals("Respiratory-Rate")) {
+	        if (core.getVitalCode().equals("RespiratoryRate")) {
 	            // If we find the respiratory rate data, set the observation details
 	            observation.setSubject(new Reference().setReference(core.getSubjectId()));
 	            observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
@@ -877,7 +878,7 @@ public class HospitalResourcePopulator {
 
 	    // Iterate over the vital signs in the DTO
 	    for (WellnessRecordCore core : dto.getVitalSigns()) {
-	        if (core.getVitalCode().equals("Heart-Rate")) {
+	        if (core.getVitalCode().equals("HeartRate")) {
 	            // If we find the heart rate data, set the observation details
 	            observation.setSubject(new Reference().setReference(core.getSubjectId()));
 	            observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
@@ -917,7 +918,7 @@ public class HospitalResourcePopulator {
 		 boolean foundOS = false;
 
 		for (WellnessRecordCore core : dto.getVitalSigns()) {
-			if (core.getVitalCode().equals("Oxygen-Saturation")) {
+			if (core.getVitalCode().equals("OxygenSaturation")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("%"));
@@ -962,7 +963,7 @@ public class HospitalResourcePopulator {
 		
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getVitalSigns()) {
-			if (core.getVitalCode().equals("Body-Temperature")) {
+			if (core.getVitalCode().equals("BodyTemperature")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("{Cel or degF}"));
@@ -999,7 +1000,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getBodyMeasurement()) {
-			if (core.getVitalCode().equals("Body-Height")) {
+			if (core.getVitalCode().equals("BodyHeight")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("{[in_us],cm,m}"));
@@ -1032,7 +1033,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getBodyMeasurement()) {
-			if (core.getVitalCode().equals("Body-Weight")) {
+			if (core.getVitalCode().equals("BodyWeight")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("{[lb_av],kg,g}"));
@@ -1066,7 +1067,7 @@ public class HospitalResourcePopulator {
 		
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getBodyMeasurement()) {
-			if (core.getVitalCode().equals("Body-Mass-Index")) {
+			if (core.getVitalCode().equals("BodyMassIndex")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("kg/m2"));
@@ -1098,7 +1099,7 @@ public class HospitalResourcePopulator {
 		
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getPhysicalActivity()) {
-			if (core.getVitalCode().equals("Step-Count")) {
+			if (core.getVitalCode().equals("StepCount")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("km"));
@@ -1129,7 +1130,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getPhysicalActivity()) {
-			if (core.getVitalCode().equals("Calories-Burned")) {
+			if (core.getVitalCode().equals("CaloriesBurned")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("kcal"));
@@ -1160,7 +1161,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getPhysicalActivity()) {
-			if (core.getVitalCode().equals("Sleep-Duration")) {
+			if (core.getVitalCode().equals("SleepDuration")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("h"));
@@ -1191,7 +1192,7 @@ public class HospitalResourcePopulator {
 		
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getGeneralAssessment()) {
-			if (core.getVitalCode().equals("Body-Fat-Mass")) {
+			if (core.getVitalCode().equals("BodyFatMass")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("kg"));
@@ -1223,7 +1224,7 @@ public class HospitalResourcePopulator {
 		
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getGeneralAssessment()) {
-			if (core.getVitalCode().equals("Blood-Glucose")) {
+			if (core.getVitalCode().equals("BloodGlucose")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("mg/dL"));
@@ -1253,7 +1254,7 @@ public class HospitalResourcePopulator {
 				.setText("Fluid intake oral Estimated"));
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getGeneralAssessment()) {
-			if (core.getVitalCode().equals("Fluid-Intake")) {
+			if (core.getVitalCode().equals("FluidIntake")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("mmol/l"));
@@ -1284,7 +1285,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getGeneralAssessment()) {
-			if (core.getVitalCode().equals("Calorie-Intake")) {
+			if (core.getVitalCode().equals("CalorieIntake")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
 						.setUnit(core.getUnit()).setSystem("http://unitsofmeasure.org").setCode("kcal"));
@@ -1314,7 +1315,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getWomenHealth()) {
-			if (core.getVitalCode().equals("Age-Of-Menarche")) {
+			if (core.getVitalCode().equals("AgeOfMenarche")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue())).setUnit("age")
 						.setSystem("http://unitsofmeasure.org").setCode("{age}"));
@@ -1345,7 +1346,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getWomenHealth()) {
-			if (core.getVitalCode().equals("Last-Menstrual-Period")) {
+			if (core.getVitalCode().equals("LastMenstrualPeriod")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue())).setUnit("MMDDYY")
 						.setSystem("http://unitsofmeasure.org").setCode("{MMDDYY}"));
@@ -1373,10 +1374,10 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getLifestyle()) {
-			if (core.getVitalCode().equals("Diet Type")) {
+			if (core.getVitalCode().equals("DietType")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation.getValueCodeableConcept()
-						.addCoding(new Coding("http://snomed.info/sct", "24930006", "Vegan"))
+						.addCoding(new Coding("http://snomed.info/sct", "24930006", core.getVitalValue()))
 						.setText(core.getVitalValue());
 				observation.setEffective(new DateTimeType(core.getEffectiveDate()));
 				foundVital = true;
@@ -1403,7 +1404,7 @@ public class HospitalResourcePopulator {
 
 		boolean foundVital = false;
 		for (WellnessRecordCore core : dto.getLifestyle()) {
-			if (core.getVitalCode().equals("Tobacco Smoking Status")) {
+			if (core.getVitalCode().equals("TobaccoSmokingStatus")) {
 				observation.setSubject(new Reference().setReference(core.getSubjectId()));
 				observation
 						.getValueCodeableConcept().addCoding(new Coding("http://snomed.info/sct",
@@ -1466,7 +1467,7 @@ public class HospitalResourcePopulator {
 			observation.getBodySite().addCoding(new Coding("http://snomed.info/sct", "368209003", "Right arm"));
 			List<ObservationComponentComponent> componentList = observation.getComponent();
 
-			if (core.getVitalCode().equals("Systolic-Blood-Pressure")) {
+			if (core.getVitalCode().equals("SystolicBloodPressure")) {
 				ObservationComponentComponent component = new ObservationComponentComponent();
 				component.setCode(
 						new CodeableConcept(new Coding("http://loinc.org", "8480-6", "Systolic blood pressure")));
@@ -1480,7 +1481,7 @@ public class HospitalResourcePopulator {
 	            break; 
 			}
 
-			if (core.getVitalCode().equals("Diastolic-Blood-Pressure")) {
+			if (core.getVitalCode().equals("DiastolicBloodPressure")) {
 				ObservationComponentComponent component1 = new ObservationComponentComponent();
 				component1.setCode(
 						new CodeableConcept(new Coding("http://loinc.org", "8462-4", "Diastolic blood pressure")));
@@ -1518,7 +1519,7 @@ public class HospitalResourcePopulator {
 			observation.setEffective(new DateTimeType(core.getEffectiveDate()));
 
 			// Check for systolic blood pressure
-			if (core.getVitalCode().equals("Systolic-Blood-Pressure")) {
+			if (core.getVitalCode().equals("SystolicBloodPressure")) {
 				observation.setCode(
 						new CodeableConcept(new Coding("http://loinc.org", "8480-6", "Systolic Blood Pressure")));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
@@ -1550,7 +1551,7 @@ public class HospitalResourcePopulator {
 			observation.setEffective(new DateTimeType(core.getEffectiveDate()));
 
 			// Check for diastolic blood pressure
-			if (core.getVitalCode().equals("Diastolic-Blood-Pressure")) {
+			if (core.getVitalCode().equals("DiastolicBloodPressure")) {
 				observation.setCode(
 						new CodeableConcept(new Coding("http://loinc.org", "8462-4", "Diastolic Blood Pressure")));
 				observation.setValue(new Quantity().setValue(new BigDecimal(core.getVitalValue()))
