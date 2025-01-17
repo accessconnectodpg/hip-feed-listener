@@ -22,6 +22,14 @@ import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.ImmunizationRecordFHIRParser;
 import com.hip.feedlistener.fhir.hiTypeParser.OPConsultNoteFHIRParser;
+import com.hip.feedlistener.fhir.hospital.DiagnosticReportHospitalParser;
+import com.hip.feedlistener.fhir.hospital.DischargeSummaryHospitalParser;
+import com.hip.feedlistener.fhir.hospital.HealthDocumentRecordHospitalParser;
+import com.hip.feedlistener.fhir.hospital.ImmunizationRecordHospitalParser;
+import com.hip.feedlistener.fhir.hospital.InvoiceRecordHospitalParser;
+import com.hip.feedlistener.fhir.hospital.OPConsultNoteHospitalParser;
+import com.hip.feedlistener.fhir.hospital.PrescriptionHospitalParser;
+import com.hip.feedlistener.fhir.hospital.WellnessRecordHospitalParser;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -57,16 +65,16 @@ public class PatientDataFeedConsumer {
 
 		switch (request.getHiType()) {
 			case DIAGNOSTIC_REPORT:
-				bundle = DiagnosticReportDdhParser.populateDiagnosticReportBundle(request);
+				bundle = DiagnosticReportHospitalParser.populateDiagnosticReportBundle(request);
 				break;
 			case DISCHARGE_SUMMARY:
-				bundle= DischargeSummaryDdhParser.populateDischargeSummaryBundle(request);
+				bundle= DischargeSummaryHospitalParser.populateDischargeSummaryBundle(request);
 				break;
 			case PRESCRIPTION:
-				bundle= PrescriptionDdhParser.populatePrescriptionBundle(request);
+				bundle= PrescriptionHospitalParser.populatePrescriptionBundle(request);
 				break;
 			case OP_CONSULTATION:
-				bundle = OPConsultNoteDdhParser.populateOPConsultNoteBundle(request);
+				bundle = OPConsultNoteHospitalParser.populateOPConsultNoteBundle(request);
 				break;
 			case DOCUMENT_REFERENCE:
 				//bundle= DocumentReferenceParser.populateDocumentReferenceBundle(request);
@@ -74,14 +82,18 @@ public class PatientDataFeedConsumer {
 				break;
 			case HEALTH_DOCUMENT_RECORD:
 				//bundle= HealthDocumentRecordParser.populateHealthDocumentRecordBundle(request);
-				bundle= HealthDocumentRecordFHIRParser.populateHealthDocumentRecordBundle(request);
+				bundle= HealthDocumentRecordHospitalParser.populateHealthDocumentRecordBundle(request);
 				break;
 			case IMMUNIZATION_RECORD:
 				//bundle= ImmunizationRecordParser.populateImmunizationRecordBundle(request);
-				bundle = ImmunizationRecordFHIRParser.populateImmunizationRecordBundle(request);
+				bundle = ImmunizationRecordHospitalParser.populateImmunizationRecordBundle(request);
 				break;
 			case WELLNESS_RECORD:
-				//bundle= WellnessRecordParser.populateWellnessRecordBundle(request);
+				bundle= WellnessRecordHospitalParser.populateWellnessRecordBundle(request);
+				break;
+				
+			case INVOICE:
+				bundle= InvoiceRecordHospitalParser.populateInvoiceRecordBundle(request);
 				break;
 					
 			default:
@@ -109,7 +121,7 @@ public class PatientDataFeedConsumer {
 		
 		// Data indexing on HIP wrapper module
 		logger.info("================Data indexing on HIP wrapper module=================");
-		careContextService.indexCareContext(request);
+		//careContextService.indexCareContext(request);
 		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
 		
 	}
