@@ -226,14 +226,6 @@ public class DDHResourcePopulator {
 		condition.setClinicalStatus(new CodeableConcept(
 				new Coding("http://terminology.hl7.org/CodeSystem/condition-clinical", "active", "Active")));
 
-		/*
-		 * condition.getText().setStatus(NarrativeStatus.GENERATED) //.
-		 * setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Abdominal pain on 09-July 2020</div>"
-		 * );
-		 * .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">"+dto.getId().
-		 * trim() +" "+dto.getSummary().trim()+"</div>");
-		 */
-
 		condition.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()).setDisplay("Patient"));
 
 		condition.getCode()
@@ -243,11 +235,6 @@ public class DDHResourcePopulator {
 		if (dto.getRecordedDate() != null) {
 			condition.setRecordedDate(dto.getRecordedDate()); // Assuming dto.getRecordedDate() returns a Date
 		}
-
-		/*
-		 * condition.setCode( new CodeableConcept(new Coding("http://snomed.info/sct",
-		 * "22298006", "Myocardial infarction")));
-		 */
 
 		return condition;
 	}
@@ -276,10 +263,10 @@ public class DDHResourcePopulator {
 						.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType(dto.getStartDate()));
 		appointment.setEndElement(new InstantType(dto.getEndDate()));
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
+		if (Objects.nonNull(dto.getCheifComplaints())) {
+			if (dto.getCheifComplaints().size() > 0) {
 				appointment
-						.addReasonReference(new Reference().setReference(fullUrl + dto.getConditions().get(0).getId()));
+						.addReasonReference(new Reference().setReference(fullUrl + dto.getCheifComplaints().get(0).getId()));
 			}
 		}
 		// appointment.addBasedOn(new
@@ -318,10 +305,11 @@ public class DDHResourcePopulator {
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
 		
-
-	/*	for (String observation : dto.getResults()) {
+        if(dto.getResults()!=null && !dto.getResults().isEmpty()) {
+		for (String observation : dto.getResults()) {
 			diagnosticReport.addResult(new Reference().setReference(fullUrl + observation));
-		}*/
+		}
+        }
 
 		//diagnosticReport.setConclusion("The test results are within normal limits. Further investigations or follow-up may be required as deemed necessary by the treating physician.");
 		
@@ -1960,13 +1948,19 @@ public class DDHResourcePopulator {
         Quantity quantity = new Quantity();
         if(chargeItem.getInvoiceRecordType() == InvoiceRecordType.CONSULTATION) {
         	quantity.setValue(1);
-            quantity.setUnit("Consultation");
+            quantity.setUnit("Service Charges: " + chargeItem.getChargeItemCodeableConcept().getDisplay());
             fhirChargeItem.setQuantity(quantity);
             fhirChargeItem.setProduct(new Reference().setReference(fullUrl + chargeItem.getChargeItemReference())
                     .setDisplay(chargeItem.getChargeItemCodeableConcept().getDisplay()));
         }else if(chargeItem.getInvoiceRecordType() == InvoiceRecordType.DIAGNOSTIC) {
         	quantity.setValue(1);
             quantity.setUnit("Investigation");
+            fhirChargeItem.setQuantity(quantity);
+            fhirChargeItem.setProduct(new Reference().setReference(fullUrl + chargeItem.getChargeItemReference())
+                    .setDisplay(chargeItem.getChargeItemCodeableConcept().getDisplay()));
+        }else if(chargeItem.getInvoiceRecordType() == InvoiceRecordType.SURGERY) {
+        	quantity.setValue(1);
+            quantity.setUnit("Surgery");
             fhirChargeItem.setQuantity(quantity);
             fhirChargeItem.setProduct(new Reference().setReference(fullUrl + chargeItem.getChargeItemReference())
                     .setDisplay(chargeItem.getChargeItemCodeableConcept().getDisplay()));

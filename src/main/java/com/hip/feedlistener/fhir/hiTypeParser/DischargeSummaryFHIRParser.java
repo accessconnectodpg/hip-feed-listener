@@ -104,9 +104,9 @@ public class DischargeSummaryFHIRParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getCheifComplaints())) {
+			if (dto.getCheifComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getCheifComplaints()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl("Condition/" + obj.getId());
 					bundleEntry.setResource(ResourcePopulator.populateConditionResource(obj));
@@ -246,9 +246,9 @@ public class DischargeSummaryFHIRParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getCheifComplaints())) {
+			if (dto.getCheifComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getCheifComplaints()) {
 					SectionComponent section = new SectionComponent();
 					section.setTitle("Chief complaints");
 					section.setCode(new CodeableConcept(new Coding()))

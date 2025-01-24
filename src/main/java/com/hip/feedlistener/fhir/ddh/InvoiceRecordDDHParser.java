@@ -25,6 +25,7 @@ import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.InvoiceRecordDTO;
 import com.ahi.fhir.model.integrator.LineItemInvoice;
+import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
 
 public class InvoiceRecordDDHParser {
@@ -86,7 +87,7 @@ public class InvoiceRecordDDHParser {
 	        
 	        
 	        // Add Invoice Entries
-	        for( InvoiceRecordDTO records :dto.getInvoiceRecord()   ) {
+	        for( InvoiceRecordDTO records :dto.getInvoiceRecord()) {
 	        if (Objects.nonNull(dto.getInvoiceRecord())) {
 	                BundleEntryComponent invoiceEntry = new BundleEntryComponent();
 	                invoiceEntry.setFullUrl(fullUrl + records.getId());
@@ -125,6 +126,17 @@ public class InvoiceRecordDDHParser {
 						bundleEntries.add(bundleEntry);
 					}
 				}
+			}
+	        
+	        if (Objects.nonNull(dto.getProcedures())) {
+			    if (dto.getProcedures().size() > 0) {
+			        for (ProcedureDTO obj : dto.getProcedures()) {
+			            BundleEntryComponent bundleEntry = new BundleEntryComponent();
+			            bundleEntry.setFullUrl(fullUrl + obj.getId());
+			            bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(obj, obj.getId()));
+			            bundleEntries.add(bundleEntry);
+			        }
+			    } 
 			}
 			
 			/*if (Objects.nonNull(dto.getReport().getContents())) {

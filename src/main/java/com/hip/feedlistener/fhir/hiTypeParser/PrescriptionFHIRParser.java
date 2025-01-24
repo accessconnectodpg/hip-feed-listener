@@ -86,9 +86,9 @@ public class PrescriptionFHIRParser {
 		listBundleEntries.add(bundleEntry4);
 		listBundleEntries.add(bundleEntry5);
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getCheifComplaints())) {
+			if (dto.getCheifComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getCheifComplaints()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl("Condition/" + obj.getId());
 					bundleEntry.setResource(ResourcePopulator.populateConditionResource(obj));

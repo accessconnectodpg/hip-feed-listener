@@ -228,7 +228,7 @@ public class DiagnosticReportDdhParser {
 		}*/
 		
 		
-        if (Objects.nonNull(dto.getDiagnosticReports())) {
+		/*if (Objects.nonNull(dto.getDiagnosticReports())) {
 		
 			
 			if (dto.getDiagnosticReports().size() > 0) {
@@ -242,7 +242,7 @@ public class DiagnosticReportDdhParser {
 					}
 				}
 			}
-		}
+		}*/
 
         
         
