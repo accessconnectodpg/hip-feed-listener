@@ -40,14 +40,12 @@ public class DischargeSummaryDdhParser {
 	static String appointmentID = null;
 	static String admissionId = UUID.randomUUID().toString();
 	static String dischargeId = UUID.randomUUID().toString();
-	//static String conditionId = UUID.randomUUID().toString();
 	static String adviceId = UUID.randomUUID().toString();
 	static String examinationId = UUID.randomUUID().toString();
 	static String medicationId1 = UUID.randomUUID().toString();
 	static String medicationId2 = UUID.randomUUID().toString();
 	static String medicationId3 = UUID.randomUUID().toString();
 	static String followUpId = UUID.randomUUID().toString();
-	static String procedureId = UUID.randomUUID().toString();
 	static String dischargeStatusId = UUID.randomUUID().toString();
 	static String allergyId = UUID.randomUUID().toString();
 
@@ -179,7 +177,7 @@ public class DischargeSummaryDdhParser {
 					for (ConditionDTO obj : dto.getCheifComplaints()) {
 						BundleEntryComponent bundleEntry = new BundleEntryComponent();
 						bundleEntry.setFullUrl(fullUrl + obj.getId());
-						bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, dto.getId()));
+						bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, obj.getId()));
 						listBundleEntries.add(bundleEntry);
 					}
 				}
@@ -190,7 +188,7 @@ public class DischargeSummaryDdhParser {
 					for (ConditionDTO obj : dto.getDiagnosis()) {
 						BundleEntryComponent bundleEntry = new BundleEntryComponent();
 						bundleEntry.setFullUrl(fullUrl + obj.getId());
-						bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, dto.getId()));
+						bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, obj.getId()));
 						listBundleEntries.add(bundleEntry);
 					}
 				}
@@ -373,13 +371,6 @@ public class DischargeSummaryDdhParser {
 					sectionList.add(section);
 				}
 			}
-		}
-		
-		if (Objects.nonNull(dto.getDiagnosticReports())) {
-		SectionComponent section = new SectionComponent();
-		section.setTitle("Procedures");
-		section.addEntry(new Reference().setReference(fullUrl + dto.getId()));
-		sectionList.add(section);
 		}
 
 		
