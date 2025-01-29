@@ -41,10 +41,8 @@ public class OPConsultNoteDdhParser {
 	static String medicationId1 = UUID.randomUUID().toString();
 	static String medicationId2 = UUID.randomUUID().toString();
 	static String medicationId3 = UUID.randomUUID().toString();
-	//static String conditionId = UUID.randomUUID().toString();
 	static String allergyId = UUID.randomUUID().toString();
 	static String followUpId = UUID.randomUUID().toString();
-	static String procedureId = UUID.randomUUID().toString();
 	static String medicalHistoryId = UUID.randomUUID().toString();
 	static String familyMedicalHistoryId = UUID.randomUUID().toString();
 
@@ -213,7 +211,7 @@ public class OPConsultNoteDdhParser {
 		        for (ProcedureDTO obj : dto.getProcedures()) {
 		            BundleEntryComponent bundleEntry = new BundleEntryComponent();
 		            bundleEntry.setFullUrl(fullUrl + obj.getId());
-		            bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(obj, procedureId));
+		            bundleEntry.setResource(DDHResourcePopulator.populateProcedureResource(obj, obj.getId()));
 		            listBundleEntries.add(bundleEntry);
 		        }
 		    } 
@@ -401,7 +399,7 @@ public class OPConsultNoteDdhParser {
 					SectionComponent section = new SectionComponent();
 					section.setTitle("Procedures");
 					section.setCode(new CodeableConcept(new Coding()))
-							.addEntry(new Reference().setReference(fullUrl + procedureId));
+							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					sectionList.add(section);
 				}
 			}

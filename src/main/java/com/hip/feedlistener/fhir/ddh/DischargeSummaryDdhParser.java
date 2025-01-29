@@ -40,14 +40,12 @@ public class DischargeSummaryDdhParser {
 	static String appointmentID = null;
 	static String admissionId = UUID.randomUUID().toString();
 	static String dischargeId = UUID.randomUUID().toString();
-	//static String conditionId = UUID.randomUUID().toString();
 	static String adviceId = UUID.randomUUID().toString();
 	static String examinationId = UUID.randomUUID().toString();
 	static String medicationId1 = UUID.randomUUID().toString();
 	static String medicationId2 = UUID.randomUUID().toString();
 	static String medicationId3 = UUID.randomUUID().toString();
 	static String followUpId = UUID.randomUUID().toString();
-	static String procedureId = UUID.randomUUID().toString();
 	static String dischargeStatusId = UUID.randomUUID().toString();
 	static String allergyId = UUID.randomUUID().toString();
 
