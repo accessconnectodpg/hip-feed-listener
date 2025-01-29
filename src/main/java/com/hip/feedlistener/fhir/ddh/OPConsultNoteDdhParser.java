@@ -154,7 +154,7 @@ public class OPConsultNoteDdhParser {
 				for (ConditionDTO obj : dto.getCheifComplaints()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, dto.getId()));
+					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, obj.getId()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -165,7 +165,7 @@ public class OPConsultNoteDdhParser {
 				for (ConditionDTO obj : dto.getDiagnosis()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, dto.getId()));
+					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj, obj.getId()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -406,13 +406,6 @@ public class OPConsultNoteDdhParser {
 				}
 			}
 		}
-		
-		if (Objects.nonNull(dto.getStartDate())) {
-			SectionComponent section = new SectionComponent();
-			section.setTitle("Procedures");
-			section.addEntry(new Reference().setReference(fullUrl + procedureId));
-			sectionList.add(section);
-			}
 
 		if (Objects.nonNull(dto.getAllergiesData())) {
 			
