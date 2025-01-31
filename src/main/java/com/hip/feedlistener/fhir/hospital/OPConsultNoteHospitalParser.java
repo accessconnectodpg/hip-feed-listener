@@ -172,50 +172,6 @@ public class OPConsultNoteHospitalParser {
 		bundleEntry17.setResource(HospitalResourcePopulator.populateFamilyMedicalHistoryResource(dto, familyMedicalHistoryId));
 		listBundleEntries.add(bundleEntry17);
 		 }
-
-	
-		
-		/*if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 0 && dto.getPrescriptions().get(0) != null) {
-			BundleEntryComponent bundleEntry12 = new BundleEntryComponent();
-			bundleEntry12.setFullUrl(fullUrl + medicationId1);
-			bundleEntry12.setResource(
-					HospitalResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(0), medicationId1));
-			listBundleEntries.add(bundleEntry12);
-		}
-
-		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 1 && dto.getPrescriptions().get(1) != null) {
-			BundleEntryComponent bundleEntry13 = new BundleEntryComponent();
-			bundleEntry13.setFullUrl(fullUrl + medicationId2);
-			bundleEntry13.setResource(
-					HospitalResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(1), medicationId2));
-			listBundleEntries.add(bundleEntry13);
-		}
-		if (Objects.nonNull(dto.getPrescriptions()) && dto.getPrescriptions().size() > 2 && dto.getPrescriptions().get(2) != null) {
-			BundleEntryComponent bundleEntry14 = new BundleEntryComponent();
-			bundleEntry14.setFullUrl(fullUrl + medicationId3);
-			bundleEntry14.setResource(
-					HospitalResourcePopulator.populateDischargeResource(dto.getPrescriptions().get(2), medicationId3));
-			listBundleEntries.add(bundleEntry14);
-
-		}*/
-		
-		/*if (Objects.nonNull(dto.getPrescriptions()) && !dto.getPrescriptions().isEmpty()) {
-		    for (PrescriptionDTO prescription : dto.getPrescriptions()) {
-		        // Only process non-null prescriptions
-		        if (prescription != null) {
-		            String medicationId = UUID.randomUUID().toString();  // Unique ID for each medication entry
-		            medicationIds.add(medicationId);  // Store the generated ID
-
-		            BundleEntryComponent bundleEntry = new BundleEntryComponent();
-		            bundleEntry.setFullUrl(fullUrl + medicationId);
-		            bundleEntry.setResource(HospitalResourcePopulator.populateDischargeResource(prescription, medicationId));
-
-		            // Add the bundle entry for the current medication
-		            listBundleEntries.add(bundleEntry);
-		        }
-		    }
-		}*/
-		 
 		 
 		 if (Objects.nonNull(dto.getPrescriptions())) {
 				if (dto.getPrescriptions().size() > 0) {
@@ -445,8 +401,6 @@ public class OPConsultNoteHospitalParser {
 			}
 		}
 		
-		
-
 		if (Objects.nonNull(dto.getAllergiesData())) {
 			
 			SectionComponent section = new SectionComponent();
@@ -457,7 +411,7 @@ public class OPConsultNoteHospitalParser {
 				sectionList.add(section);		
 		}
 		
-		if (dto.getStartDate() != null) {
+		if (Objects.nonNull(dto.getMedicalHistory())) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Medical History");
 			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371529009", "History and physical report"))) 
@@ -466,7 +420,7 @@ public class OPConsultNoteHospitalParser {
 		}
 		
 		
-		if (dto.getStartDate() != null) {
+		if (Objects.nonNull(dto.getFamilyMedicalHistory())){
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Family Medical History");
 			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section"))) 
@@ -494,68 +448,6 @@ public class OPConsultNoteHospitalParser {
 		sectionList.add(section);
 	}
 	
-
-	/*if (dto.getPrescriptions().size() > 0  && dto.getPrescriptions().get(0) != null) {
-		SectionComponent section = new SectionComponent();
-		section.setTitle("MedicationRequest");
-		section.addEntry(new Reference().setReference(fullUrl + medicationId1));
-		sectionList.add(section);
-	}
-
-	if (dto.getPrescriptions().size() > 1 && dto.getPrescriptions().get(1) != null) {
-		SectionComponent section = new SectionComponent();
-		section.setTitle("MedicationRequest");
-		section.addEntry(new Reference().setReference(fullUrl + medicationId2));
-		sectionList.add(section);
-	}
-
-	if (dto.getPrescriptions().size() > 2 && dto.getPrescriptions().get(2) != null) {
-		SectionComponent section = new SectionComponent();
-		section.setTitle("MedicationRequest");
-		section.addEntry(new Reference().setReference(fullUrl + medicationId3));
-		sectionList.add(section);
-	}*/
-	
-	/*for (int i = 0; i < dto.getPrescriptions().size(); i++) {
-	    if (dto.getPrescriptions().get(i) != null && i < medicationIds.size()) {
-	        // Create a new section for each prescription
-	        SectionComponent section = new SectionComponent();
-	        section.setTitle("MedicationRequest");
-
-	        // Reference the correct medication ID using the stored UUIDs
-	        String medicationId = medicationIds.get(i);  // Retrieve the generated ID for the current prescription
-	        section.addEntry(new Reference().setReference(fullUrl + medicationId));
-
-	        // Add the section to the section list
-	        sectionList.add(section);
-	    }
-	}
-	
-	for (int i = 0; i < dto.getPrescriptions().size(); i++) {
-	    if (dto.getPrescriptions().get(i) != null) {  // Ensure prescription is not null
-	        if (medicationIds.containsKey(i)) {  // Check if the UUID is available in the map
-	            String medicationId = medicationIds.get(i);  // Get the UUID for the current prescription
-
-	            // Debugging: Print the matched medication ID for the current prescription
-	            System.out.println("Using Medication ID for prescription " + i + ": " + medicationId);
-
-	            // Create a new section and add the entry for MedicationRequest
-	            SectionComponent section = new SectionComponent();
-	            section.setTitle("MedicationRequest");
-	            section.addEntry(new Reference().setReference(fullUrl + medicationId));
-
-	            // Add the section to the section list
-	            sectionList.add(section);
-	        } else {
-	            // If medicationId was not found for the index, print a debug message
-	            System.out.println("No Medication ID found for prescription " + i);
-	        }
-	    } else {
-	        // Debugging: Print if prescription is null at index
-	        System.out.println("Prescription at index " + i + " is null.");
-	    }
-	}*/
-	
 	if (Objects.nonNull(dto.getPrescriptions())) {
 		if (dto.getPrescriptions().size() > 0) {
 			for (PrescriptionDTO obj : dto.getPrescriptions()) {
@@ -569,7 +461,7 @@ public class OPConsultNoteHospitalParser {
 
 
 	
-	if (dto.getStartDate() != null) {
+	if (Objects.nonNull(dto.getAdvice()) && Objects.nonNull(dto.getAdvice().getNextVisitDate())) {
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Follow Up Date");
 		section.setCode(new CodeableConcept(new Coding()))
