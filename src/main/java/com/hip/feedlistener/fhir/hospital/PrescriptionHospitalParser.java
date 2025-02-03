@@ -102,17 +102,6 @@ public class PrescriptionHospitalParser {
 		
 		}
 
-		
-		/*if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
-					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(HospitalResourcePopulator.populateConditionResource(obj, dto.getId()));
-					listBundleEntries.add(bundleEntry);
-				}
-			}
-		}*/
 
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {

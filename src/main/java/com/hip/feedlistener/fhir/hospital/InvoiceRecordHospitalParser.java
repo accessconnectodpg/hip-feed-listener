@@ -25,10 +25,8 @@ import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.InvoiceRecordDTO;
 import com.ahi.fhir.model.integrator.LineItemInvoice;
-import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
-import com.ahi.fhir.model.integrator.ReportContent;
 import com.hip.feedlistener.fhir.ddh.DDHResourcePopulator;
 
 public class InvoiceRecordHospitalParser {
@@ -155,20 +153,6 @@ public class InvoiceRecordHospitalParser {
 					}
 				}
 			
-			
-			/*if (Objects.nonNull(dto.getReport().getContents())) {
-				if (dto.getReport().getContents().size() > 0) {
-					for (ReportContent obj : dto.getReport().getContents()) {
-						BundleEntryComponent bundleEntry = new BundleEntryComponent();
-						bundleEntry.setFullUrl(fullUrl + obj.getId());
-						bundleEntry
-								.setResource(HospitalResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
-						bundleEntries.add(bundleEntry);
-					}
-				}
-			}*/
-
-
 	     
 	     return invoiceBundle;
 		
@@ -224,19 +208,6 @@ public class InvoiceRecordHospitalParser {
             }
             
         
-        
-       /* if (Objects.nonNull(dto.getReport().getContents())) {
-			if (dto.getReport().getContents().size() > 0) {
-				for (ReportContent obj : dto.getReport().getContents()) {
-					SectionComponent section = new SectionComponent();
-					section.setTitle("Document Reference");
-					section.setCode(
-							new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v3-ActCode", "INVOICE", "Invoice")))
-							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
-					sectionList.add(section);
-				}
-			}
-		}*/
 
       
         composition.setSection(sectionList);

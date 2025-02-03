@@ -26,6 +26,7 @@ import org.hl7.fhir.r4.model.Reference;
 
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
@@ -39,10 +40,6 @@ public class OPConsultNoteHospitalParser {
 	static String fullUrl = "urn:uuid:";
 	static String appointmentID = null;
 	static String vitalId = UUID.randomUUID().toString();
-	static String medicationId1 = UUID.randomUUID().toString();
-	static String medicationId2 = UUID.randomUUID().toString();
-	static String medicationId3 = UUID.randomUUID().toString();
-	static String conditionId = UUID.randomUUID().toString();
 	static String allergyId = UUID.randomUUID().toString();
 	static String followUpId = UUID.randomUUID().toString();
 	static String procedureId = UUID.randomUUID().toString();
@@ -145,11 +142,15 @@ public class OPConsultNoteHospitalParser {
 		 }
 		
 		 if (Objects.nonNull(dto.getConditions())) {
-		BundleEntryComponent bundleEntry9 = new BundleEntryComponent();
-		bundleEntry9.setFullUrl(fullUrl + conditionId);
-		bundleEntry9.setResource(HospitalResourcePopulator.populateConditionResource(dto.getConditions().get(0), conditionId));
-		listBundleEntries.add(bundleEntry9);
-		 }
+				if (dto.getConditions().size() > 0) {
+					for (ConditionDTO obj : dto.getConditions()) {
+						BundleEntryComponent bundleEntry = new BundleEntryComponent();
+						bundleEntry.setFullUrl(fullUrl + obj.getId());
+						bundleEntry.setResource(HospitalResourcePopulator.populateConditionResource(obj, obj.getId()));
+						listBundleEntries.add(bundleEntry);
+					}
+				}
+			}
 		
 		 if (Objects.nonNull(dto.getAdvice())) {
 		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
@@ -184,16 +185,7 @@ public class OPConsultNoteHospitalParser {
 				}
 			}
 
-		/*if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
-					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(HospitalResourcePopulator.populateConditionResource(obj, dto.getId()));
-					listBundleEntries.add(bundleEntry);
-				}
-			}
-		}*/
+		
 		
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
@@ -227,18 +219,6 @@ public class OPConsultNoteHospitalParser {
 				}
 			}
 		}
-		
-
-		/*if (Objects.nonNull(dto.getPrescriptions())) {
-			if (dto.getPrescriptions().size() > 0) {
-				for (PrescriptionDTO obj : dto.getPrescriptions()) {
-					BundleEntryComponent bundleEntry = new BundleEntryComponent();
-					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj));
-					listBundleEntries.add(bundleEntry);
-				}
-			}
-		}*/
 
 		if (Objects.nonNull(dto.getAllergies())) {
 			if (dto.getAllergies().size() > 0) {
@@ -334,32 +314,18 @@ public class OPConsultNoteHospitalParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		/*if (Objects.nonNull(dto.getConditions())) {
+		if (Objects.nonNull(dto.getConditions())) {
 			if (dto.getConditions().size() > 0) {
 				for (ConditionDTO obj : dto.getConditions()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Diagnosis");
+					section.setTitle("Chief Complaints");
 					section.setCode(new CodeableConcept(new Coding()))
 							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					sectionList.add(section);
 				}
 			}
-		}*/
+		}
 		
-	
-
-
-		/*if (Objects.nonNull(dto.getPrescriptions())) {
-			if (dto.getPrescriptions().size() > 0) {
-				for (PrescriptionDTO obj : dto.getPrescriptions()) {
-					SectionComponent section = new SectionComponent();
-					section.setTitle("Medications");
-					section.setCode(new CodeableConcept(new Coding()))
-							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
-					sectionList.add(section);
-				}
-			}
-		}*/
 		
 		if (Objects.nonNull(dto.getDiagnosticReports())) {
 			if (dto.getDiagnosticReports().size() > 0) {
@@ -373,21 +339,6 @@ public class OPConsultNoteHospitalParser {
 			}
 		}
 		
-		if (Objects.nonNull(dto.getDiagnosticReports())) {
-		
-			
-			if (dto.getDiagnosticReports().size() > 0) {
-				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
-					for(String objObv: obj.getResults()) {
-					SectionComponent section = new SectionComponent();
-					section.setTitle("Investigation Results: ");
-					section.setCode(new CodeableConcept(new Coding())).addEntry(
-							new Reference().setReference(fullUrl + objObv));
-					sectionList.add(section);
-					}
-				}
-			}
-		}
 		
 		if (Objects.nonNull(dto.getProcedures())) {
 			if (dto.getProcedures().size() > 0) {
@@ -439,14 +390,6 @@ public class OPConsultNoteHospitalParser {
 			sectionList.add(section);
 		}
 		
-	
-	if (Objects.nonNull(dto.getConditions())) {
-		SectionComponent section = new SectionComponent();
-		section.setTitle("Presenting Problems");
-		section.setCode(new CodeableConcept(new Coding()))
-				.addEntry((new Reference().setReference(fullUrl + conditionId)));
-		sectionList.add(section);
-	}
 	
 	if (Objects.nonNull(dto.getPrescriptions())) {
 		if (dto.getPrescriptions().size() > 0) {

@@ -317,18 +317,10 @@ public class HospitalResourcePopulator {
 
 		diagnosticReport.setIssued(dto.getIssuedAt());
 
-		/*
-		 * for (String observation : dto.getResults()) { diagnosticReport.addResult(new
-		 * Reference().setReference(fullUrl + observation)); }
-		 */
-
 		
-
-		// Only valid for Diagnostic Report Imaging DCM Resource(e.g. 2D Echo)
-		/*
-		 * diagnosticReport.getMedia() .add(new DiagnosticReportMediaComponent(new
-		 * Reference().setReference("Media/Media-01")));
-		 */
+		 for (String observation : dto.getResults()) { 
+			 diagnosticReport.addResult(new Reference().setReference(fullUrl + observation)); 
+		}
 
 		return diagnosticReport;
 	}

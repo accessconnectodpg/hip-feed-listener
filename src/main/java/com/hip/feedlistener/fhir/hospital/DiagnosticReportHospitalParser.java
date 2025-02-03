@@ -232,35 +232,7 @@ public class DiagnosticReportHospitalParser {
 				}
 			}
 		}
-
-		/*if (Objects.nonNull(dto.getDiagnosticReports())) {
-			if (dto.getDiagnosticReports().size() > 0) {
-				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
-					section.setTitle("DiagnosticReport: " + obj.getCode().getText());
-					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("DiagnosticReport")
-							.setDisplay("DiagnosticReport: "+obj.getCode().getText()));
-				}
-			}
-		}*/
-		
-		
-        if (Objects.nonNull(dto.getDiagnosticReports())) {
-		
-			
-			if (dto.getDiagnosticReports().size() > 0) {
-				for (DiagnosticReportDTO obj : dto.getDiagnosticReports()) {
-					for(String objObv: obj.getResults()) {
-					SectionComponent section = new SectionComponent();
-					section.setTitle("Investigation Results: ");
-					section.setCode(new CodeableConcept(new Coding())).addEntry(
-							new Reference().setReference(fullUrl + objObv));
-					sectionList.add(section);
-					}
-				}
-			}
-		}
-
-        
+    
         
         if (Objects.nonNull(dto.getReport().getContents())) {
     		if (dto.getReport().getContents().size() > 0) {
