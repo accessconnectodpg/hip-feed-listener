@@ -71,7 +71,7 @@ public class CoreController {
 
 	}
 	
-	@PostMapping("/notifyLinkedCareContexts")
+	/*@PostMapping("/notifyLinkedCareContexts")
 	public void updateLinkStatus(@RequestBody NotifyLinkedCareContext request) {
 		logger.info("========Update Linking Status" + request.toString());
 		//return ResponseEntity.ok(this.linkService.updateLinkStatus(request));
@@ -83,5 +83,5 @@ public class CoreController {
 		logger.info("========Update Linking Status" + request);
 		ResponseEntity<String> response = this.restTemplate.postForEntity(hipRootUrl, request,
 				String.class);	
-	}
+	}*/
 }
