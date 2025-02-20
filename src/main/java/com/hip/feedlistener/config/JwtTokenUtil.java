@@ -18,6 +18,7 @@ import io.jsonwebtoken.SignatureAlgorithm;
 
 
 
+
 @Component
 public class JwtTokenUtil {
 
@@ -52,7 +53,7 @@ public class JwtTokenUtil {
    private String createToken(Map<String, Object> claims, UserDetails userDetails) {
 
 	    //claims.put("role", userDetails.getAuthorities());
-
+       
 	    return Jwts.builder()
 	            .setClaims(claims)
 	            .setSubject(hfrId)
