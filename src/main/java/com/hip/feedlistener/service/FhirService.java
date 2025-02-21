@@ -28,6 +28,7 @@ import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.ahi.fhir.utils.StringUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.hip.feedlistener.config.JwtTokenUtil;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.rabbit.DataFlowDelete;
 
@@ -51,6 +52,9 @@ public class FhirService {
 
 	@Autowired
 	private RestTemplate restTemplate;
+	
+	@Autowired
+	private JwtTokenUtil jwtUtil;
 
 	private static final Logger logger = LoggerFactory.getLogger(FhirService.class);
 
@@ -81,13 +85,13 @@ public class FhirService {
 						// JsonElement el = JsonParser.parseString(content);
 						// content = gson.toJson(el);
 
-						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(), hiType);
+						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(), hiType,hipId);
 
 					} catch (IOException e) {
 						e.printStackTrace();
 					}
 				} else {
-					publishDataToHip(request.getTransactionId(), careContextId, "", hiType);
+					publishDataToHip(request.getTransactionId(), careContextId, "", hiType,hipId);
 				}
 
 			}
@@ -96,7 +100,7 @@ public class FhirService {
 
 	}
 
-	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
+	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType,String hipId) {
 
 		try {
 
@@ -109,8 +113,9 @@ public class FhirService {
 						hiType, i, totalPage);
 
 				HttpHeaders headers = new HttpHeaders();
-				headers.add("X-HIP-ID", "1234");
+				headers.add("X-HIP-ID", hipId);
 				headers.add("Content-Type", "application/json");
+				headers.set("Authorization", jwtUtil.authenticateUser().getJwttoken());
 				HttpEntity<HospitalToHipFhir> entity = new HttpEntity<>(data, headers);
 
 				ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,

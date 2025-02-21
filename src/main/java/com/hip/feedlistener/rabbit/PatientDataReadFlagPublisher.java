@@ -7,10 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.encryption.MessageEncryptionUtil;
 import com.ahi.fhir.model.request.FlagUpdater;
-
-import reactor.core.publisher.Mono;
+import com.google.gson.Gson;
 
 @Service
 public class PatientDataReadFlagPublisher {
@@ -26,9 +25,22 @@ public class PatientDataReadFlagPublisher {
 	@Value("${rabbitmq.read.flag.update.routing.key}")
 	private String readFlagRoutingKey;
 
-	public void broadcastReadFlagUpdate(FlagUpdater data) {
+	private static final String SECRET_KEY = "3dP!xQ8mLwJ+zF@4TnYhVbC0uS2zX5k=";
 
-		logger.info("Notify Reader to update the read flag for visit id" + data.getVisitId());
-		rabbitTemplate.convertAndSend(exchange, readFlagRoutingKey, data);
+	public void broadcastReadFlagUpdate(FlagUpdater data) {
+		try {			
+			Gson gson = new Gson();
+            String jsonMessage = gson.toJson(data);  // Convert to JSON format
+            logger.info("Original JSON Message: " + jsonMessage);
+            
+			// Encrypt the message
+			String encryptedMessage = MessageEncryptionUtil.encryptMessage(jsonMessage, SECRET_KEY);
+			logger.info("EncrytpedMessage" + encryptedMessage);
+			rabbitTemplate.convertAndSend(exchange, readFlagRoutingKey, encryptedMessage);
+
+		} catch (Exception e) {
+			logger.error("Error encrypting and sending patient data", e);
+		}
+
 	}
 }
