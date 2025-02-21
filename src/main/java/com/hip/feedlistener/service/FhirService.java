@@ -38,8 +38,8 @@ public class FhirService {
 	@Value("${fhir_root_path}")
 	private String rootPath;
 
-	@Value("${file_root_path_hiu}")
-	private String rootPathHiu;
+	//@Value("${file_root_path_hiu}")
+	//private String rootPathHiu;
 
 	@Value("${hip_fhir_root_url}")
 	private String hipRootUrl;
@@ -47,8 +47,8 @@ public class FhirService {
 	@Value("${hiu_fhir_root_path}")
 	private String hiuRootUrl;
 
-	@Value("${HIU_READ_DIRECTORY}")
-	private String HIU_READ_DIRECTORY;
+	//@Value("${HIU_READ_DIRECTORY}")
+	//private String HIU_READ_DIRECTORY;
 
 	@Autowired
 	private RestTemplate restTemplate;
@@ -139,7 +139,7 @@ public class FhirService {
 		try {
 			if (Objects.nonNull(data.getDecryptedData())) {
 				//logger.info("HiuDataWriter Object: " + data.toString());
-				String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
+				String dirPath = createDirectory(hiuRootUrl, data.getHiuId(), data.getConsentId(),
 						data.getHiType(), "");
 				if (data.getFileName().contains("/")) {
 					fileName = data.getFileName().replace("/", "");  // Removes '/' by replacing it with an empty string
@@ -174,7 +174,7 @@ public class FhirService {
 
 	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
 
-		String pathString = rootPathHiu + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+		String pathString = hiuRootUrl + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
 		logger.info("Path string to view the data is " + pathString);
 
 		Path filePath = Paths.get(pathString);
@@ -195,7 +195,7 @@ public class FhirService {
 	
 	public void deleteFolder(DataFlowDelete data) throws IOException {
 
-		String deletePath = hiuRootUrl + "/" + HIU_READ_DIRECTORY + "/" + data.getHiuId() + "/" + data.getConsentId();
+		String deletePath = hiuRootUrl  + "/" + data.getHiuId() + "/" + data.getConsentId();
 		Path path = Paths.get(deletePath);
 
 		if (Files.exists(path)) {
