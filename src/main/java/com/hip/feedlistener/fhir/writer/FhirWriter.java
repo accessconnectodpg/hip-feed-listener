@@ -7,19 +7,26 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.ahi.fhir.model.request.FhirDataBundle;
+import com.ahi.fhir.model.request.FlagUpdater;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.hip.feedlistener.rabbit.PatientDataReadFlagPublisher;
 
 import ca.uhn.fhir.context.FhirContext;
 
 @Component
 public class FhirWriter {
+	
+	@Autowired
+	private PatientDataReadFlagPublisher patientDataReadFlagPublisher;
+
 	
 
 	@Value("${fhir_root_path}")
@@ -49,6 +56,8 @@ public class FhirWriter {
 			System.out.println("=========FHIR data written at location=====");
 			System.out.println(filePath);
 			
+			patientDataReadFlagPublisher
+			.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), dataBundle.getVisitId()));
 			
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
