@@ -99,8 +99,8 @@ public class PatientDataFeedConsumer {
 		// logger.info("================Data indexing on HIP wrapper
 		// module=================");
 		// careContextService.indexCareContext(request);
-		patientDataReadFlagPublisher
-				.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
+		/*patientDataReadFlagPublisher
+			.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));*/
 
 	}
 
