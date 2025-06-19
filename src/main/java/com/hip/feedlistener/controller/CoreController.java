@@ -15,6 +15,8 @@ import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.service.FhirService;
 import com.hip.feedlistener.service.LinkStatusService;
 
+import reactor.core.publisher.Mono;
+
 @RestController
 public class CoreController {
 
@@ -33,33 +35,28 @@ public class CoreController {
 
 	// This end point is called by HIP to read the health data from hospital location
 	@PostMapping("/{hipId}/read/data")
-	public String readData(@PathVariable String hipId,@RequestBody HipDataReader data) {
-
-		logger.info("HIP ID :"+hipId+"Reading data for patient: "+ data.getPatientId());
-
-		this.fhirService.pushDataToHip(hipId,data);
-		
-		return "success";
+	public Mono<String> readData(@PathVariable String hipId, @RequestBody HipDataReader data) {
+		logger.info("HIP ID: {} Reading data for patient: {}", hipId, data.getPatientId());
+		return fhirService.pushDataToHip(hipId, data)
+				.thenReturn("success");
 	}
 
 	// This end point is called by HIU to write the received health data at specific location 
 	@PostMapping("/{hiuId}/write/data")
-	public String writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
-		
-		logger.info("Writing data for cosnentId for HIU-Id "+ data.getConsentId() + hiuId);
-		
-		this.fhirService.pushDataToHiu(data);
-		
-		return "success";
+	public Mono<String> writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
+		logger.info("Writing data for consentId {} for HIU-Id {}", data.getConsentId(), hiuId);
+		return fhirService.pushDataToHiu(data)
+				.thenReturn("success");
 	}
 
 	//This end point is called by HIU to view/store the request data 
 	@GetMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
-	public String readConsent(@PathVariable String hiuId, @PathVariable String consentId, @PathVariable String hiType,
-			@PathVariable String fileName) {
-    logger.info("Reading Consent Data from hospital location");
-		return this.fhirService.readConsentData(hiuId, consentId, hiType, fileName);
-
+	public Mono<String> readConsent(@PathVariable String hiuId,
+	                                @PathVariable String consentId,
+	                                @PathVariable String hiType,
+	                                @PathVariable String fileName) {
+		logger.info("Reading Consent Data from hospital location");
+		return fhirService.readConsentData(hiuId, consentId, hiType, fileName);
 	}
 	
 	@PostMapping("/notifyLinkedCareContexts")

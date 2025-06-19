@@ -15,7 +15,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-
+import java.nio.charset.StandardCharsets;
 import ca.uhn.fhir.context.FhirContext;
 
 @Component
@@ -85,17 +85,18 @@ public class FhirWriter {
 
 	}
 
+
+
 	private String writeFhirToPath(String directory, String fileName, String jsonData) {
-		String filePath = directory + fileName;
-		try {
-			FileWriter file = new FileWriter(directory + fileName);
-			file.write(jsonData);
-			file.close();
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		return filePath;
+	    String filePath = directory + fileName;
+	    try {
+	        Path path = Paths.get(filePath);
+	        Files.write(path, jsonData.getBytes(StandardCharsets.UTF_8)); // ✅ always UTF-8
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return filePath;
 	}
+
 
 }

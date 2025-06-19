@@ -1,7 +1,11 @@
 package com.hip.feedlistener.service;
 
+import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,9 +21,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.ahi.fhir.enums.HIType;
 import com.ahi.fhir.model.request.FhirDataBundle;
@@ -30,6 +36,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.rabbit.DataFlowDelete;
+
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 @Service
 public class FhirService {
@@ -50,167 +60,166 @@ public class FhirService {
 	private String HIU_READ_DIRECTORY;
 
 	@Autowired
-	private RestTemplate restTemplate;
+	private WebClient.Builder webClientBuilder;
 
 	private static final Logger logger = LoggerFactory.getLogger(FhirService.class);
 
-	public void pushDataToHip(String hipId,HipDataReader request) {
+	public Mono<Void> pushDataToHip(String hipId, HipDataReader request) {
+		return Flux.fromIterable(request.getCareContexts())
+			.flatMap(careContextId ->
+				Flux.fromIterable(request.getHiTypes())
+					.flatMap(hiType -> {
+						logger.info("HIP ID: {}", hipId);
+						logger.info("HiType for this iteration: {}", hiType);
+						logger.info("Root Path: {}", rootPath);
 
-		for (String careContextId : request.getCareContexts()) {
-			for (String hiType : request.getHiTypes()) {
-                logger.info("HIP ID:"+hipId);
-				logger.info("HiType for this iteration: " + hiType);
-				logger.info("Root Path:"+rootPath);
-				String pathString = rootPath + "/" +hipId + "/"+  request.getPatientId() + "/" + careContextId + "/"
-						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
+						String pathString = rootPath + "/" + hipId + "/" + request.getPatientId() + "/" + careContextId + "/"
+								+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
 
-				 logger.info("FHIR data path: " + pathString);
+						logger.info("FHIR data path: {}", pathString);
+						Path filePath = Paths.get(pathString);
 
-				Path filePath = Paths.get(pathString);
-                logger.info("FILE PATH"+filePath.toString());
-				if (Files.exists(filePath)) {
-                logger.info("Inside If");
-					Stream<String> lines;
-					try {
-						lines = Files.lines(filePath);
+						if (Files.exists(filePath)) {
+							return Mono.fromCallable(() -> Files.readString(filePath))
+								.subscribeOn(Schedulers.boundedElastic())
+								.flatMap(content -> {
+									Gson gson = new GsonBuilder().create();
+									FhirDataBundle bundle = gson.fromJson(content, FhirDataBundle.class);
+									return publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(), hiType);
+								})
+								.onErrorResume(e -> {
+									logger.error("Error reading file: {}", e.getMessage(), e);
+									return publishDataToHip(request.getTransactionId(), careContextId, "", hiType);
+								});
+						} else {
+							return publishDataToHip(request.getTransactionId(), careContextId, "", hiType);
+						}
+					})
+			).then();
+	}
 
-						String content = lines.collect(Collectors.joining());
+	private Mono<Void> publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
+		List<String> chunks = StringUtils.split(fhirData, 500000); // prepare chunks first
+		int totalPages = chunks.size();
 
-						Gson gson = new GsonBuilder().create();
+		return Flux.fromIterable(chunks)
+		    .index()  // 0-based index
+		    .flatMap(tuple -> {
+		        long index = tuple.getT1();
+		        String chunk = tuple.getT2();
 
-						FhirDataBundle bundle = gson.fromJson(content, FhirDataBundle.class);
-						// JsonElement el = JsonParser.parseString(content);
-						// content = gson.toJson(el);
+		        HospitalToHipFhir data = new HospitalToHipFhir(
+		            transactionId,
+		            careContextId,
+		            chunk,
+		            hiType,
+		            (int) index,
+		            totalPages  // ✅ Correct total page number
+		        );
 
-						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(), hiType);
-
-					} catch (IOException e) {
-						e.printStackTrace();
-					}
-				} else {
-					publishDataToHip(request.getTransactionId(), careContextId, "", hiType);
-				}
-
-			}
-
-		}
+		        return webClientBuilder.build()
+		            .post()
+		            .uri(hipRootUrl)
+		            .header("X-HIP-ID", "1234")
+		            .contentType(MediaType.APPLICATION_JSON)
+		            .bodyValue(data)
+		            .retrieve()
+		            .bodyToMono(String.class)
+		            .doOnSuccess(res -> logger.info(
+		                "Sent page {} of {} for Visit Id {}",
+		                index + 1, totalPages, careContextId
+		            ))
+		            .doOnError(err -> logger.error(
+		                "Error posting page {} of {}: {}",
+		                index + 1, totalPages, err.getMessage()
+		            ));
+		    })
+		    .then();
 
 	}
 
-	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType) {
-
-		try {
-             logger.info("PUBLISH TO HIP METHOD");
-			List<String> fhirCheckSums = StringUtils.split(fhirData, 500000);
-			int totalPage = fhirCheckSums.size();
-
-			for (int i = 0; i < fhirCheckSums.size(); i++) {
-
-				HospitalToHipFhir data = new HospitalToHipFhir(transactionId, careContextId, fhirCheckSums.get(i),
-						hiType, i, totalPage);
-
-				HttpHeaders headers = new HttpHeaders();
-				headers.add("X-HIP-ID", "1234");
-				headers.add("Content-Type", "application/json");
-				HttpEntity<HospitalToHipFhir> entity = new HttpEntity<>(data, headers);
-
-				ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,
-						HospitalToHipFhir.class);
-
-				logger.info("====Sending data for==== page::" + i + "total Page :: " + totalPage + "for Visit Id"
-						+ careContextId);
-			}
-
-		} catch (Exception e) {
-
-			e.printStackTrace();
-
-		}
-
-	}
-
-	//This method is responsible for writing the data at hospital location for HIU Raised Consent Request
-		public void pushDataToHiu(HiuDataWriter data) {
-			String fileName="";
+	public Mono<Void> pushDataToHiu(HiuDataWriter data) {
+		return Mono.fromRunnable(() -> {
 			try {
 				if (Objects.nonNull(data.getDecryptedData())) {
-					//logger.info("HiuDataWriter Object: " + data.toString());
-					String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
-							data.getHiType(), "");
-					if (data.getFileName().contains("/")) {
-						fileName = data.getFileName().replace("/", "");  // Removes '/' by replacing it with an empty string
-					}else {
-						fileName = data.getFileName();
-					}
+					String dirPath = createDirectory(
+							hiuRootUrl,
+							HIU_READ_DIRECTORY,
+							data.getHiuId(),
+							data.getConsentId(),
+							data.getHiType(),
+							""
+					);
+
+					String fileName = data.getFileName().replace("/", "");
 					String writePath = dirPath + "/" + fileName + ".json";
-					logger.info("HIU data write location:" + writePath);
-					FileWriter file = new FileWriter(writePath);
-					file.write(data.getDecryptedData());
-					file.close();
+					logger.info("HIU data write location: {}", writePath);
+
+					try (Writer writer = new OutputStreamWriter(new FileOutputStream(writePath), StandardCharsets.UTF_8)) {
+						writer.write(data.getDecryptedData());
+					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error writing HIU data: {}", e.getMessage(), e);
 			}
-
-		}
-
+		}).subscribeOn(Schedulers.boundedElastic()).then();
+	}
 
 	private String createDirectory(String rootPath, String... paths) throws IOException {
-
 		String dirPath = rootPath;
 		for (String dir : paths) {
 			Path p = Paths.get(dirPath);
 			dirPath = dirPath + "/" + dir;
 
 			if (!Files.exists(p)) {
-			Files.createDirectories(p);
-			 }
+				Files.createDirectories(p);
+			}
 		}
 		return dirPath;
 	}
 
-	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
+	public Mono<String> readConsentData(String hiuId, String consentId, String hiType, String fileName) {
+		return Mono.fromCallable(() -> {
+			String pathString = hiuRootUrl + "/" + HIU_READ_DIRECTORY + "/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
+			logger.info("Path string to view the data is {}", pathString);
 
-		String pathString = hiuRootUrl + "/"+HIU_READ_DIRECTORY+"/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
-		logger.info("Path string to view the data is " + pathString);
+			Path filePath = Paths.get(pathString);
+			if (Files.exists(filePath)) {
+				logger.info("File exists at: {}", filePath);
+				return Files.readString(filePath);
+			}
+			return "";
+		}).subscribeOn(Schedulers.boundedElastic())
+		  .onErrorResume(e -> {
+			  logger.error("Error reading consent data: {}", e.getMessage(), e);
+			  return Mono.just("");
+		  });
+	}
 
-		Path filePath = Paths.get(pathString);
-		String content = "";
-		if (Files.exists(filePath)) {
-			logger.info("File exists at: " + filePath.toString());
-			Stream<String> lines;
+	public Mono<Void> deleteFolder(DataFlowDelete data) {
+		return Mono.fromRunnable(() -> {
 			try {
-				lines = Files.lines(filePath);
-				content = lines.collect(Collectors.joining());
+				String deletePath = hiuRootUrl + "/" + HIU_READ_DIRECTORY + "/" + data.getHiuId() + "/" + data.getConsentId();
+				Path path = Paths.get(deletePath);
+
+				if (Files.exists(path)) {
+					logger.info("Deleting the data for expired consent now");
+					deleteRecursive(path);
+				}
 			} catch (IOException e) {
-				e.printStackTrace();
+				logger.error("Error deleting folder: {}", e.getMessage(), e);
+			}
+		}).subscribeOn(Schedulers.boundedElastic()).then();
+	}
+
+	private void deleteRecursive(Path path) throws IOException {
+		if (Files.isDirectory(path)) {
+			try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
+				for (Path subPath : directoryStream) {
+					deleteRecursive(subPath);
+				}
 			}
 		}
-
-		return content;
+		Files.delete(path);
 	}
-	
-	public void deleteFolder(DataFlowDelete data) throws IOException {
-
-		String deletePath = hiuRootUrl + "/" + HIU_READ_DIRECTORY + "/" + data.getHiuId() + "/" + data.getConsentId();
-		Path path = Paths.get(deletePath);
-
-		if (Files.exists(path)) {
-		logger.info("Deleting the data for expired consent now");
-		deleteRecursive(path);
-
-		}
-		}
-
-		private void deleteRecursive(Path path) throws IOException {
-		// Check if the path is a directory
-		if (Files.isDirectory(path)) {
-		try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
-		for (Path subPath : directoryStream) {
-		deleteRecursive(subPath); // Recursive call to handle subdirectories
-		}
-		}
-		}
-		Files.delete(path); // Delete the file or empty directory
-		}
 }
