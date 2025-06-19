@@ -11,9 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ahi.fhir.model.request.HipDataReader;
 import com.ahi.fhir.model.request.link.NotifyLinkedCareContext;
+import com.hip.feedlistener.fhir.writer.ErrorReportPayload;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.service.FhirService;
 import com.hip.feedlistener.service.LinkStatusService;
+
+import reactor.core.publisher.Mono;
 
 @RestController
 public class CoreController {
@@ -31,7 +34,7 @@ public class CoreController {
 		return "welcome to listner";
 	}
 
-	// This end point is called by HIP to read the health data from hospital location
+	
 	@PostMapping("/{hipId}/read/data")
 	public String readData(@PathVariable String hipId,@RequestBody HipDataReader data) {
 
@@ -42,7 +45,6 @@ public class CoreController {
 		return "success";
 	}
 
-	// This end point is called by HIU to write the received health data at specific location 
 	@PostMapping("/{hiuId}/write/data")
 	public String writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
 		
@@ -61,6 +63,7 @@ public class CoreController {
 		return this.fhirService.readConsentData(hiuId, consentId, hiType, fileName);
 
 	}
+
 	
 	@PostMapping("/notifyLinkedCareContexts")
 	public void updateLinkStatus(@RequestBody NotifyLinkedCareContext request) {
@@ -68,44 +71,10 @@ public class CoreController {
 		//return ResponseEntity.ok(this.linkService.updateLinkStatus(request));
 		this.linkService.updateLinkStatus(request);
 	}
+	
+	@PostMapping("/integrator/async/error")
+	public void updateLinkStatus(@RequestBody ErrorReportPayload payload) {
+		logger.info("========Error API called" + payload.toString());
+	}
 
-	/*@PostMapping("/{hiuId}/{consentId}/{hiType}/{fileName}")
-	public ResponseEntity<?> readPatientDataHiu(@PathVariable String hiuId, @PathVariable String consentId,
-			@PathVariable String hiType, @PathVariable String fileName, @RequestBody DataPathUrls urlData,
-			HttpServletRequest request) {
-
-		System.out.println("Inside download/read file");
-
-		if (!urlData.getIsExpired() && (urlData.getOperation() == AccessMode.STORE)) {
-			Resource resource = null;
-			try {
-				resource = fhirService.loadFileResource(hiuId, consentId, hiType, fileName);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			// Try to determine file's content type
-			String contentType = null;
-			try {
-				contentType = request.getServletContext().getMimeType(resource.getFile().getAbsolutePath());
-
-			} catch (IOException ex) {
-				ex.printStackTrace();
-			}
-
-			// Fallback to the default content type if type could not be determined
-			if (contentType == null) {
-				contentType = "application/octet-stream";
-			}
-			return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType))
-					.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
-					.body(resource);
-
-		} else if (!urlData.getIsExpired() && (urlData.getOperation() == AccessMode.VIEW)) {
-			String data = fhirService.readConsentData(hiuId, consentId, hiType, fileName);
-			return ResponseEntity.ok(data);
-		}
-
-		return ResponseEntity
-				.ok("Consent has been expired for passed Consent ID. Please initiate the Consent Request.");
-	}*/
 }

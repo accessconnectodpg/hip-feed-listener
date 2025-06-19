@@ -1,7 +1,10 @@
 package com.hip.feedlistener.service;
 
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,6 +33,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.rabbit.DataFlowDelete;
+
 
 @Service
 public class FhirService {
@@ -130,7 +134,39 @@ public class FhirService {
 	}
 
 	//This method is responsible for writing the data at hospital location for HIU Raised Consent Request
-		public void pushDataToHiu(HiuDataWriter data) {
+	public void pushDataToHiu(HiuDataWriter data) {
+	    String fileName = "";
+	    try {
+	        if (Objects.nonNull(data.getDecryptedData())) {
+	            // logger.info("HiuDataWriter Object: " + data.toString());
+	            String dirPath = createDirectory(
+	                hiuRootUrl,
+	                HIU_READ_DIRECTORY,
+	                data.getHiuId(),
+	                data.getConsentId(),
+	                data.getHiType(),
+	                ""
+	            );
+
+	            if (data.getFileName().contains("/")) {
+	                fileName = data.getFileName().replace("/", "");  // Removes '/' if present
+	            } else {
+	                fileName = data.getFileName();
+	            }
+
+	            String writePath = dirPath + "/" + fileName + ".json";
+	            logger.info("HIU data write location: " + writePath);
+
+	            // ✅ Write using UTF-8 encoding
+	            try (Writer writer = new OutputStreamWriter(new FileOutputStream(writePath), StandardCharsets.UTF_8)) {
+	                writer.write(data.getDecryptedData());
+	            }
+	        }
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	}
+		/*public void pushDataToHiu(HiuDataWriter data) {
 			String fileName="";
 			try {
 				if (Objects.nonNull(data.getDecryptedData())) {
@@ -152,7 +188,7 @@ public class FhirService {
 				e.printStackTrace();
 			}
 
-		}
+		}*/
 
 
 	private String createDirectory(String rootPath, String... paths) throws IOException {
