@@ -1,6 +1,7 @@
 package com.hip.feedlistener.fhir.writer;
 
 import java.io.FileWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -94,7 +95,7 @@ public class FhirWriter {
 
 	}
 
-	private String writeFhirToPath(String directory, String fileName, String jsonData) {
+	/*private String writeFhirToPath(String directory, String fileName, String jsonData) {
 		String filePath = directory + fileName;
 		try {
 			FileWriter file = new FileWriter(directory + fileName);
@@ -105,6 +106,16 @@ public class FhirWriter {
 			e.printStackTrace();
 		}
 		return filePath;
+	}*/
+	private String writeFhirToPath(String directory, String fileName, String jsonData) {
+	    String filePath = directory + fileName;
+	    try {
+	        Path path = Paths.get(filePath);
+	        Files.write(path, jsonData.getBytes(StandardCharsets.UTF_8)); // ✅ always UTF-8
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return filePath;
 	}
 
 }
