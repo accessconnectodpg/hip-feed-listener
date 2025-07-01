@@ -1626,7 +1626,7 @@ public class HospitalResourcePopulator {
 
 	public static Resource populateAdviceResource(CareContextData dto, String adviceId) {
 		String advice = "";
-		if (dto.getAdvice() != null) {
+		if (dto.getAdvice() != null && dto.getAdvice().getAdvice() != null) {
 			advice = dto.getAdvice().getAdvice();
 		} else {
 			advice = "No Advice Data Available";
@@ -1824,7 +1824,7 @@ public class HospitalResourcePopulator {
 		followUpObservation.setId(followUpId);
 
 		// Add extension for follow-up date
-		if (dto.getAdvice() != null) {
+		if (dto.getAdvice() != null && dto.getAdvice().getNextVisitDate() != null) {
 			followUpObservation
 					.addExtension(new Extension("http://example.org/fhir/StructureDefinition/date-of-follow-up",
 
