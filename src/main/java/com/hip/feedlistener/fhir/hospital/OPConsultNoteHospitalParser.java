@@ -24,6 +24,7 @@ import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4.model.Reference;
 
+import com.ahi.fhir.model.integrator.AdviceDTO;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
@@ -152,7 +153,9 @@ public class OPConsultNoteHospitalParser {
 				}
 			}
 		
-		 if (Objects.nonNull(dto.getAdvice())) {
+		 //if (Objects.nonNull(dto.getAdvice())) {
+		 AdviceDTO advice = dto.getAdvice();
+			if (advice != null && (advice.getAdvice() != null || advice.getNextVisitDate() != null)) {
 		BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
 		bundleEntry10.setFullUrl(fullUrl + followUpId);
 		bundleEntry10.setResource(HospitalResourcePopulator.populateFollowUpDateResource(dto, followUpId));

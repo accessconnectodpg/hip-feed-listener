@@ -24,6 +24,7 @@ import org.hl7.fhir.r4.model.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.ahi.fhir.model.integrator.AdviceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
@@ -157,12 +158,20 @@ public class DischargeSummaryHospitalParser {
 			}
 		}
 
-		if (Objects.nonNull(dto.getAdvice())) {
+		/*if (Objects.nonNull(dto.getAdvice())) {
 			BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
 			bundleEntry10.setFullUrl(fullUrl + adviceId);
 			bundleEntry10.setResource(HospitalResourcePopulator.populateAdviceResource(dto, adviceId));
 			listBundleEntries.add(bundleEntry10);
+		}*/
+		AdviceDTO advice = dto.getAdvice();
+		if (advice != null && (advice.getAdvice() != null || advice.getNextVisitDate() != null)) {
+		    BundleEntryComponent bundleEntry10 = new BundleEntryComponent();
+		    bundleEntry10.setFullUrl(fullUrl + adviceId);
+		    bundleEntry10.setResource(HospitalResourcePopulator.populateAdviceResource(dto, adviceId));
+		    listBundleEntries.add(bundleEntry10);
 		}
+
 
 		if (Objects.nonNull(dto.getPhysicalExams())) {
 			BundleEntryComponent bundleEntry11 = new BundleEntryComponent();
@@ -171,7 +180,8 @@ public class DischargeSummaryHospitalParser {
 			listBundleEntries.add(bundleEntry11);
 		}
 
-		if (Objects.nonNull(dto.getAdvice())) {
+		//if (Objects.nonNull(dto.getAdvice())) {
+		if (advice != null && (advice.getAdvice() != null || advice.getNextVisitDate() != null)) {
 			BundleEntryComponent bundleEntry15 = new BundleEntryComponent();
 			bundleEntry15.setFullUrl(fullUrl + followUpId);
 			bundleEntry15.setResource(HospitalResourcePopulator.populateFollowUpDateResource(dto, followUpId));
@@ -408,7 +418,7 @@ public class DischargeSummaryHospitalParser {
 			}
 		}
 
-		if (dto.getAdvice() != null) {
+		if (dto.getAdvice() != null && dto.getAdvice().getAdvice() != null) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Advice on Discharge");
 			section.setCode(new CodeableConcept(new Coding("http://loinc.org", "57018-4", "Discharge Advice"))) // Set
