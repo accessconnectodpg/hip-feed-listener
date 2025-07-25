@@ -14,5 +14,6 @@ public class ErrorReportPayload {
     private String message;
     private String timestamp;
     private String path;
+    private String facilityId;
 
 }

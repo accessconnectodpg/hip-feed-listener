@@ -6,15 +6,21 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.ahi.fhir.model.request.FhirDataBundle;
+import com.ahi.fhir.model.request.FlagUpdater;
+import com.ahi.fhir.utils.DateUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.hip.feedlistener.rabbit.PatientDataReadFlagPublisher;
 
 import ca.uhn.fhir.context.FhirContext;
 
@@ -25,7 +31,19 @@ public class FhirWriter {
 	@Value("${fhir_root_path}")
 	private String fhirDirectory;
 	
+	@Value("${rabbitmq.exchange.name}")
+	private String exchange;
+	
+	@Value("${rabbitmq.patient.data.error.routing.key}")
+	private String errorRoutingKey;
+	
+	@Autowired
+	private RabbitTemplate rabbitTemplate;
+	
 	static FhirContext ctx = FhirContext.forR4();
+	
+	@Autowired
+ 	private PatientDataReadFlagPublisher patientDataReadFlagPublisher;
 
 	public String writeFhir(FhirDataBundle dataBundle) {
 		
@@ -49,10 +67,23 @@ public class FhirWriter {
 			System.out.println("=========FHIR data written at location=====");
 			System.out.println(filePath);
 			
+			patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), 
+					dataBundle.getVisitId()));
+			
+			
 			
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
+			ErrorReportPayload payload = new ErrorReportPayload();
+            payload.setErrorId(UUID.randomUUID().toString());
+            payload.setMessage("Error creating FHIR bundle for visit: " + e.getMessage() + " "+
+            "PatientRegistrationNumber: "+dataBundle.getPatientId() + " "+ "for VisitNumber: "+ dataBundle.getContextId());
+            payload.setPath("Listener FHIR bundle.");
+            payload.setRequestId(UUID.randomUUID().toString());
+            payload.setTimestamp(DateUtils.getTimeStampIso());
+            payload.setFacilityId(dataBundle.getHipId());
+            rabbitTemplate.convertAndSend(exchange, errorRoutingKey, payload);
 		}
 		
 		return filePath;

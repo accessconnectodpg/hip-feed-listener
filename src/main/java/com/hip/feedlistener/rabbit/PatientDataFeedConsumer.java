@@ -1,6 +1,7 @@
 package com.hip.feedlistener.rabbit;
 
 import java.util.Objects;
+import java.util.UUID;
 
 import org.hl7.fhir.r4.model.Bundle;
 import org.slf4j.Logger;
@@ -13,15 +14,8 @@ import org.springframework.stereotype.Service;
 
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
-import com.ahi.fhir.model.request.FlagUpdater;
-import com.hip.feedlistener.fhir.ddh.DiagnosticReportDdhParser;
-import com.hip.feedlistener.fhir.ddh.DischargeSummaryDdhParser;
-import com.hip.feedlistener.fhir.ddh.OPConsultNoteDdhParser;
-import com.hip.feedlistener.fhir.ddh.PrescriptionDdhParser;
+import com.ahi.fhir.utils.DateUtils;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
-import com.hip.feedlistener.fhir.hiTypeParser.HealthDocumentRecordFHIRParser;
-import com.hip.feedlistener.fhir.hiTypeParser.ImmunizationRecordFHIRParser;
-import com.hip.feedlistener.fhir.hiTypeParser.OPConsultNoteFHIRParser;
 import com.hip.feedlistener.fhir.hospital.DiagnosticReportHospitalParser;
 import com.hip.feedlistener.fhir.hospital.DischargeSummaryHospitalParser;
 import com.hip.feedlistener.fhir.hospital.HealthDocumentRecordHospitalParser;
@@ -30,6 +24,7 @@ import com.hip.feedlistener.fhir.hospital.InvoiceRecordHospitalParser;
 import com.hip.feedlistener.fhir.hospital.OPConsultNoteHospitalParser;
 import com.hip.feedlistener.fhir.hospital.PrescriptionHospitalParser;
 import com.hip.feedlistener.fhir.hospital.WellnessRecordHospitalParser;
+import com.hip.feedlistener.fhir.writer.ErrorReportPayload;
 import com.hip.feedlistener.service.CareContextService;
 
 import ca.uhn.fhir.context.FhirContext;
@@ -50,6 +45,9 @@ public class PatientDataFeedConsumer {
 
 	@Value("${rabbitmq.listener.fhir.data.queue.routing.key}")
 	private String fhirDataRoutingKey;
+
+	@Value("${rabbitmq.patient.data.error.routing.key}")
+	private String errorRoutingKey;
 	
 	@Autowired
 	private PatientDataReadFlagPublisher patientDataReadFlagPublisher;
@@ -58,7 +56,7 @@ public class PatientDataFeedConsumer {
 
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
-		
+		try {
 		logger.info("Message processed..." + request.getId() +" >>>" + request.getContextId());
 		
 		Bundle bundle = null;
@@ -101,6 +99,8 @@ public class PatientDataFeedConsumer {
 
 		}
 		
+	
+		
 		
 		if(Objects.nonNull(bundle)) {
 			
@@ -122,8 +122,20 @@ public class PatientDataFeedConsumer {
 		// Data indexing on HIP wrapper module
 		logger.info("================Data indexing on HIP wrapper module=================");
 		//careContextService.indexCareContext(request);
-		patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
-		
+		//patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
+		}catch(Exception e){
+			logger.info("Error in bundle for visit: "+ request.getContextId() + " for patient: "+request.getPatient().getPatientReferenceNumber());
+			
+			ErrorReportPayload payload = new ErrorReportPayload();
+            payload.setErrorId(UUID.randomUUID().toString());
+            payload.setMessage("Error creating FHIR bundle for visit: " + e.getMessage() + " "+
+            "PatientRegistrationNumber: "+request.getPatient().getPatientReferenceNumber() + " "+ "for VisitNumber: "+ request.getContextId());
+            payload.setPath("Listener FHIR bundle.");
+            payload.setRequestId(UUID.randomUUID().toString());
+            payload.setTimestamp(DateUtils.getTimeStampIso());
+            payload.setFacilityId(request.getHipId());
+            rabbitTemplate.convertAndSend(exchange, errorRoutingKey, payload);
+		}
 	}
 
 
