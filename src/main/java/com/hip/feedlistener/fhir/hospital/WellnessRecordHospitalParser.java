@@ -227,6 +227,13 @@ public class WellnessRecordHospitalParser {
 				HospitalResourcePopulator.populateAgeOfMenarcheResource(dto.getWellnessRecord(), ageOfMenarcheId));
 		listBundleEntries.add(bundleEntry20);
 		}
+		
+		if (Objects.nonNull(dto)) {
+			BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+			bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
+			bundleEntry5.setResource(HospitalResourcePopulator.populateEncounterResource(dto));
+			listBundleEntries.add(bundleEntry5);
+			 }
 		//}
 
 		/*
@@ -335,6 +342,8 @@ public class WellnessRecordHospitalParser {
 		// Set subject - Who and/or what the composition/Wellness record is about
 		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
+		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
+
 
 		// Set Timestamp
 		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));

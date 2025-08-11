@@ -95,6 +95,13 @@ public class DiagnosticReportHospitalParser {
 		bundleEntry4.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 		listBundleEntries.add(bundleEntry4);
 		 }
+		 
+		 if (Objects.nonNull(dto)) {
+				BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+				bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
+				bundleEntry5.setResource(HospitalResourcePopulator.populateEncounterResource(dto));
+				listBundleEntries.add(bundleEntry5);
+				 }
 
 		/*
 		 * BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
@@ -191,6 +198,9 @@ public class DiagnosticReportHospitalParser {
 		// about
 		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
+		
+		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
+
 
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));

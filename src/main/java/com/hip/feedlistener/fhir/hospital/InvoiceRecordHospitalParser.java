@@ -27,7 +27,7 @@ import com.ahi.fhir.model.integrator.InvoiceRecordDTO;
 import com.ahi.fhir.model.integrator.LineItemInvoice;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
-import com.hip.feedlistener.fhir.ddh.DDHResourcePopulator;
+
 
 public class InvoiceRecordHospitalParser {
 	
@@ -78,16 +78,16 @@ public class InvoiceRecordHospitalParser {
 	        organizationEntry.setFullUrl(fullUrl + dto.getOrganization().getId());
 	        organizationEntry.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 	        
-	        BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
-			bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
-			bundleEntry5.setResource(DDHResourcePopulator.populateEncounterResource(dto));
+	        BundleEntryComponent encounterEntry = new BundleEntryComponent();
+	        encounterEntry.setFullUrl(fullUrl + dto.getVisitId());
+	        encounterEntry.setResource(HospitalResourcePopulator.populateEncounterResource(dto));
 
 
 	        bundleEntries.add(compositionEntry);
 	        bundleEntries.add(patientEntry);
 	        bundleEntries.add(practitionerEntry);
 	        bundleEntries.add(organizationEntry);
-	        bundleEntries.add(bundleEntry5);
+	        bundleEntries.add(encounterEntry);
 	        
 	        
 	        for( InvoiceRecordDTO records :dto.getInvoiceRecord()   ) {
@@ -131,12 +131,24 @@ public class InvoiceRecordHospitalParser {
 					}
 				}
 				
-		        if (Objects.nonNull(dto.getPrescriptions())) {
+		        /*if (Objects.nonNull(dto.getPrescriptions())) {
 					if (dto.getPrescriptions().size() > 0) {
 						for (PrescriptionDTO obj : dto.getPrescriptions()) {
 							BundleEntryComponent bundleEntry = new BundleEntryComponent();
 							bundleEntry.setFullUrl(fullUrl + obj.getId());
 							bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj));
+							bundleEntries.add(bundleEntry);
+						}
+					}
+				}*/
+		        
+		       if (Objects.nonNull(dto.getPrescriptions())) {
+					if (dto.getPrescriptions().size() > 0) {
+						for (PrescriptionDTO obj : dto.getPrescriptions()) {
+							String id = obj.getId();
+							BundleEntryComponent bundleEntry = new BundleEntryComponent();
+							bundleEntry.setFullUrl(fullUrl + id);
+							bundleEntry.setResource(HospitalResourcePopulator.populateMedicationResource(obj, id));
 							bundleEntries.add(bundleEntry);
 						}
 					}
@@ -190,6 +202,8 @@ public class InvoiceRecordHospitalParser {
         // Set subject, author, and custodian
         composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
+        composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
+
         composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
         composition.addAuthor(new Reference().setReference(fullUrl + dto.getDoctor().getId()));
         composition.setTitle("Invoice Record");

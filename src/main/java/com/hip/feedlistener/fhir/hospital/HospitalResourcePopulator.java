@@ -528,7 +528,9 @@ public class HospitalResourcePopulator {
 		medicationRequest.setIntent(MedicationRequestIntent.fromCode(dto.getIntent().toLowerCase()));
 
 		medicationRequest.setMedication(new CodeableConcept(new Coding("https://ahiresearch.in",
-				dto.getDrug().getCode().getCode(), dto.getDrug().getCode().getDisplay())));
+				dto.getDrug().getCode().getCode(), dto.getDrug().getCode().getDisplay()).setDisplay(
+						dto.getDrug().getCode().getDisplay())).setText(dto.getDrug().getCode().getDisplay()));
+		
 
 		medicationRequest.setSubject(new Reference().setReference(fullUrl + dto.getSubject().getPatientId())
 				.setDisplay(dto.getSubject().getFullName()));
@@ -588,11 +590,11 @@ public class HospitalResourcePopulator {
 				.setRoute(new CodeableConcept(new Coding(dto.getDosage().getRoute().getSystem(),
 						dto.getDosage().getRoute().getCode(), dto.getDosage().getRoute().getDisplay() + " Route")))
 
-		/*
-		 * .setMethod(new CodeableConcept(new Coding("https://ahiresearch.in",
-		 * dto.getDosage().getMethod().getCode(),
-		 * dto.getDosage().getMethod().getDisplay())))
-		 */);
+		
+		  .setMethod(new CodeableConcept(new Coding(dto.getDosage().getMethod().getSystem(),
+				  dto.getDosage().getMethod().getCode(),
+				  dto.getDosage().getMethod().getDisplay())))
+		 );
 
 		return medicationRequest;
 	}
@@ -2153,8 +2155,9 @@ public class HospitalResourcePopulator {
 
 		Identifier identifier = new Identifier();
 		CodeableConcept type = new CodeableConcept();
-		type.addCoding(new Coding("https://nrces.in/ndhm/fhir/r4/CodeSystem/ndhm-identifier-type-code", "HSN",
-				"Harmonized System of Nomenclature"));
+		type.addCoding(new Coding("https://ahiresearch.in",
+				dto.getDrug().getCode().getCode(), dto.getDrug().getCode().getDisplay()).setDisplay(
+						" ="+dto.getDrug().getCode().getDisplay())).setText(dto.getDrug().getCode().getDisplay()+" =");
 		identifier.setValue("3004");
 		identifier.setType(type);
 		medicationRequest.setIdentifier(Collections.singletonList(identifier));
@@ -2185,7 +2188,8 @@ public class HospitalResourcePopulator {
 		}
 
 		CodeableConcept form = new CodeableConcept();
-		form.addCoding(new Coding("http://snomed.info/sct", medCode1, medForm));
+		form.addCoding(new Coding("https://ahiresearch.in", dto.getDrug().getCode().getCode(),
+				dto.getDrug().getManufacturer()));
 
 		medicationRequest.setCode(form);
 

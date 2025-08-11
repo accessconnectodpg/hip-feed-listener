@@ -73,6 +73,8 @@ public class ImmunizationRecordHospitalParser {
 		listBundleEntries.add(bundleEntry1);
 		}
 		
+		
+		
 		 if (Objects.nonNull(dto.getPatient())) {
 		BundleEntryComponent bundleEntry2 = new BundleEntryComponent();
 		bundleEntry2.setFullUrl(fullUrl + dto.getPatient().getPatientReferenceNumber());
@@ -93,6 +95,13 @@ public class ImmunizationRecordHospitalParser {
 		bundleEntry4.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 		listBundleEntries.add(bundleEntry4);
 		 }
+		 
+		 if (Objects.nonNull(dto)) {
+				BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+				bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
+				bundleEntry5.setResource(HospitalResourcePopulator.populateEncounterResource(dto));
+				listBundleEntries.add(bundleEntry5);
+				 }
 		 
 		
 		
@@ -168,6 +177,9 @@ public class ImmunizationRecordHospitalParser {
 		// about
 		composition.setSubject(new Reference().setReference(fullUrl + dto.getPatient().getPatientReferenceNumber())
 				.setDisplay("Patient"));
+		
+		composition.setEncounter(new Reference().setReference(fullUrl + dto.getVisitId()).setDisplay("Encounter"));
+
 		
 		// Set Time stamp
 		composition.setDateElement(new DateTimeType(dto.getCreatedAt()));
