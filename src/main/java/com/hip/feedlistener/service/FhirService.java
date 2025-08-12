@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -31,8 +32,12 @@ import com.ahi.fhir.model.request.HospitalToHipFhir;
 import com.ahi.fhir.utils.StringUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.hip.feedlistener.entity.Read;
+import com.hip.feedlistener.entity.Write;
 import com.hip.feedlistener.fhir.writer.HiuDataWriter;
 import com.hip.feedlistener.rabbit.DataFlowDelete;
+import com.hip.feedlistener.repository.ReadRepository;
+import com.hip.feedlistener.repository.WriteRepository;
 
 
 @Service
@@ -55,6 +60,15 @@ public class FhirService {
 
 	@Autowired
 	private RestTemplate restTemplate;
+	
+	@Value("${read_write_param}")
+	private String readWriteParam;
+
+	@Autowired
+	private ReadRepository readRepository;
+	
+	@Autowired
+	private WriteRepository writeRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(FhirService.class);
 
@@ -100,7 +114,8 @@ public class FhirService {
 		}
 
 	}
-
+	
+	
 	private void publishDataToHip(String transactionId, String careContextId, String fhirData, String hiType, String hipId) {
 
 		try {
@@ -157,7 +172,7 @@ public class FhirService {
 	            String writePath = dirPath + "/" + fileName + ".json";
 	            logger.info("HIU data write location: " + writePath);
 
-	            // ✅ Write using UTF-8 encoding
+	           
 	            try (Writer writer = new OutputStreamWriter(new FileOutputStream(writePath), StandardCharsets.UTF_8)) {
 	                writer.write(data.getDecryptedData());
 	            }
@@ -166,29 +181,9 @@ public class FhirService {
 	        e.printStackTrace();
 	    }
 	}
-		/*public void pushDataToHiu(HiuDataWriter data) {
-			String fileName="";
-			try {
-				if (Objects.nonNull(data.getDecryptedData())) {
-					//logger.info("HiuDataWriter Object: " + data.toString());
-					String dirPath = createDirectory(hiuRootUrl, HIU_READ_DIRECTORY, data.getHiuId(), data.getConsentId(),
-							data.getHiType(), "");
-					if (data.getFileName().contains("/")) {
-						fileName = data.getFileName().replace("/", "");  // Removes '/' by replacing it with an empty string
-					}else {
-						fileName = data.getFileName();
-					}
-					String writePath = dirPath + "/" + fileName + ".json";
-					logger.info("HIU data write location:" + writePath);
-					FileWriter file = new FileWriter(writePath);
-					file.write(data.getDecryptedData());
-					file.close();
-				}
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-
-		}*/
+	
+	
+		
 
 
 	private String createDirectory(String rootPath, String... paths) throws IOException {
@@ -206,12 +201,12 @@ public class FhirService {
 	}
 
 	public String readConsentData(String hiuId, String consentId, String hiType, String fileName) {
-
+		String content = "";
+		if ("folder".equalsIgnoreCase(readWriteParam)) {
 		String pathString = hiuRootUrl + "/"+HIU_READ_DIRECTORY+"/" + hiuId + "/" + consentId + "/" + hiType + "/" + fileName + ".json";
 		logger.info("Path string to view the data is " + pathString);
 
 		Path filePath = Paths.get(pathString);
-		String content = "";
 		if (Files.exists(filePath)) {
 			logger.info("File exists at: " + filePath.toString());
 			Stream<String> lines;
@@ -222,11 +217,13 @@ public class FhirService {
 				e.printStackTrace();
 			}
 		}
+		}
+		
 
 		return content;
 	}
 	
-	public void deleteFolder(DataFlowDelete data) throws IOException {
+	/*public void deleteFolder(DataFlowDelete data) throws IOException {
 
 		String deletePath = hiuRootUrl + "/" + HIU_READ_DIRECTORY + "/" + data.getHiuId() + "/" + data.getConsentId();
 		Path path = Paths.get(deletePath);
@@ -248,5 +245,36 @@ public class FhirService {
 		}
 		}
 		Files.delete(path); // Delete the file or empty directory
-		}
+		}*/
+	
+	
+
+	public void deleteFolder(DataFlowDelete data) throws IOException {
+	    if ("folder".equalsIgnoreCase(readWriteParam)) {
+	        String deletePath = hiuRootUrl + "/" + HIU_READ_DIRECTORY + "/" + data.getHiuId() + "/" + data.getConsentId();
+	        Path path = Paths.get(deletePath);
+
+	        if (Files.exists(path)) {
+	            logger.info("Deleting the data for expired consent now at {}", deletePath);
+	            deleteRecursive(path);
+	        }
+	    }
+	    else if ("mongoDB".equalsIgnoreCase(readWriteParam)) {
+	        writeRepository.deleteByFacilityIdAndConsentArtefactId(
+	                data.getHiuId(), data.getConsentId()
+	        );
+	        logger.info("Deleted mongoDB entries for HIU: {}, consentId: {}", data.getHiuId(), data.getConsentId());
+	    }
+	}
+
+	private void deleteRecursive(Path path) throws IOException {
+	    if (Files.isDirectory(path)) {
+	        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
+	            for (Path subPath : directoryStream) {
+	                deleteRecursive(subPath);
+	            }
+	        }
+	    }
+	    Files.delete(path);
+	}
 }

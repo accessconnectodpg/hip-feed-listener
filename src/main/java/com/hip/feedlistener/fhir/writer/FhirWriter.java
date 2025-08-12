@@ -20,7 +20,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.hip.feedlistener.entity.Read;
 import com.hip.feedlistener.rabbit.PatientDataReadFlagPublisher;
+import com.hip.feedlistener.repository.ReadRepository;
 
 import ca.uhn.fhir.context.FhirContext;
 
@@ -37,6 +39,9 @@ public class FhirWriter {
 	@Value("${rabbitmq.patient.data.error.routing.key}")
 	private String errorRoutingKey;
 	
+	@Value("${read_write_param}")
+	private String readWriteParam;
+	
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
 	
@@ -44,6 +49,9 @@ public class FhirWriter {
 	
 	@Autowired
  	private PatientDataReadFlagPublisher patientDataReadFlagPublisher;
+	
+	@Autowired
+	private ReadRepository readRepository;
 
 	public String writeFhir(FhirDataBundle dataBundle) {
 		
@@ -51,14 +59,18 @@ public class FhirWriter {
 		String jsonData = "";
 		String filePath = "";
 		try {
-
-			//jsonData = ctx.newJsonParser().encodeResourceToString(bundle);
-			jsonData = new Gson().toJson(dataBundle);
+			
+            jsonData = new Gson().toJson(dataBundle);
 			
 			Gson gson = new GsonBuilder().create();
 
 			JsonElement el = JsonParser.parseString(jsonData);
 			jsonData = gson.toJson(el);
+			
+			if("folder".equalsIgnoreCase(readWriteParam)) {
+
+			//jsonData = ctx.newJsonParser().encodeResourceToString(bundle);
+			
 			
 			String dirPath = createDirectory(dataBundle.getPatientId(), dataBundle.getVisitId(), dataBundle.getHiType().name(), dataBundle.getContextId()
 					,dataBundle.getHipId());
@@ -66,9 +78,39 @@ public class FhirWriter {
 			
 			System.out.println("=========FHIR data written at location=====");
 			System.out.println(filePath);
-			
 			patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), 
 					dataBundle.getVisitId()));
+			
+			
+			}else if("mongoDB".equalsIgnoreCase(readWriteParam)) {
+				System.out.println("=========FHIR data written in MongoDb=====");
+
+			    Read readEntity = new Read();
+			    readEntity.setId(dataBundle.getVisitId()+dataBundle.getHiType().toString());
+			    readEntity.setAbhaAddress(dataBundle.getPatientId()); 
+			    readEntity.setVisitId(dataBundle.getVisitId());
+			    readEntity.setFacilityId(dataBundle.getHipId());
+			    readEntity.setFhirBundle(jsonData/*.getBytes(StandardCharsets.UTF_8)*/); 
+			    readEntity.setHiType(dataBundle.getHiType());
+
+			    readRepository.save(readEntity);
+
+			    System.out.println("Data saved in MongoDB with ID: " + readEntity.getId());
+				
+			    patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), 
+						dataBundle.getVisitId()));
+				
+			}else if(readWriteParam.equals("S3")) {
+				
+				System.out.println("=========FHIR data written in S3=====");
+				System.out.println(filePath);
+				
+				patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), 
+						dataBundle.getVisitId()));
+				
+				
+				
+			}
 			
 			
 			
@@ -116,24 +158,12 @@ public class FhirWriter {
 
 	}
 
-	/*private String writeFhirToPath(String directory, String fileName, String jsonData) {
-		String filePath = directory + fileName;
-		try {
-			FileWriter file = new FileWriter(directory + fileName);
-			file.write(jsonData);
-			file.close();
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		return filePath;
-	}*/
 	
 	private String writeFhirToPath(String directory, String fileName, String jsonData) {
 	    String filePath = directory + fileName;
 	    try {
 	        Path path = Paths.get(filePath);
-	        Files.write(path, jsonData.getBytes(StandardCharsets.UTF_8)); // ✅ always UTF-8
+	        Files.write(path, jsonData.getBytes(StandardCharsets.UTF_8));
 	    } catch (Exception e) {
 	        e.printStackTrace();
 	    }

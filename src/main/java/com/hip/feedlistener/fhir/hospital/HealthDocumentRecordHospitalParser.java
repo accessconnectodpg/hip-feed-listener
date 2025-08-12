@@ -25,9 +25,8 @@ import org.hl7.fhir.r4.model.Reference;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ReportContent;
 
-
 public class HealthDocumentRecordHospitalParser {
-	
+
 	static String compUUID = null;
 	static String fullUrl = "urn:uuid:";
 
@@ -80,18 +79,23 @@ public class HealthDocumentRecordHospitalParser {
 		bundleEntry4.setFullUrl(fullUrl + dto.getOrganization().getId());
 		bundleEntry4.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
 
+		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+		bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
+		bundleEntry5.setResource(HospitalResourcePopulator.populateEncounterResource(dto));
+
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
+		listBundleEntries.add(bundleEntry5);
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry
-							.setResource(HospitalResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
+					bundleEntry.setResource(
+							HospitalResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
