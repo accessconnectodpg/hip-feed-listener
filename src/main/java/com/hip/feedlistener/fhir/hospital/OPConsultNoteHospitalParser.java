@@ -46,6 +46,8 @@ public class OPConsultNoteHospitalParser {
 	static String procedureId = UUID.randomUUID().toString();
 	static String medicalHistoryId = UUID.randomUUID().toString();
 	static String familyMedicalHistoryId = UUID.randomUUID().toString();
+	static String referralId = UUID.randomUUID().toString();
+	
 	
 	static Map<Integer, String> medicationIds = new HashMap<>();
 
@@ -141,10 +143,29 @@ public class OPConsultNoteHospitalParser {
 		bundleEntry8.setResource(HospitalResourcePopulator.populateAllergyResource(dto, allergyId));
 		listBundleEntries.add(bundleEntry8);
 		 }
+		 
+		 if(Objects.nonNull(dto.getReferral())) {
+			 BundleEntryComponent referral = new BundleEntryComponent();
+			 referral.setFullUrl(fullUrl + referralId);
+			 referral.setResource(HospitalResourcePopulator.populateServiceRequestResource(dto.getReferral(), referralId));
+		     listBundleEntries.add(referral);
+		 }
 		
-		 if (Objects.nonNull(dto.getConditions())) {
-				if (dto.getConditions().size() > 0) {
-					for (ConditionDTO obj : dto.getConditions()) {
+		 if (Objects.nonNull(dto.getChiefComplaints())) {
+				if (dto.getChiefComplaints().size() > 0) {
+					for (ConditionDTO obj : dto.getChiefComplaints()) {
+						BundleEntryComponent bundleEntry = new BundleEntryComponent();
+						bundleEntry.setFullUrl(fullUrl + obj.getId());
+						bundleEntry.setResource(HospitalResourcePopulator.populateConditionResource(obj, obj.getId()));
+						listBundleEntries.add(bundleEntry);
+					}
+				}
+			}
+		 
+		 
+		 if (Objects.nonNull(dto.getDiagnosis())) {
+				if (dto.getDiagnosis().size() > 0) {
+					for (ConditionDTO obj : dto.getDiagnosis()) {
 						BundleEntryComponent bundleEntry = new BundleEntryComponent();
 						bundleEntry.setFullUrl(fullUrl + obj.getId());
 						bundleEntry.setResource(HospitalResourcePopulator.populateConditionResource(obj, obj.getId()));
@@ -170,7 +191,7 @@ public class OPConsultNoteHospitalParser {
 		 }
 		
 		 
-		 if (Objects.nonNull(dto.getFamilyMedicalHistory())) {
+		 if (Objects.nonNull(dto.getFamilyMemberHistory())) {
 		BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
 		bundleEntry17.setFullUrl(fullUrl + familyMedicalHistoryId);
 		bundleEntry17.setResource(HospitalResourcePopulator.populateFamilyMedicalHistoryResource(dto, familyMedicalHistoryId));
@@ -317,11 +338,23 @@ public class OPConsultNoteHospitalParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getChiefComplaints())) {
+			if (dto.getChiefComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getChiefComplaints()) {
 					SectionComponent section = new SectionComponent();
 					section.setTitle("Chief Complaints");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+					sectionList.add(section);
+				}
+			}
+		}
+		
+		if (Objects.nonNull(dto.getDiagnosis())) {
+			if (dto.getDiagnosis().size() > 0) {
+				for (ConditionDTO obj : dto.getDiagnosis()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Diagnoses");
 					section.setCode(new CodeableConcept(new Coding()))
 							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					sectionList.add(section);
@@ -374,7 +407,7 @@ public class OPConsultNoteHospitalParser {
 		}
 		
 		
-		if (Objects.nonNull(dto.getFamilyMedicalHistory())){
+		if (Objects.nonNull(dto.getFamilyMemberHistory())){
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Family Medical History");
 			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section"))) 
@@ -412,6 +445,14 @@ public class OPConsultNoteHospitalParser {
 		section.setTitle("Follow Up Date");
 		section.setCode(new CodeableConcept(new Coding()))
 				.addEntry((new Reference().setReference(fullUrl + followUpId)));
+		sectionList.add(section);
+	}
+	
+	if (Objects.nonNull(dto.getReferral())) {
+		SectionComponent section = new SectionComponent();
+		section.setTitle("Referral");
+		section.setCode(new CodeableConcept(new Coding()))
+				.addEntry((new Reference().setReference(fullUrl + referralId)));
 		sectionList.add(section);
 	}
 	

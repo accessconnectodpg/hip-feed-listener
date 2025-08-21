@@ -14,10 +14,13 @@ import org.hl7.fhir.r4.model.Appointment;
 import org.hl7.fhir.r4.model.Appointment.AppointmentParticipantComponent;
 import org.hl7.fhir.r4.model.Appointment.AppointmentStatus;
 import org.hl7.fhir.r4.model.Appointment.ParticipationStatus;
+import org.hl7.fhir.r4.model.CarePlan.CarePlanIntent;
+import org.hl7.fhir.r4.model.CarePlan.CarePlanStatus;
 import org.hl7.fhir.r4.model.ChargeItem.ChargeItemStatus;
 import org.hl7.fhir.r4.model.Attachment;
 import org.hl7.fhir.r4.model.Base64BinaryType;
 import org.hl7.fhir.r4.model.Binary;
+import org.hl7.fhir.r4.model.CarePlan;
 import org.hl7.fhir.r4.model.ChargeItem;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
@@ -36,9 +39,12 @@ import org.hl7.fhir.r4.model.DocumentReference.ReferredDocumentStatus;
 import org.hl7.fhir.r4.model.Dosage;
 import org.hl7.fhir.r4.model.Encounter;
 import org.hl7.fhir.r4.model.Extension;
+import org.hl7.fhir.r4.model.FamilyMemberHistory;
 import org.hl7.fhir.r4.model.Encounter.EncounterStatus;
 import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
 import org.hl7.fhir.r4.model.Enumerations.DocumentReferenceStatus;
+import org.hl7.fhir.r4.model.FamilyMemberHistory.FamilyHistoryStatus;
+import org.hl7.fhir.r4.model.FamilyMemberHistory.FamilyMemberHistoryConditionComponent;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.Immunization;
 import org.hl7.fhir.r4.model.Immunization.ImmunizationProtocolAppliedComponent;
@@ -93,14 +99,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.ahi.fhir.enums.InvoiceRecordType;
+import com.ahi.fhir.model.CodeableConceptDTO;
 import com.ahi.fhir.model.integrator.AllergiesDTO;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.CarePlanDTO;
 import com.ahi.fhir.model.integrator.ChargeItemDTO;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
 import com.ahi.fhir.model.integrator.DischargeSummaryDTO;
 import com.ahi.fhir.model.integrator.Doctor;
+import com.ahi.fhir.model.integrator.FamilyMemberHistoryDTO;
 import com.ahi.fhir.model.integrator.ImmunizationDTO;
 import com.ahi.fhir.model.integrator.ImmunizationRecommendationDTO;
 import com.ahi.fhir.model.integrator.InvoiceRecordDTO;
@@ -113,10 +122,12 @@ import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.PriceComponent;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
+import com.ahi.fhir.model.integrator.ServiceRequestDTO;
 import com.ahi.fhir.model.integrator.Telecom;
 import com.ahi.fhir.model.integrator.VitalsDTO;
 import com.ahi.fhir.model.integrator.WellnessRecordCore;
 import com.ahi.fhir.model.integrator.WellnessRecordDTO;
+
 import com.ahi.fhir.utils.DateUtils;
 
 /**
@@ -250,6 +261,7 @@ public class HospitalResourcePopulator {
 
 		return condition;
 	}
+	
 
 	// Populate Binary Resource
 	public static Binary populateBinaryResource(ReportContent dto, PatientData patientData) {
@@ -258,6 +270,12 @@ public class HospitalResourcePopulator {
 		binary.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Binary");
 		binary.setContentType("application/pdf");
 		binary.setDataElement(new Base64BinaryType(dto.getData()));
+		 Extension titleExtension = new Extension(
+			        "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Binary",
+			        new StringType(dto.getTitle()) 
+			    );
+			    binary.getMeta().addExtension(titleExtension);
+			    
 		return binary;
 	}
 
@@ -275,10 +293,10 @@ public class HospitalResourcePopulator {
 						.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType(dto.getStartDate()));
 		appointment.setEndElement(new InstantType(dto.getEndDate()));
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
+		if (Objects.nonNull(dto.getChiefComplaints())) {
+			if (dto.getChiefComplaints().size() > 0) {
 				appointment
-						.addReasonReference(new Reference().setReference(fullUrl + dto.getConditions().get(0).getId()));
+						.addReasonReference(new Reference().setReference(fullUrl + dto.getChiefComplaints().get(0).getId()));
 			}
 		}
 		// appointment.addBasedOn(new
@@ -766,8 +784,19 @@ public class HospitalResourcePopulator {
 		procedure.setPerformed(new DateTimeType(dto.getPerformedAt())).addPerformer().getActor()
 				.setReference(fullUrl + dto.getPerformerId());
 
-		procedure.getComplication()
-				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));
+		/*procedure.getComplication()
+				.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));*/
+		/*procedure.getComplication()
+		.add(new CodeableConcept(new Coding("http://snomed.info/sct", "131148009", "Bleeding")));*/
+     if (dto.getComplications() != null) {
+         for (CodeableConceptDTO compDto : dto.getComplications()) {
+        if (compDto == null) continue;
+        CodeableConcept compConcept = new CodeableConcept(
+                new Coding(compDto.getSystem(), compDto.getId(), compDto.getDisplay()))
+                .setText(compDto.getText());
+        procedure.getComplication().add(compConcept);
+        }
+       }
 		return procedure;
 	}
 
@@ -785,19 +814,28 @@ public class HospitalResourcePopulator {
 	}
 
 	// Populate Service Request Resource
-	public static ServiceRequest populateServiceRequestResource(CareContextData dto) {
+	public static ServiceRequest populateServiceRequestResource(ServiceRequestDTO dto, String id) {
 		ServiceRequest serviceRequest = new ServiceRequest();
-		serviceRequest.setId("ServiceRequest-01");
+		serviceRequest.setId(id);
 		serviceRequest.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/ServiceRequest");
-		serviceRequest.setStatus(ServiceRequestStatus.ACTIVE);
-		serviceRequest.setIntent(ServiceRequestIntent.ORIGINALORDER);
-		serviceRequest.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "16254007", "Lipid Panel")));
+		//serviceRequest.setStatus(ServiceRequestStatus.ACTIVE);
+		//serviceRequest.setIntent(ServiceRequestIntent.ORIGINALORDER);
+		serviceRequest.setStatus(ServiceRequestStatus.fromCode(dto.getStatus().toLowerCase()));
+		serviceRequest.setIntent(ServiceRequestIntent.fromCode(dto.getIntent().toLowerCase()));
+		
+		serviceRequest.setCode(new CodeableConcept(new Coding(dto.getCode().getSystem(),  dto.getCode().getCode(),
+				dto.getCode().getDisplay())));
+		serviceRequest.setCategory(Collections.singletonList(serviceRequest.getCode()));		
 		serviceRequest
-				.setSubject(new Reference().setReference("Patient/" + dto.getPatient().getPatientReferenceNumber()));
-		serviceRequest.setOccurrence(new DateTimeType("2020-07-08T09:33:27+07:00"));
-		serviceRequest.setRequester(new Reference().setReference("Practitioner/2").setDisplay("Dr PQR"));
+				.setSubject(new Reference().setReference(fullUrl + dto.getSubjectId()));
+		serviceRequest.setOccurrence(new DateTimeType(dto.getOccurance()));
+		serviceRequest.setRequester(new Reference().setReference(fullUrl + dto.getRequesterId()).setDisplay(
+				dto.getPerformerName()));
+		serviceRequest.setAuthoredOnElement(new DateTimeType(dto.getOccurance()));
 		return serviceRequest;
 	}
+	
+	
 
 	// Populate Specimen Resource
 	public static Specimen populateSpecimenResource(CareContextData dto) {
@@ -1924,8 +1962,8 @@ public class HospitalResourcePopulator {
 	public static Resource populateFamilyMedicalHistoryResource(CareContextData dto, String familyMedicalHistoryId) {
 
 		String familyMedicalHistory = "";
-		if(Objects.nonNull(dto.getMedicalHistory())) {
-			familyMedicalHistory = dto.getMedicalHistory().getMedicalHistory();
+		if(Objects.nonNull(dto.getFamilyMedicalHistory())) {
+			familyMedicalHistory = dto.getFamilyMedicalHistory().getMedicalHistory();
 		}else {
 			familyMedicalHistory = "No Medical History Recorded";
 		}
@@ -2196,4 +2234,79 @@ public class HospitalResourcePopulator {
 		return medicationRequest;
 	}
 	
+	// Populate Care Plan Resource
+		public static CarePlan populateCarePlanResource(CarePlanDTO carePlanDto , String id, String subjectname) {
+			CarePlan carePlan = new CarePlan();
+			carePlan.setId(id);
+			carePlan.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/CarePlan");
+			 // Add narrative text
+		    Narrative narrative = new Narrative();
+		    narrative.setStatus(Narrative.NarrativeStatus.ADDITIONAL);
+		    narrative.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Care Plan</div>");
+		    carePlan.setText(narrative);
+			carePlan.setStatus(CarePlanStatus.fromCode(carePlanDto.getStatus().toLowerCase()));
+			carePlan.setIntent(CarePlanIntent.fromCode(carePlanDto.getIntent().toLowerCase()));
+			carePlan.setTitle(carePlanDto.getTitle());
+			carePlan.setDescription(carePlanDto.getCodeDescription());
+			carePlan.setSubject(new Reference().setReference(carePlanDto.getSubjectId()).setDisplay(subjectname));
+			
+			 // Set category (List<CodeableConcept>)
+		    List<CodeableConcept> categoryList = new ArrayList<>();
+		    for (CodeableConceptDTO dto : carePlanDto.getCategory()) {
+		        CodeableConcept concept = new CodeableConcept();
+		        concept.addCoding(new Coding()
+		            .setSystem(dto.getSystem())
+		            .setCode(dto.getCode())
+		            .setDisplay(dto.getDisplay()));
+		        categoryList.add(concept);
+		    }
+		    carePlan.setCategory(categoryList);
+		    
+		    if (carePlanDto.getEncounterId() != null && !carePlanDto.getEncounterId().isEmpty()) {
+		        List<CarePlan.CarePlanActivityComponent> activityList = new ArrayList<>();
+
+		        CarePlan.CarePlanActivityComponent activity = new CarePlan.CarePlanActivityComponent();
+		        List<Reference> outcomeRefs = new ArrayList<>();
+
+		        // Use the Encounter reference
+		        outcomeRefs.add(new Reference().setReference(fullUrl + carePlanDto.getEncounterId()));
+
+		        activity.setOutcomeReference(outcomeRefs);
+		        activityList.add(activity);
+		        carePlan.setActivity(activityList);
+		    }
+			return carePlan;
+		}
+	
+		// Populate Family Member History Resource
+		public static FamilyMemberHistory populateFamilyMemberHistoryResource(FamilyMemberHistoryDTO history, String id) {
+			FamilyMemberHistory familyMemberHistory = new FamilyMemberHistory();
+			familyMemberHistory.setId(history.getId());
+			familyMemberHistory.getMeta()
+					.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/FamilyMemberHistory");
+			familyMemberHistory.setStatus(FamilyHistoryStatus.COMPLETED);
+			
+			 // Add narrative text
+		    Narrative narrative = new Narrative();
+		    narrative.setStatus(Narrative.NarrativeStatus.ADDITIONAL);
+		    narrative.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Care Plan</div>");
+		    familyMemberHistory.setText(narrative);
+			
+		    familyMemberHistory.setRelationship(new CodeableConcept(new Coding("http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+					history.getRelationship().getCode(), history.getRelationship().getDisplay())).setText(
+							history.getRelationship().getDisplay()));
+		    
+		    familyMemberHistory.setSex(new CodeableConcept(new Coding("http://hl7.org/fhir/administrative-gender",
+					history.getRelationship().getCode(), history.getGender())).setText(
+							history.getGender()));
+		    //condition
+		    familyMemberHistory.getCondition()
+					.add(new FamilyMemberHistoryConditionComponent(new CodeableConcept(new Coding(history.getCondition().get(0).getCode().getSystem(),
+							history.getCondition().get(0).getCode().getCode(), history.getCondition().get(0).getCode().getDisplay())).setText(
+									history.getCondition().get(0).getCode().getDisplay()))
+									.setContributedToDeath(true));
+			return familyMemberHistory;
+		}
+
+		
 }

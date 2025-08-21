@@ -79,11 +79,16 @@ public class HealthDocumentRecordHospitalParser {
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
 		bundleEntry4.setFullUrl(fullUrl + dto.getOrganization().getId());
 		bundleEntry4.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+		
+		BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
+        bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
+        bundleEntry5.setResource(HospitalResourcePopulator.populateEncounterResource(dto));
 
 		listBundleEntries.add(bundleEntry1);
 		listBundleEntries.add(bundleEntry2);
 		listBundleEntries.add(bundleEntry3);
 		listBundleEntries.add(bundleEntry4);
+		listBundleEntries.add(bundleEntry5);
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {

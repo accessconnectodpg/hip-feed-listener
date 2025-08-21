@@ -49,7 +49,8 @@ public class DischargeSummaryHospitalParser {
 	static String procedureId = UUID.randomUUID().toString();
 	static String dischargeStatusId = UUID.randomUUID().toString();
 	static String allergyId = UUID.randomUUID().toString();
-
+    static String carePlanId = UUID.randomUUID().toString();
+    
 	static List<String> medicationIds = new ArrayList<>();
 
 	private static final Logger logger = LoggerFactory.getLogger(DischargeSummaryHospitalParser.class);
@@ -146,10 +147,29 @@ public class DischargeSummaryHospitalParser {
 			bundleEntry8.setResource(HospitalResourcePopulator.populateDischargeDateResource(dto, dischargeId));
 			listBundleEntries.add(bundleEntry8);
 		}
+		
+		 if(Objects.nonNull(dto.getCarePlan())) {
+			 BundleEntryComponent carePlan = new BundleEntryComponent();
+			 carePlan.setFullUrl(fullUrl + carePlanId);
+			 carePlan.setResource(HospitalResourcePopulator.populateCarePlanResource(dto.getCarePlan(), carePlanId,
+					 dto.getPatient().getFullName()));
+		     listBundleEntries.add(carePlan);
+		 }
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getChiefComplaints())) {
+			if (dto.getChiefComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getChiefComplaints()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
+					bundleEntry.setResource(HospitalResourcePopulator.populateConditionResource(obj, obj.getId()));
+					listBundleEntries.add(bundleEntry);
+				}
+			}
+		}
+		
+		if (Objects.nonNull(dto.getDiagnosis())) {
+			if (dto.getDiagnosis().size() > 0) {
+				for (ConditionDTO obj : dto.getDiagnosis()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(HospitalResourcePopulator.populateConditionResource(obj, obj.getId()));
@@ -377,11 +397,23 @@ public class DischargeSummaryHospitalParser {
 			sectionList.add(section);
 		}
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getChiefComplaints())) {
+			if (dto.getChiefComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getChiefComplaints()) {
 					SectionComponent section = new SectionComponent();
-					section.setTitle("Presenting Problems");
+					section.setTitle("Chief Complaints");
+					section.setCode(new CodeableConcept(new Coding()))
+							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+					sectionList.add(section);
+				}
+			}
+		}
+		
+		if (Objects.nonNull(dto.getDiagnosis())) {
+			if (dto.getDiagnosis().size() > 0) {
+				for (ConditionDTO obj : dto.getDiagnosis()) {
+					SectionComponent section = new SectionComponent();
+					section.setTitle("Diagnoses");
 					section.setCode(new CodeableConcept(new Coding()))
 							.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 					sectionList.add(section);
@@ -442,6 +474,14 @@ public class DischargeSummaryHospitalParser {
 			section.setTitle("Follow Up Date");
 			section.setCode(new CodeableConcept(new Coding()))
 					.addEntry((new Reference().setReference(fullUrl + followUpId)));
+			sectionList.add(section);
+		}
+		
+		if (Objects.nonNull(dto.getCarePlan())) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("CarePlan");
+			section.setCode(new CodeableConcept(new Coding()))
+					.addEntry((new Reference().setReference(fullUrl + carePlanId)));
 			sectionList.add(section);
 		}
 

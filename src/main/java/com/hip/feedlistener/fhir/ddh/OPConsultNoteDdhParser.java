@@ -103,9 +103,9 @@ public class OPConsultNoteDdhParser {
 		listBundleEntries.add(bundleEntry5);
 		listBundleEntries.add(bundleEntry6);
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getChiefComplaints())) {
+			if (dto.getChiefComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getChiefComplaints()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry.setResource(DDHResourcePopulator.populateConditionResource(obj));
@@ -230,9 +230,9 @@ public class OPConsultNoteDdhParser {
 
 		List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
 
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
-				for (ConditionDTO obj : dto.getConditions()) {
+		if (Objects.nonNull(dto.getChiefComplaints())) {
+			if (dto.getChiefComplaints().size() > 0) {
+				for (ConditionDTO obj : dto.getChiefComplaints()) {
 					SectionComponent section = new SectionComponent();
 					section.setTitle("Diagnosis");
 					section.setCode(new CodeableConcept(new Coding()))

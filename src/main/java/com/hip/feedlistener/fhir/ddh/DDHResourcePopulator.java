@@ -233,10 +233,10 @@ public class DDHResourcePopulator {
 				.setStatus(ParticipationStatus.ACCEPTED));
 		appointment.setStartElement(new InstantType(dto.getStartDate()));
 		appointment.setEndElement(new InstantType(dto.getEndDate()));
-		if (Objects.nonNull(dto.getConditions())) {
-			if (dto.getConditions().size() > 0) {
+		if (Objects.nonNull(dto.getChiefComplaints())) {
+			if (dto.getChiefComplaints().size() > 0) {
 				appointment.addReasonReference(
-						new Reference().setReference(fullUrl + dto.getConditions().get(0).getId()));
+						new Reference().setReference(fullUrl + dto.getChiefComplaints().get(0).getId()));
 			}
 		}
 		// appointment.addBasedOn(new

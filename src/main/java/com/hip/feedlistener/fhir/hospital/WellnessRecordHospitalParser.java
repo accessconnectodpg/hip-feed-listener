@@ -228,6 +228,14 @@ public class WellnessRecordHospitalParser {
 		listBundleEntries.add(bundleEntry20);
 		}
 		
+		if (Objects.nonNull(dto.getOrganization())) {
+			BundleEntryComponent org = new BundleEntryComponent();
+			org.setFullUrl(fullUrl + dto.getOrganization().getId());
+			org.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+			listBundleEntries.add(org);
+			
+			}
+		
 		if (Objects.nonNull(dto)) {
 			BundleEntryComponent bundleEntry5 = new BundleEntryComponent();
 			bundleEntry5.setFullUrl(fullUrl + dto.getVisitId());
@@ -353,6 +361,10 @@ public class WellnessRecordHospitalParser {
 
 		// Set a Human Readable name/title
 		composition.setTitle("Wellness Record");
+		
+		// Set Custodian - Organization which maintains the composition
+		composition.setCustodian(new Reference().setReference(fullUrl + dto.getOrganization().getId()));
+
 
 		if(dto.getWellnessRecord()!=null && Objects.nonNull(dto.getWellnessRecord().getVitalSigns())) {
 		SectionComponent section1 = new SectionComponent();

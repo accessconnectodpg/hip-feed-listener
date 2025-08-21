@@ -129,7 +129,7 @@ public class PatientDataFeedConsumer {
 			ErrorReportPayload payload = new ErrorReportPayload();
             payload.setErrorId(UUID.randomUUID().toString());
             payload.setMessage("Error creating FHIR bundle for visit: " + e.getMessage() + " "+
-            "PatientRegistrationNumber: "+request.getPatient().getPatientReferenceNumber() + " "+ "for VisitNumber: "+ request.getContextId());
+            "PatientRegistrationNumber: "+request.getPatient().getPatientId() + " "+ "for VisitNumber: "+ request.getContextId());
             payload.setPath("Listener FHIR bundle.");
             payload.setRequestId(UUID.randomUUID().toString());
             payload.setTimestamp(DateUtils.getTimeStampIso());
