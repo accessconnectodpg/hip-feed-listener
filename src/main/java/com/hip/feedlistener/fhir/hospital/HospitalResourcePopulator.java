@@ -532,7 +532,7 @@ public class HospitalResourcePopulator {
 	}
 
 	// Populate Medication Request Resource
-	public static MedicationRequest populateMedicationRequestResource(PrescriptionDTO dto) {
+	public static MedicationRequest populateMedicationRequestResource(PrescriptionDTO dto, String reasonDisplay) {
 		logger.info("MedicationRequestResource: " + dto.getDosage().toString());
 		MedicationRequest medicationRequest = new MedicationRequest();
 		// String id=UUID.randomUUID().toString();
@@ -564,11 +564,11 @@ public class HospitalResourcePopulator {
 		 * "Traveller's Diarrhea (disorder)")));
 		 */
 
-		/*
-		 * medicationRequest.getReasonCode().add(new CodeableConcept( new
-		 * Coding(dto.getReason().getSystem(), dto.getReason().getCode(),
-		 * dto.getReason().getDisplay())));
-		 */
+		
+		 medicationRequest.getReasonCode().add(new CodeableConcept( new
+		 Coding("https://hospital-reason/pres", "gen-001",
+		 reasonDisplay)));
+		 
 
 		for (String reason : dto.getReasonReference()) {
 			medicationRequest.getReasonReference().add(new Reference().setReference(fullUrl + reason));
@@ -1610,7 +1610,7 @@ public class HospitalResourcePopulator {
 				new DateTimeType(dto.getStartDate())));
 		admissionObservation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11883-8", "Date of Admission")));
-		admissionObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getStartDate())));
+		admissionObservation.setValue(new DateTimeType(dto.getStartDate()));
 		return admissionObservation;
 	}
 
@@ -1625,7 +1625,7 @@ public class HospitalResourcePopulator {
 				new DateTimeType(dto.getEndDate())));
 		dischargeObservation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11768-0", "Date of Discharge")));
-		dischargeObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate())));
+		dischargeObservation.setValue(new DateTimeType(dto.getEndDate()));
 
 		return dischargeObservation;
 	}

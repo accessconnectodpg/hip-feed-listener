@@ -47,6 +47,7 @@ public class OPConsultNoteHospitalParser {
 	static String medicalHistoryId = UUID.randomUUID().toString();
 	static String familyMedicalHistoryId = UUID.randomUUID().toString();
 	static String referralId = UUID.randomUUID().toString();
+	static String examinationId = UUID.randomUUID().toString();
 	
 	
 	static Map<Integer, String> medicationIds = new HashMap<>();
@@ -191,19 +192,27 @@ public class OPConsultNoteHospitalParser {
 		 }
 		
 		 
-		 if (Objects.nonNull(dto.getFamilyMemberHistory())) {
+		 if (Objects.nonNull(dto.getFamilyMedicalHistory())) {
 		BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
 		bundleEntry17.setFullUrl(fullUrl + familyMedicalHistoryId);
 		bundleEntry17.setResource(HospitalResourcePopulator.populateFamilyMedicalHistoryResource(dto, familyMedicalHistoryId));
 		listBundleEntries.add(bundleEntry17);
 		 }
 		 
+		 if (Objects.nonNull(dto.getPhysicalExams())) {
+				BundleEntryComponent physicalExam = new BundleEntryComponent();
+				physicalExam.setFullUrl(fullUrl + examinationId);
+				physicalExam.setResource(HospitalResourcePopulator.populateExaminationResource(dto, examinationId));
+				listBundleEntries.add(physicalExam);
+			}
+		 
 		 if (Objects.nonNull(dto.getPrescriptions())) {
 				if (dto.getPrescriptions().size() > 0) {
 					for (PrescriptionDTO obj : dto.getPrescriptions()) {
 						BundleEntryComponent bundleEntry = new BundleEntryComponent();
 						bundleEntry.setFullUrl(fullUrl + obj.getId());
-						bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj));
+						bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj
+								,dto.getChiefComplaints().get(0).getCode().getDisplay()));
 						listBundleEntries.add(bundleEntry);
 					}
 				}
@@ -398,6 +407,15 @@ public class OPConsultNoteHospitalParser {
 				sectionList.add(section);		
 		}
 		
+		if (dto.getPhysicalExams() != null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Physical Examinations");
+			section.setCode(
+					new CodeableConcept(new Coding("http://snomed.info/sct", "425044008", "Physical exam section")))
+					.addEntry((new Reference().setReference(fullUrl + examinationId)));
+			sectionList.add(section);
+		}
+		
 		if (Objects.nonNull(dto.getMedicalHistory())) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Medical History");
@@ -407,7 +425,7 @@ public class OPConsultNoteHospitalParser {
 		}
 		
 		
-		if (Objects.nonNull(dto.getFamilyMemberHistory())){
+		if (Objects.nonNull(dto.getFamilyMedicalHistory())){
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Family Medical History");
 			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section"))) 

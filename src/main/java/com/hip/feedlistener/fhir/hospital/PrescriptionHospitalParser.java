@@ -109,7 +109,8 @@ public class PrescriptionHospitalParser {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj));
+					bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj
+							,dto.getChiefComplaints().get(0).getCode().getDisplay()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}

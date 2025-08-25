@@ -50,6 +50,8 @@ public class DischargeSummaryHospitalParser {
 	static String dischargeStatusId = UUID.randomUUID().toString();
 	static String allergyId = UUID.randomUUID().toString();
     static String carePlanId = UUID.randomUUID().toString();
+    static String medicalHistoryId = UUID.randomUUID().toString();
+	static String familyMedicalHistoryId = UUID.randomUUID().toString();
     
 	static List<String> medicationIds = new ArrayList<>();
 
@@ -222,6 +224,21 @@ public class DischargeSummaryHospitalParser {
 			bundleEntry18.setResource(HospitalResourcePopulator.populateAllergyResource(dto, allergyId));
 			listBundleEntries.add(bundleEntry18);
 		}
+		
+		if (Objects.nonNull(dto.getMedicalHistory())) {
+			BundleEntryComponent medicalHistory = new BundleEntryComponent();
+			medicalHistory.setFullUrl(fullUrl + medicalHistoryId);
+			medicalHistory.setResource(HospitalResourcePopulator.populateMedicalHistoryResource(dto, medicalHistoryId));
+			listBundleEntries.add(medicalHistory);
+			 }
+			
+			 
+			 if (Objects.nonNull(dto.getFamilyMedicalHistory())) {
+			BundleEntryComponent familyMedicalHistory = new BundleEntryComponent();
+			familyMedicalHistory.setFullUrl(fullUrl + familyMedicalHistoryId);
+			familyMedicalHistory.setResource(HospitalResourcePopulator.populateFamilyMedicalHistoryResource(dto, familyMedicalHistoryId));
+			listBundleEntries.add(familyMedicalHistory);
+			 }
 
 		
 
@@ -230,7 +247,7 @@ public class DischargeSummaryHospitalParser {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
-					bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj));
+					bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj,dto.getChiefComplaints().get(0).getCode().getDisplay()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -436,6 +453,23 @@ public class DischargeSummaryHospitalParser {
 			section.setCode(
 					new CodeableConcept(new Coding("http://snomed.info/sct", "425044008", "Physical exam section")))
 					.addEntry((new Reference().setReference(fullUrl + examinationId)));
+			sectionList.add(section);
+		}
+		
+		if (Objects.nonNull(dto.getMedicalHistory())) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Medical History");
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371529009", "History and physical report"))) 
+					.addEntry((new Reference().setReference(fullUrl + medicalHistoryId)));
+			sectionList.add(section);
+		}
+		
+		
+		if (Objects.nonNull(dto.getFamilyMedicalHistory())){
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Family Medical History");
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section"))) 
+					.addEntry((new Reference().setReference(fullUrl + familyMedicalHistoryId)));
 			sectionList.add(section);
 		}
 
