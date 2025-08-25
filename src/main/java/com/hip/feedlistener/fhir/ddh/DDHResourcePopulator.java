@@ -706,7 +706,7 @@ public class DDHResourcePopulator {
 		allergyIntolerance.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/AllergyIntolerance");
 		allergyIntolerance.getCode()
 				.addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()));
-		allergyIntolerance.setPatient(new Reference().setReference("Patient/" + dto.getPatient()));
+		//allergyIntolerance.setPatient(new Reference().setReference("Patient/" + dto.getPatient()));
 		allergyIntolerance.setClinicalStatus(new CodeableConcept(new Coding(dto.getClinicalStatus().getSystem(),
 				dto.getClinicalStatus().getCode(), dto.getClinicalStatus().getDisplay())));
 		return allergyIntolerance;

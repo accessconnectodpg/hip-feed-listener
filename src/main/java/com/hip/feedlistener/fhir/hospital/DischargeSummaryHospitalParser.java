@@ -25,9 +25,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.ahi.fhir.model.integrator.AdviceDTO;
+import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
+import com.ahi.fhir.model.integrator.CarePlanDTO;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
+import com.ahi.fhir.model.integrator.FamilyMemberHistoryDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
@@ -50,6 +53,8 @@ public class DischargeSummaryHospitalParser {
 	static String dischargeStatusId = UUID.randomUUID().toString();
 	static String allergyId = UUID.randomUUID().toString();
     static String carePlanId = UUID.randomUUID().toString();
+    static String medicalHistoryId = UUID.randomUUID().toString();
+	static String familyMedicalHistoryId = UUID.randomUUID().toString();
     
 	static List<String> medicationIds = new ArrayList<>();
 
@@ -149,11 +154,15 @@ public class DischargeSummaryHospitalParser {
 		}
 		
 		 if(Objects.nonNull(dto.getCarePlan())) {
+			 if(dto.getCarePlan().size() > 0) {
+				 for(CarePlanDTO obj:dto.getCarePlan()) {
 			 BundleEntryComponent carePlan = new BundleEntryComponent();
-			 carePlan.setFullUrl(fullUrl + carePlanId);
-			 carePlan.setResource(HospitalResourcePopulator.populateCarePlanResource(dto.getCarePlan(), carePlanId,
+			 carePlan.setFullUrl(fullUrl + obj.getId());
+			 carePlan.setResource(HospitalResourcePopulator.populateCarePlanResource(obj, obj.getId(),
 					 dto.getPatient().getFullName()));
 		     listBundleEntries.add(carePlan);
+				 }
+			 }
 		 }
 
 		if (Objects.nonNull(dto.getChiefComplaints())) {
@@ -216,12 +225,49 @@ public class DischargeSummaryHospitalParser {
 			listBundleEntries.add(bundleEntry17);
 		}
 
-		if (Objects.nonNull(dto.getAllergiesData())) {
+		if (Objects.nonNull(dto.getAllergies())) {
+			if(dto.getAllergies().size() > 0) {
+				for(AllergyIntoleranceDTO obj : dto.getAllergies()) {
 			BundleEntryComponent bundleEntry18 = new BundleEntryComponent();
-			bundleEntry18.setFullUrl(fullUrl + allergyId);
-			bundleEntry18.setResource(HospitalResourcePopulator.populateAllergyResource(dto, allergyId));
+			bundleEntry18.setFullUrl(fullUrl + obj.getId());
+			bundleEntry18.setResource(HospitalResourcePopulator.populateAllergyIntoleranceResource(obj));
 			listBundleEntries.add(bundleEntry18);
+				}
+			}
 		}
+		
+		/*if (Objects.nonNull(dto.getMedicalHistory())) {
+			BundleEntryComponent medicalHistory = new BundleEntryComponent();
+			medicalHistory.setFullUrl(fullUrl + medicalHistoryId);
+			medicalHistory.setResource(HospitalResourcePopulator.populateMedicalHistoryResource(dto, medicalHistoryId));
+			listBundleEntries.add(medicalHistory);
+			 }*/
+		
+		if (Objects.nonNull(dto.getMedicalHistory())) {
+			if(dto.getMedicalHistory().size() > 0) {
+				for(ConditionDTO obj : dto.getMedicalHistory()) {
+				BundleEntryComponent medicalHistory = new BundleEntryComponent();
+				medicalHistory.setFullUrl(fullUrl + obj.getId());
+				medicalHistory.setResource(HospitalResourcePopulator.populateConditionResource(obj, obj.getId()));
+				listBundleEntries.add(medicalHistory);
+				
+				}
+				
+			  }
+			}
+			
+			 
+			 if (Objects.nonNull(dto.getFamilyMemberHistory())) {
+				 if (dto.getFamilyMemberHistory().size() > 0) {
+					 for (FamilyMemberHistoryDTO obj : dto.getFamilyMemberHistory()) {
+			BundleEntryComponent familyMedicalHistory = new BundleEntryComponent();
+			familyMedicalHistory.setFullUrl(fullUrl + obj.getId());
+			familyMedicalHistory.setResource(HospitalResourcePopulator.populateFamilyMemberHistoryResource(obj, obj.getId()));
+			listBundleEntries.add(familyMedicalHistory);
+			 }
+		  }
+			 
+	}
 
 		
 
@@ -421,13 +467,14 @@ public class DischargeSummaryHospitalParser {
 			}
 		}
 
-		if (Objects.nonNull(dto.getAllergiesData())) {
-
+		if (Objects.nonNull(dto.getAllergies())) {
+            for(AllergyIntoleranceDTO obj : dto.getAllergies()) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Allergies");
 			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "722446000", "Allergy record")))
-					.addEntry(new Reference().setReference(fullUrl + allergyId));
+					.addEntry(new Reference().setReference(fullUrl + obj.getId()));
 			sectionList.add(section);
+            }
 		}
 
 		if (dto.getPhysicalExams() != null) {
@@ -437,6 +484,27 @@ public class DischargeSummaryHospitalParser {
 					new CodeableConcept(new Coding("http://snomed.info/sct", "425044008", "Physical exam section")))
 					.addEntry((new Reference().setReference(fullUrl + examinationId)));
 			sectionList.add(section);
+		}
+		
+		if (Objects.nonNull(dto.getMedicalHistory())) {
+			for(ConditionDTO obj : dto.getMedicalHistory()) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Medical History");
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371529009", "History and physical report"))) 
+					.addEntry((new Reference().setReference(fullUrl + obj.getId())));
+			sectionList.add(section);
+			}
+		}
+		
+		
+		if (Objects.nonNull(dto.getFamilyMemberHistory())){
+			for(FamilyMemberHistoryDTO obj : dto.getFamilyMemberHistory()) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Family Medical History");
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section"))) 
+					.addEntry((new Reference().setReference(fullUrl + obj.getId())));
+			sectionList.add(section);
+			}
 		}
 
 				if (Objects.nonNull(dto.getPrescriptions())) {
@@ -478,11 +546,13 @@ public class DischargeSummaryHospitalParser {
 		}
 		
 		if (Objects.nonNull(dto.getCarePlan())) {
+			for(CarePlanDTO obj : dto.getCarePlan()) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("CarePlan");
 			section.setCode(new CodeableConcept(new Coding()))
-					.addEntry((new Reference().setReference(fullUrl + carePlanId)));
+					.addEntry((new Reference().setReference(fullUrl + obj.getId())));
 			sectionList.add(section);
+			}
 		}
 
 		if (Objects.nonNull(dto.getReport().getContents())) {

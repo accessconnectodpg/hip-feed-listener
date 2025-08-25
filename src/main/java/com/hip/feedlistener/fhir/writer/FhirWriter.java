@@ -67,7 +67,8 @@ public class FhirWriter {
 			System.out.println("=========FHIR data written at location=====");
 			System.out.println(filePath);
 			
-			patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), 
+			//Read flag true for the errored visit too to prevent sending the error agian and again
+            patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), 
 					dataBundle.getVisitId()));
 			
 			
@@ -84,6 +85,10 @@ public class FhirWriter {
             payload.setTimestamp(DateUtils.getTimeStampIso());
             payload.setFacilityId(dataBundle.getHipId());
             rabbitTemplate.convertAndSend(exchange, errorRoutingKey, payload);
+            
+          //Read flag true for the errored visit too to prevent sending the error agian and again
+            patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(dataBundle.getVisitId() + dataBundle.getHiType(), 
+					dataBundle.getVisitId()));
 		}
 		
 		return filePath;

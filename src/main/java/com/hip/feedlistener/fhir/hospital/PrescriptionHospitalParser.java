@@ -1,6 +1,5 @@
 package com.hip.feedlistener.fhir.hospital;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -121,7 +120,7 @@ public class PrescriptionHospitalParser {
 					BundleEntryComponent bundleEntry = new BundleEntryComponent();
 					bundleEntry.setFullUrl(fullUrl + obj.getId());
 					bundleEntry
-							.setResource(HospitalResourcePopulator.populateBinaryResource(obj, dto.getPatient()));
+							.setResource(HospitalResourcePopulator.populateDocumentReferenceResource(obj, dto.getPatient()));
 					listBundleEntries.add(bundleEntry);
 				}
 			}
@@ -193,19 +192,16 @@ public class PrescriptionHospitalParser {
 		// medication requests
 		// Entry is a reference to data that supports this section
 
-		 List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
-		/*SectionComponent section = new SectionComponent();
+		// List<SectionComponent> sectionList = new ArrayList<SectionComponent>();
+		SectionComponent section = new SectionComponent();
 		section.setTitle("Prescription record");
-		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));*/
+		section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
 
 		if (Objects.nonNull(dto.getPrescriptions())) {
 			if (dto.getPrescriptions().size() > 0) {
 				for (PrescriptionDTO obj : dto.getPrescriptions()) {
-					SectionComponent section = new SectionComponent();
-					section.setTitle("MedicationRequest");
-					//section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "440545006", "Prescription record")));
 					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("MedicationRequest"));
-					 sectionList.add(section);
+					// sectionList.add(section);
 				}
 			}
 		}
@@ -213,18 +209,14 @@ public class PrescriptionHospitalParser {
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
 				for (ReportContent obj : dto.getReport().getContents()) {
-					//section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("Binary"));
-					SectionComponent section = new SectionComponent();
-					section.setTitle(obj.getTitle());
-					section
-							.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("Binary"));
-					 sectionList.add(section);
+					section.addEntry(new Reference().setReference(fullUrl + obj.getId()).setType("Binary"));
+					// sectionList.add(section);
 				}
 			}
 		}
 
-		 composition.setSection(sectionList);
-		//composition.addSection(section);
+		// composition.setSection(sectionList);
+		composition.addSection(section);
 
 		return composition;
 	}

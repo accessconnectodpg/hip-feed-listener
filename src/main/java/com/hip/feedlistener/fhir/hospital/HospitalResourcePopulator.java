@@ -7,7 +7,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
+import org.hl7.fhir.r4.model.Age;
 import org.hl7.fhir.r4.model.AllergyIntolerance;
 import org.hl7.fhir.r4.model.Annotation;
 import org.hl7.fhir.r4.model.Appointment;
@@ -100,8 +102,8 @@ import org.slf4j.LoggerFactory;
 
 import com.ahi.fhir.enums.InvoiceRecordType;
 import com.ahi.fhir.model.CodeableConceptDTO;
-import com.ahi.fhir.model.integrator.AllergiesDTO;
 import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
+import com.ahi.fhir.model.integrator.AppointmentDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.CarePlanDTO;
 import com.ahi.fhir.model.integrator.ChargeItemDTO;
@@ -303,6 +305,54 @@ public class HospitalResourcePopulator {
 		// Reference().setReference("ServiceRequest/ServiceRequest-01"));
 		return appointment;
 	}
+	
+	// Populate FollowUp Appointment Resource
+		public static Appointment populateFollowUpAppointmentResource(AppointmentDTO dto) {
+			Appointment appointment = new Appointment();
+			appointment.setId(dto.getId());
+			appointment.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/Appointment");
+			appointment.setStatus(AppointmentStatus.BOOKED);
+			appointment.getParticipant()
+					.add(new AppointmentParticipantComponent()
+							.setActor(new Reference().setReference(fullUrl + dto.getSubject()))
+							.setStatus(ParticipationStatus.ACCEPTED)
+							.setActor(new Reference().setReference(fullUrl + dto.getPerformer()))
+							.setStatus(ParticipationStatus.ACCEPTED));
+			appointment.setStartElement(new InstantType(dto.getStart()));
+			appointment.setEndElement(new InstantType(dto.getEnd()));
+			appointment.setDescription(dto.getDescription());
+			
+			appointment.setServiceCategory(Collections.singletonList( new CodeableConcept(
+					new Coding(dto.getServiceCategory().getSystem(), dto.getServiceCategory().getCode(), dto.getServiceCategory().getDisplay()))));
+			
+			
+			
+			// Convert serviceType list
+			if (dto.getServiceType() != null && !dto.getServiceType().isEmpty()) {
+			    List<CodeableConcept> serviceTypeList = dto.getServiceType().stream()
+			        .map(code -> new CodeableConcept().addCoding(new Coding(code.getSystem(), code.getCode(), code.getDisplay())))
+			        .collect(Collectors.toList());
+			    appointment.setServiceType(serviceTypeList);
+			}
+
+			// Convert specialty list
+			if (dto.getSpecialty() != null && !dto.getSpecialty().isEmpty()) {
+			    List<CodeableConcept> specialtyList = dto.getSpecialty().stream()
+			        .map(code -> new CodeableConcept().addCoding(new Coding(code.getSystem(), code.getCode(), code.getDisplay())))
+			        .collect(Collectors.toList());
+			    appointment.setSpecialty(specialtyList);
+			}
+
+			// Convert reasonCode list
+			if (dto.getReasonCode() != null && !dto.getReasonCode().isEmpty()) {
+			    List<CodeableConcept> reasonCodeList = dto.getReasonCode().stream()
+			        .map(code -> new CodeableConcept().addCoding(new Coding(code.getSystem(), code.getCode(), code.getDisplay())))
+			        .collect(Collectors.toList());
+			    appointment.setReasonCode(reasonCodeList);
+			}
+
+			return appointment;
+		}
 
 	// Populate Diagnostic Report Lab Resource
 	public static DiagnosticReport populateDiagonosticReportResource(DiagnosticReportDTO dto) {
@@ -564,11 +614,10 @@ public class HospitalResourcePopulator {
 		 * "Traveller's Diarrhea (disorder)")));
 		 */
 
-		/*
-		 * medicationRequest.getReasonCode().add(new CodeableConcept( new
-		 * Coding(dto.getReason().getSystem(), dto.getReason().getCode(),
-		 * dto.getReason().getDisplay())));
-		 */
+		
+		 medicationRequest.getReasonCode().add(new CodeableConcept( new
+		 Coding(dto.getReason().getSystem(),dto.getReason().getCode(),dto.getReason().getDisplay())));
+		 
 
 		for (String reason : dto.getReasonReference()) {
 			medicationRequest.getReasonReference().add(new Reference().setReference(fullUrl + reason));
@@ -807,9 +856,14 @@ public class HospitalResourcePopulator {
 		allergyIntolerance.getMeta().addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/AllergyIntolerance");
 		allergyIntolerance.getCode()
 				.addCoding(new Coding(dto.getCode().getSystem(), dto.getCode().getCode(), dto.getCode().getDisplay()));
-		allergyIntolerance.setPatient(new Reference().setReference("Patient/" + dto.getPatient()));
+		allergyIntolerance.setPatient(new Reference().setReference(fullUrl + dto.getPatientId()));
 		allergyIntolerance.setClinicalStatus(new CodeableConcept(new Coding(dto.getClinicalStatus().getSystem(),
 				dto.getClinicalStatus().getCode(), dto.getClinicalStatus().getDisplay())));
+		allergyIntolerance.setVerificationStatus(new CodeableConcept(new Coding(dto.getVerificationStatus().getSystem(),
+				dto.getVerificationStatus().getCode(),dto.getVerificationStatus().getDisplay())));
+		allergyIntolerance.setRecordedDate(dto.getRecordedDate());
+		allergyIntolerance.setNote(Collections.singletonList(new Annotation().setText(dto.getNote())));
+
 		return allergyIntolerance;
 	}
 
@@ -1610,7 +1664,7 @@ public class HospitalResourcePopulator {
 				new DateTimeType(dto.getStartDate())));
 		admissionObservation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11883-8", "Date of Admission")));
-		admissionObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getStartDate())));
+		admissionObservation.setValue(new DateTimeType(dto.getStartDate()));
 		return admissionObservation;
 	}
 
@@ -1625,7 +1679,7 @@ public class HospitalResourcePopulator {
 				new DateTimeType(dto.getEndDate())));
 		dischargeObservation
 				.setCode(new CodeableConcept(new Coding("http://loinc.org", "11768-0", "Date of Discharge")));
-		dischargeObservation.setValue(new DateTimeType(DateUtils.adjustDate2(dto.getEndDate())));
+		dischargeObservation.setValue(new DateTimeType(dto.getEndDate()));
 
 		return dischargeObservation;
 	}
@@ -1781,7 +1835,7 @@ public class HospitalResourcePopulator {
 		return medicationRequest;
 	}
 
-	public static Resource populateAllergyResource(CareContextData dto, String allergyId) {
+	/*public static Resource populateAllergyResource(CareContextData dto, String allergyId) {
 
 		Observation observation = new Observation();
 		observation.setId(allergyId);
@@ -1857,7 +1911,7 @@ public class HospitalResourcePopulator {
 		allergyIntolerance.getText().setStatus(NarrativeStatus.GENERATED).setDivAsString(narrative.toString());
 
 		return allergyIntolerance;
-	}
+	}*/
 
 	public static Resource populateFollowUpDateResource(CareContextData dto, String followUpId) {
 		Observation followUpObservation = new Observation();
@@ -1931,7 +1985,7 @@ public class HospitalResourcePopulator {
 	    return observation;
 	}
 
-	public static Resource populateMedicalHistoryResource(CareContextData dto, String medicalHistoryId) {
+	/*public static Resource populateMedicalHistoryResource(CareContextData dto, String medicalHistoryId) {
 		String medicalHistory = "";
 		if(Objects.nonNull(dto.getMedicalHistory())) {
 			medicalHistory = dto.getMedicalHistory().getMedicalHistory();
@@ -1950,7 +2004,7 @@ public class HospitalResourcePopulator {
 		 * observation.addComponent(new Observation.ObservationComponentComponent()
 		 * .setCode(new CodeableConcept().setText("Advice")).setValue(new
 		 * StringType(advice)));
-		 */
+		
 
 		observation.getText().setStatus(NarrativeStatus.GENERATED)
 				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + medicalHistory + "</div>");
@@ -1978,14 +2032,14 @@ public class HospitalResourcePopulator {
 		 * observation.addComponent(new Observation.ObservationComponentComponent()
 		 * .setCode(new CodeableConcept().setText("Advice")).setValue(new
 		 * StringType(advice)));
-		 */
+		 
 
 		observation.getText().setStatus(NarrativeStatus.GENERATED)
 				.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">" + familyMedicalHistory + "</div>");
 
 		return observation;
 
-	}
+	}*/
 
 	public static Invoice populateInvoiceResource(InvoiceRecordDTO invoiceDTO,String invoiceId) {
         Invoice invoice = new Invoice();
@@ -2285,8 +2339,20 @@ public class HospitalResourcePopulator {
 			familyMemberHistory.getMeta()
 					.addProfile("https://nrces.in/ndhm/fhir/r4/StructureDefinition/FamilyMemberHistory");
 			familyMemberHistory.setStatus(FamilyHistoryStatus.COMPLETED);
+			familyMemberHistory.setDate(history.getDate());
 			
-			 // Add narrative text
+			int ageValue = history.getAge();
+			
+			Age age = new Age();
+			age.setValue(ageValue);
+			age.setUnit("years"); 
+			age.setSystem("http://unitsofmeasure.org");
+			age.setCode("a"); 
+			familyMemberHistory.setAge(age);
+			
+			
+			
+			// Add narrative text
 		    Narrative narrative = new Narrative();
 		    narrative.setStatus(Narrative.NarrativeStatus.ADDITIONAL);
 		    narrative.setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Care Plan</div>");
@@ -2304,7 +2370,9 @@ public class HospitalResourcePopulator {
 					.add(new FamilyMemberHistoryConditionComponent(new CodeableConcept(new Coding(history.getCondition().get(0).getCode().getSystem(),
 							history.getCondition().get(0).getCode().getCode(), history.getCondition().get(0).getCode().getDisplay())).setText(
 									history.getCondition().get(0).getCode().getDisplay()))
-									.setContributedToDeath(true));
+									.setContributedToDeath(history.isContributedToDeath()).setOnset(age));
+		    
+		    
 			return familyMemberHistory;
 		}
 

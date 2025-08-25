@@ -29,10 +29,12 @@ import com.ahi.fhir.model.integrator.AllergyIntoleranceDTO;
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.integrator.ConditionDTO;
 import com.ahi.fhir.model.integrator.DiagnosticReportDTO;
+import com.ahi.fhir.model.integrator.FamilyMemberHistoryDTO;
 import com.ahi.fhir.model.integrator.ObservationDTO;
 import com.ahi.fhir.model.integrator.PrescriptionDTO;
 import com.ahi.fhir.model.integrator.ProcedureDTO;
 import com.ahi.fhir.model.integrator.ReportContent;
+import com.ahi.fhir.model.integrator.ServiceRequestDTO;
 
 
 public class OPConsultNoteHospitalParser {
@@ -47,6 +49,7 @@ public class OPConsultNoteHospitalParser {
 	static String medicalHistoryId = UUID.randomUUID().toString();
 	static String familyMedicalHistoryId = UUID.randomUUID().toString();
 	static String referralId = UUID.randomUUID().toString();
+	static String examinationId = UUID.randomUUID().toString();
 	
 	
 	static Map<Integer, String> medicationIds = new HashMap<>();
@@ -137,18 +140,22 @@ public class OPConsultNoteHospitalParser {
 		listBundleEntries.add(bundleEntry7);
 		 }
 
-		 if (Objects.nonNull(dto.getAllergiesData())) {
+		 if (Objects.nonNull(dto.getAllergies())) {
+			 for(AllergyIntoleranceDTO obj : dto.getAllergies()) {
 		BundleEntryComponent bundleEntry8 = new BundleEntryComponent();
-		bundleEntry8.setFullUrl(fullUrl + allergyId);
-		bundleEntry8.setResource(HospitalResourcePopulator.populateAllergyResource(dto, allergyId));
+		bundleEntry8.setFullUrl(fullUrl + obj.getId());
+		bundleEntry8.setResource(HospitalResourcePopulator.populateAllergyIntoleranceResource(obj));
 		listBundleEntries.add(bundleEntry8);
+			 }
 		 }
 		 
 		 if(Objects.nonNull(dto.getReferral())) {
+			 for(ServiceRequestDTO obj : dto.getReferral()) {
 			 BundleEntryComponent referral = new BundleEntryComponent();
-			 referral.setFullUrl(fullUrl + referralId);
-			 referral.setResource(HospitalResourcePopulator.populateServiceRequestResource(dto.getReferral(), referralId));
+			 referral.setFullUrl(fullUrl + obj.getId());
+			 referral.setResource(HospitalResourcePopulator.populateServiceRequestResource(obj, obj.getId()));
 		     listBundleEntries.add(referral);
+			 }
 		 }
 		
 		 if (Objects.nonNull(dto.getChiefComplaints())) {
@@ -181,29 +188,50 @@ public class OPConsultNoteHospitalParser {
 		bundleEntry10.setFullUrl(fullUrl + followUpId);
 		bundleEntry10.setResource(HospitalResourcePopulator.populateFollowUpDateResource(dto, followUpId));
 		listBundleEntries.add(bundleEntry10);
-		 }
+		 } ///followUp
+			
 		 
-		 if (Objects.nonNull(dto.getMedicalHistory())) {
-		BundleEntryComponent bundleEntry16 = new BundleEntryComponent();
-		bundleEntry16.setFullUrl(fullUrl + medicalHistoryId);
-		bundleEntry16.setResource(HospitalResourcePopulator.populateMedicalHistoryResource(dto, medicalHistoryId));
-		listBundleEntries.add(bundleEntry16);
-		 }
-		
+			if (Objects.nonNull(dto.getMedicalHistory())) {
+				if(dto.getMedicalHistory().size() > 0) {
+					for(ConditionDTO obj : dto.getMedicalHistory()) {
+					BundleEntryComponent medicalHistory = new BundleEntryComponent();
+					medicalHistory.setFullUrl(fullUrl + obj.getId());
+					medicalHistory.setResource(HospitalResourcePopulator.populateConditionResource(obj, obj.getId()));
+					listBundleEntries.add(medicalHistory);
+					
+					}
+					
+				  }
+				}
+				
+				 
+				 if (Objects.nonNull(dto.getFamilyMemberHistory())) {
+					 if (dto.getFamilyMemberHistory().size() > 0) {
+						 for (FamilyMemberHistoryDTO obj : dto.getFamilyMemberHistory()) {
+				BundleEntryComponent familyMedicalHistory = new BundleEntryComponent();
+				familyMedicalHistory.setFullUrl(fullUrl + obj.getId());
+				familyMedicalHistory.setResource(HospitalResourcePopulator.populateFamilyMemberHistoryResource(obj, obj.getId()));
+				listBundleEntries.add(familyMedicalHistory);
+				 }
+			  }
+				 
+		}
+
 		 
-		 if (Objects.nonNull(dto.getFamilyMemberHistory())) {
-		BundleEntryComponent bundleEntry17 = new BundleEntryComponent();
-		bundleEntry17.setFullUrl(fullUrl + familyMedicalHistoryId);
-		bundleEntry17.setResource(HospitalResourcePopulator.populateFamilyMedicalHistoryResource(dto, familyMedicalHistoryId));
-		listBundleEntries.add(bundleEntry17);
-		 }
+		 if (Objects.nonNull(dto.getPhysicalExams())) {
+				BundleEntryComponent physicalExam = new BundleEntryComponent();
+				physicalExam.setFullUrl(fullUrl + examinationId);
+				physicalExam.setResource(HospitalResourcePopulator.populateExaminationResource(dto, examinationId));
+				listBundleEntries.add(physicalExam);
+			}
 		 
 		 if (Objects.nonNull(dto.getPrescriptions())) {
 				if (dto.getPrescriptions().size() > 0) {
 					for (PrescriptionDTO obj : dto.getPrescriptions()) {
 						BundleEntryComponent bundleEntry = new BundleEntryComponent();
 						bundleEntry.setFullUrl(fullUrl + obj.getId());
-						bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj));
+						bundleEntry.setResource(HospitalResourcePopulator.populateMedicationRequestResource(obj
+								));
 						listBundleEntries.add(bundleEntry);
 					}
 				}
@@ -254,6 +282,17 @@ public class OPConsultNoteHospitalParser {
 				}
 			}
 		}
+		
+		if (Objects.nonNull(dto.getInvestigationAdvice())) {
+			if (dto.getInvestigationAdvice().size() > 0) {
+				for (ServiceRequestDTO obj : dto.getInvestigationAdvice()) {
+					BundleEntryComponent bundleEntry = new BundleEntryComponent();
+					bundleEntry.setFullUrl(fullUrl + obj.getId());
+					bundleEntry.setResource(HospitalResourcePopulator.populateServiceRequestResource(obj,obj.getId()));
+					listBundleEntries.add(bundleEntry);
+				}
+			}
+		}
 
 		if (Objects.nonNull(dto.getReport().getContents())) {
 			if (dto.getReport().getContents().size() > 0) {
@@ -265,6 +304,13 @@ public class OPConsultNoteHospitalParser {
 					listBundleEntries.add(bundleEntry);
 				}
 			}
+		}
+		
+		if (Objects.nonNull(dto.getFollowUp())) {
+			BundleEntryComponent physicalExam = new BundleEntryComponent();
+			physicalExam.setFullUrl(fullUrl + dto.getFollowUp().getId());
+			physicalExam.setResource(HospitalResourcePopulator.populateFollowUpAppointmentResource(dto.getFollowUp()));
+			listBundleEntries.add(physicalExam);
 		}
 
 		return opConsultNoteBundle;
@@ -388,31 +434,45 @@ public class OPConsultNoteHospitalParser {
 			}
 		}
 		
-		if (Objects.nonNull(dto.getAllergiesData())) {
-			
+		if (Objects.nonNull(dto.getAllergies())) {
+            for(AllergyIntoleranceDTO obj : dto.getAllergies()) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Allergies");
-			section.setCode(new CodeableConcept(
-						new Coding("http://snomed.info/sct", "722446000", "Allergy record")))
-						.addEntry(new Reference().setReference(fullUrl + allergyId));
-				sectionList.add(section);		
+			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "722446000", "Allergy record")))
+					.addEntry(new Reference().setReference(fullUrl + obj.getId()));
+			sectionList.add(section);
+            }
+		}
+
+		
+		if (dto.getPhysicalExams() != null) {
+			SectionComponent section = new SectionComponent();
+			section.setTitle("Physical Examinations");
+			section.setCode(
+					new CodeableConcept(new Coding("http://snomed.info/sct", "425044008", "Physical exam section")))
+					.addEntry((new Reference().setReference(fullUrl + examinationId)));
+			sectionList.add(section);
 		}
 		
 		if (Objects.nonNull(dto.getMedicalHistory())) {
+			for(ConditionDTO obj : dto.getMedicalHistory()) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Medical History");
 			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "371529009", "History and physical report"))) 
-					.addEntry((new Reference().setReference(fullUrl + medicalHistoryId)));
+					.addEntry((new Reference().setReference(fullUrl + obj.getId())));
 			sectionList.add(section);
+			}
 		}
 		
 		
 		if (Objects.nonNull(dto.getFamilyMemberHistory())){
+			for(FamilyMemberHistoryDTO obj : dto.getFamilyMemberHistory()) {
 			SectionComponent section = new SectionComponent();
 			section.setTitle("Family Medical History");
 			section.setCode(new CodeableConcept(new Coding("http://snomed.info/sct", "422432008", "Family history section"))) 
-					.addEntry((new Reference().setReference(fullUrl + familyMedicalHistoryId)));
+					.addEntry((new Reference().setReference(fullUrl + obj.getId())));
 			sectionList.add(section);
+			}
 		}
 
 		
@@ -449,12 +509,42 @@ public class OPConsultNoteHospitalParser {
 	}
 	
 	if (Objects.nonNull(dto.getReferral())) {
+		if (dto.getReferral().size() > 0) {
+			for (ServiceRequestDTO obj : dto.getReferral()) {
 		SectionComponent section = new SectionComponent();
 		section.setTitle("Referral");
 		section.setCode(new CodeableConcept(new Coding()))
-				.addEntry((new Reference().setReference(fullUrl + referralId)));
+				.addEntry((new Reference().setReference(fullUrl + obj.getId())));
 		sectionList.add(section);
+			}
+		}
 	}
+	
+	if (Objects.nonNull(dto.getInvestigationAdvice())) {
+		if (dto.getInvestigationAdvice().size() > 0) {
+			for (ServiceRequestDTO obj : dto.getInvestigationAdvice()) {
+		SectionComponent section = new SectionComponent();
+		section.setTitle("Investigation Advice");
+		section.setCode(new CodeableConcept(new Coding()))
+				.addEntry((new Reference().setReference(fullUrl + obj.getId())));
+		sectionList.add(section);
+			}
+		}
+	}
+	
+	if (Objects.nonNull(dto.getFollowUp())) {
+		
+			
+		SectionComponent section = new SectionComponent();
+		section.setTitle("Follow Up");
+		section.setCode(new CodeableConcept(new Coding()))
+				.addEntry((new Reference().setReference(fullUrl + dto.getFollowUp().getId())));
+		sectionList.add(section);
+			
+		}
+	
+	
+	
 	
 	
 	if (Objects.nonNull(dto.getReport().getContents())) {

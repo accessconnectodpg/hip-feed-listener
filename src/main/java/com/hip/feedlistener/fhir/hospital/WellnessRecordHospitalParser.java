@@ -103,6 +103,14 @@ public class WellnessRecordHospitalParser {
 		bundleEntry3.setResource(HospitalResourcePopulator.populatePractitionerResource(dto.getDoctor()));
 		listBundleEntries.add(bundleEntry3);
 		}
+		
+		if (Objects.nonNull(dto.getOrganization())) {
+			BundleEntryComponent org = new BundleEntryComponent();
+			org.setFullUrl(fullUrl + dto.getOrganization().getId());
+			org.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
+			listBundleEntries.add(org);
+			
+			}
 
 		if(dto.getWellnessRecord()!=null && Objects.nonNull(dto.getWellnessRecord().getVitalSigns())) {
 		BundleEntryComponent bundleEntry4 = new BundleEntryComponent();
@@ -227,14 +235,6 @@ public class WellnessRecordHospitalParser {
 				HospitalResourcePopulator.populateAgeOfMenarcheResource(dto.getWellnessRecord(), ageOfMenarcheId));
 		listBundleEntries.add(bundleEntry20);
 		}
-		
-		if (Objects.nonNull(dto.getOrganization())) {
-			BundleEntryComponent org = new BundleEntryComponent();
-			org.setFullUrl(fullUrl + dto.getOrganization().getId());
-			org.setResource(HospitalResourcePopulator.populateOrganizationResource(dto.getOrganization()));
-			listBundleEntries.add(org);
-			
-			}
 		
 		if (Objects.nonNull(dto)) {
 			BundleEntryComponent bundleEntry5 = new BundleEntryComponent();

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import com.ahi.fhir.model.integrator.CareContextData;
 import com.ahi.fhir.model.request.FhirDataBundle;
+import com.ahi.fhir.model.request.FlagUpdater;
 import com.ahi.fhir.utils.DateUtils;
 import com.hip.feedlistener.fhir.hiTypeParser.DocumentReferenceFHIRParser;
 import com.hip.feedlistener.fhir.hospital.DiagnosticReportHospitalParser;
@@ -56,7 +57,7 @@ public class PatientDataFeedConsumer {
 
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
-		try {
+		//try {
 		logger.info("Message processed..." + request.getId() +" >>>" + request.getContextId());
 		
 		Bundle bundle = null;
@@ -123,7 +124,7 @@ public class PatientDataFeedConsumer {
 		logger.info("================Data indexing on HIP wrapper module=================");
 		//careContextService.indexCareContext(request);
 		//patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
-		}catch(Exception e){
+		/*}catch(Exception e){
 			logger.info("Error in bundle for visit: "+ request.getContextId() + " for patient: "+request.getPatient().getPatientReferenceNumber());
 			
 			ErrorReportPayload payload = new ErrorReportPayload();
@@ -135,7 +136,10 @@ public class PatientDataFeedConsumer {
             payload.setTimestamp(DateUtils.getTimeStampIso());
             payload.setFacilityId(request.getHipId());
             rabbitTemplate.convertAndSend(exchange, errorRoutingKey, payload);
-		}
+            
+            //Read flag true for the errored visit too to prevent sending the error agian and again
+            patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
+		}*/
 	}
 
 
