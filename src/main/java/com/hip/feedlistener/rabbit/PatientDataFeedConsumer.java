@@ -57,7 +57,8 @@ public class PatientDataFeedConsumer {
 
 	@RabbitListener(queues = { "${rabbitmq.patient.data.request.queue.name}" })
 	public void receiveMessage(CareContextData request) {
-		//try {
+		//Consumed the data and converts into FHIR bundles by sending the data to respective parsers 
+		try {
 		logger.info("Message processed..." + request.getId() +" >>>" + request.getContextId());
 		
 		Bundle bundle = null;
@@ -102,7 +103,7 @@ public class PatientDataFeedConsumer {
 		
 	
 		
-		
+		//After successful bundle creation data is sent to the queue and reader is notified to make the readFlag true for the carecontext
 		if(Objects.nonNull(bundle)) {
 			
 			//logger.info("====Bundle=======" + ctx.newJsonParser().encodeResourceToString(bundle));
@@ -116,6 +117,8 @@ public class PatientDataFeedConsumer {
 					.fhirBundle(ctx.newJsonParser().encodeResourceToString(bundle))
 					.hipId(request.getHipId())
 					.build();
+			
+	//Send data to write the FHIR bundle in the read location FhirDataConsumer is the consumer
 		rabbitTemplate.convertAndSend(exchange, fhirDataRoutingKey, data);
 		
 		}
@@ -124,7 +127,7 @@ public class PatientDataFeedConsumer {
 		logger.info("================Data indexing on HIP wrapper module=================");
 		//careContextService.indexCareContext(request);
 		//patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
-		/*}catch(Exception e){
+		}catch(Exception e){
 			logger.info("Error in bundle for visit: "+ request.getContextId() + " for patient: "+request.getPatient().getPatientReferenceNumber());
 			
 			ErrorReportPayload payload = new ErrorReportPayload();
@@ -135,11 +138,12 @@ public class PatientDataFeedConsumer {
             payload.setRequestId(UUID.randomUUID().toString());
             payload.setTimestamp(DateUtils.getTimeStampIso());
             payload.setFacilityId(request.getHipId());
+          //In case of any error or missing mandatory data fields we send the error to HIP as it has tenant config and it can notify the integrator
             rabbitTemplate.convertAndSend(exchange, errorRoutingKey, payload);
             
             //Read flag true for the errored visit too to prevent sending the error agian and again
             patientDataReadFlagPublisher.broadcastReadFlagUpdate(new FlagUpdater(request.getId().toString(), request.getVisitId()));
-		}*/
+		}
 	}
 
 

@@ -84,6 +84,7 @@ public class FhirWriter {
             payload.setRequestId(UUID.randomUUID().toString());
             payload.setTimestamp(DateUtils.getTimeStampIso());
             payload.setFacilityId(dataBundle.getHipId());
+          //In case of any error or missing mandatory data fields we send the error to HIP as it has tenant config and it can notify the integrator
             rabbitTemplate.convertAndSend(exchange, errorRoutingKey, payload);
             
           //Read flag true for the errored visit too to prevent sending the error agian and again
@@ -95,6 +96,7 @@ public class FhirWriter {
 
 	}
 
+	//Method to create directory for different visits and Hitypes(subfolders)
 	private String createDirectory(String patientId,String visitId, String hiType,String carContextId,String hipId) throws Exception {
 
 		List<String> directoryList = new ArrayList<>();
@@ -134,11 +136,12 @@ public class FhirWriter {
 		return filePath;
 	}*/
 	
+	//Method to write the FHIR and with UTF-8 encoding irrespective of the environment
 	private String writeFhirToPath(String directory, String fileName, String jsonData) {
 	    String filePath = directory + fileName;
 	    try {
 	        Path path = Paths.get(filePath);
-	        Files.write(path, jsonData.getBytes(StandardCharsets.UTF_8)); // ✅ always UTF-8
+	        Files.write(path, jsonData.getBytes(StandardCharsets.UTF_8)); // always UTF-8
 	    } catch (Exception e) {
 	        e.printStackTrace();
 	    }

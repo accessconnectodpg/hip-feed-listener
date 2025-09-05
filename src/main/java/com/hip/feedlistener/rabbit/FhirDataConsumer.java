@@ -36,6 +36,7 @@ public class FhirDataConsumer {
 	public void receiveMessage(FhirDataBundle data) {
 		//logger.info("Data received is: {}" , data.toString());
 		try {
+	    //Service to write FHIR at read location
 		fhirWriter.writeFhir(data);
 		}catch(Exception e) {
 			ErrorReportPayload payload = new ErrorReportPayload();
@@ -46,6 +47,7 @@ public class FhirDataConsumer {
             payload.setRequestId(UUID.randomUUID().toString());
             payload.setTimestamp(DateUtils.getTimeStampIso());
             payload.setFacilityId(data.getHipId());
+          //In case of any error or missing mandatory data fields we send the error to HIP as it has tenant config and it can notify the integrator
             rabbitTemplate.convertAndSend(exchange, errorRoutingKey, payload);
 		}
 	}

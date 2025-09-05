@@ -65,6 +65,7 @@ public class FhirService {
                 logger.info("HIP ID:"+hipId);
 				logger.info("HiType for this iteration: " + hiType);
 				logger.info("Root Path:"+rootPath);
+				//Creating path to read data
 				String pathString = rootPath + "/" +hipId + "/"+  request.getPatientId() + "/" + careContextId + "/"
 						+ HIType.DISCHARGE_SUMMARY.findByValue(hiType) + "/" + careContextId + ".json";
 
@@ -85,7 +86,8 @@ public class FhirService {
 						FhirDataBundle bundle = gson.fromJson(content, FhirDataBundle.class);
 						// JsonElement el = JsonParser.parseString(content);
 						// content = gson.toJson(el);
-
+                        
+						//Publish the FHIR data to HIP 
 						publishDataToHip(request.getTransactionId(), careContextId, bundle.getFhirBundle(), hiType, hipId);
 
 					} catch (IOException e) {
@@ -118,6 +120,7 @@ public class FhirService {
 				headers.add("Content-Type", "application/json");
 				HttpEntity<HospitalToHipFhir> entity = new HttpEntity<>(data, headers);
 
+				//Rest call to send data to HIP FhirReaderCallback
 				ResponseEntity<HospitalToHipFhir> response = this.restTemplate.postForEntity(hipRootUrl, entity,
 						HospitalToHipFhir.class);
 
@@ -157,7 +160,7 @@ public class FhirService {
 	            String writePath = dirPath + "/" + fileName + ".json";
 	            logger.info("HIU data write location: " + writePath);
 
-	            // ✅ Write using UTF-8 encoding
+	            // Write using UTF-8 encoding
 	            try (Writer writer = new OutputStreamWriter(new FileOutputStream(writePath), StandardCharsets.UTF_8)) {
 	                writer.write(data.getDecryptedData());
 	            }

@@ -34,7 +34,7 @@ public class CoreController {
 		return "welcome to listner";
 	}
 
-	
+	//Called by HIP to read FHIR
 	@PostMapping("/{hipId}/read/data")
 	public String readData(@PathVariable String hipId,@RequestBody HipDataReader data) {
 
@@ -45,6 +45,7 @@ public class CoreController {
 		return "success";
 	}
 
+	//Called by HIU to write the recieved data
 	@PostMapping("/{hiuId}/write/data")
 	public String writeData(@PathVariable String hiuId, @RequestBody HiuDataWriter data) {
 		
